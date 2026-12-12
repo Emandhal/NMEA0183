@@ -11,26 +11,31 @@ This driver has been designed to:
 * A separated GPS class can be used to decode easily GPS frames received (only C++)
 * By default, does not use float/double
 * Can use multiples decoders to decode multiples sources
+* Decode the frames sent without fix (empty fields give 'no value': `NMEA0183_NO_VALUE`) and the NMEA 4.10 fields (signal ID of GSV, system ID of GSA)
 
 # Usage
 
 ## Installation
 
 ### Get the sources
-Get and add the 4 following files to your project
+Get and add the 5 following files to your project
 ```
-NMEA0183.cpp
+NMEA0183.cpp (rename it NMEA0183.c in a C project: the same source is built in C or in C++)
 NMEA0183.h
 NMEA0183.hpp (in case of C++ use)
 Conf_NMEA0183_Template.h
 ErrorsDef.h
 ```
 Copy or rename the file `Conf_NMEA0183_Template.h` to `Conf_NMEA0183.h`... Et voila!
+If the project has no `Conf_NMEA0183.h`, the template is used (all the sentences are decoded).
+
+For a C project, `NMEA0183_USE_INPUT_BUFFER` shall be defined in `Conf_NMEA0183.h` to have the decoder that receives characters (it is always defined in C++).
 
 ## Others directories
 
-### Tests\UnitTest\ directory
-_The **Tests\UnitTest** folder contains unit test for Visual Studio 2017 and are not required._
+### Tests\ directory
+_The **Tests** folder contains the unit tests of the bench (`test_NMEA0183_*.cpp` and `test_NMEA0183_C.c`, with `UnitTest.h`): `python run_test.py` builds and runs them with the host compiler, `Tests/Drivers/build_tests.py` on all the targets._
+_The **Tests\UnitTest** folder contains the original unit tests for Visual Studio 2017 (the same tests are ported in the bench). They are not required._
 
 # Configuration
 
@@ -64,7 +69,7 @@ C example:
 NMEA0183_DecodeInput NMEA;
 NMEA0183_DecodedData FrameData;
 
-NMEA0183_Init_NMEA0183(&NMEA);
+Init_NMEA0183(&NMEA);
 while (Serial.CharAvailable()) // Use your own Serial function
 {
   NMEA0183_AddReceivedCharacter(&NMEA, Serial.Read()); // Use your own Serial function
@@ -88,7 +93,7 @@ NMEA0183_ProcessLine(NMEA_STRING_TO_PROCESS, &FrameData); // Use you own NMEA018
 To set up one or more decoders in the project, you must:
 * Add each character received by using NMEA0183decoder.AddReceivedCharacter()
 * Check if a frame is ready to decode with NMEA0183decoder.IsFrameReadyToProcess()
-* If a frame is ready to process, use the NMEA0183decoder.NMEA0183_ProcessFrame() function with a NMEA0183_DecodedData structure to receive the decoded data
+* If a frame is ready to process, use the NMEA0183decoder.ProcessFrame() function with a NMEA0183_DecodedData structure to receive the decoded data
 * Check the NMEA0183_DecodedData.SentenceID to know which decoded data have been processed (if 'SentenceID' = NMEA0183_GGA then the data are in NMEA0183_DecodedData.GGA)
 
 C++ example:
@@ -101,7 +106,7 @@ while (Serial.CharAvailable()) // Use your own Serial function
   NMEA.AddReceivedCharacter(Serial.Read()); // Use your own Serial function
   if (NMEA.IsFrameReadyToProcess())
   {
-    ProcessFrame(&FrameData);
+    NMEA.ProcessFrame(&FrameData);
     // Do what you want with the decoded data in FrameData
   }
 }
@@ -120,6 +125,8 @@ NMEA.ProcessLine(NMEA_STRING_TO_PROCESS, &FrameData); // Use you own NMEA0183 st
 To set up one or more decoders in the project, you must:
 * Add each character received by using GPSdecoder.ProcessCharacter()
 * Check the if a new data have been decoded and get the new data (example if GPSdecoder.IsNewTimeAvailable() then get the data with GPSdecoder.GetTime())
+* The "new data" flags are valid only after the character that ends the frame (they are cleared at each character): check them after each ProcessCharacter()
+* The time and the date come from the GGA, GLL, RMC and ZDA sentences, the position from GGA, GLL and RMC. A value that is not in the frame is NaN (GetLatitudeInDegree()...)
 
 C++ example:
 ```cpp

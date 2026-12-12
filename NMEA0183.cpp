@@ -1,8 +1,8 @@
 /*!*****************************************************************************
  * @file    NMEA0183.c
  * @author  Fabien 'Emandhal' MAILLY
- * @version 1.0.2
- * @date    22/04/2024
+ * @version 1.1.0
+ * @date    15/11/2026
  * @brief   NMEA decoder library
  * @details Supports common GPS frames
  ******************************************************************************/
@@ -24,6 +24,30 @@ extern "C" {
 
 
 //=============================================================================
+// Private helpers needed by the sentences selected in the configuration
+//=============================================================================
+#if defined(NMEA0183_DECODE_BEC) || defined(NMEA0183_DECODE_GGA) || defined(NMEA0183_DECODE_GLL) || defined(NMEA0183_DECODE_RMC)
+#  define NMEA0183_NEED_COORDINATE
+#endif
+#if defined(NMEA0183_NEED_COORDINATE) || defined(NMEA0183_DECODE_ZDA)
+#  define NMEA0183_NEED_TIME
+#endif
+#if defined(NMEA0183_DECODE_ALM) || defined(NMEA0183_DECODE_GSA) || defined(NMEA0183_DECODE_GSV) || defined(NMEA0183_DECODE_TXT)
+#  define NMEA0183_NEED_HEX
+#endif
+#if defined(NMEA0183_NEED_TIME)   || defined(NMEA0183_DECODE_AAM) || defined(NMEA0183_DECODE_ALM) || defined(NMEA0183_DECODE_APB) || defined(NMEA0183_DECODE_BOD) || defined(NMEA0183_DECODE_BWW) || \
+    defined(NMEA0183_DECODE_DBK)  || defined(NMEA0183_DECODE_DBS) || defined(NMEA0183_DECODE_DBT) || defined(NMEA0183_DECODE_DPT) || defined(NMEA0183_DECODE_FSI) || defined(NMEA0183_DECODE_GSA) || \
+    defined(NMEA0183_DECODE_GSV)  || defined(NMEA0183_DECODE_HDG) || defined(NMEA0183_DECODE_HDM) || defined(NMEA0183_DECODE_HDT) || defined(NMEA0183_DECODE_MTW) || defined(NMEA0183_DECODE_MWV) || \
+    defined(NMEA0183_DECODE_TXT)  || defined(NMEA0183_DECODE_VHW) || defined(NMEA0183_DECODE_VTG)
+#  define NMEA0183_NEED_INT
+#endif
+//-----------------------------------------------------------------------------
+
+
+
+
+
+//=============================================================================
 // Prototypes for private functions
 //=============================================================================
 /*! @brief Convert a string to int float
@@ -33,7 +57,9 @@ extern "C" {
  * @param[in] digits Is the digit count to extract from the string after the decimal separator '.'
  * @return Returns the value extracted from string
  */
+#ifdef NMEA0183_NEED_INT
 static int32_t __NMEA0183_StringToInt(char** pStr, size_t max, size_t digits);
+#endif
 //-----------------------------------------------------------------------------
 /*! @brief Hex string to value
  * This function will stop parsing at first char not in '0'..'9', 'a'..'f', 'A'..'F'
@@ -41,7 +67,9 @@ static int32_t __NMEA0183_StringToInt(char** pStr, size_t max, size_t digits);
  * @param[in] max Is the max count of digit to extract. Set to 0 if no limit wanted. If >20 then it is the stop character
  * @return Returns the value extracted
  */
+#ifdef NMEA0183_NEED_HEX
 static uint32_t __NMEA0183_HexStringToUint(char** pStr, size_t max);
+#endif
 //-----------------------------------------------------------------------------
 /*! @brief Extract coordinate from string
  * This function will stop parsing at first parsing error
@@ -49,14 +77,25 @@ static uint32_t __NMEA0183_HexStringToUint(char** pStr, size_t max);
  * @param[out] *pData Is the coordinate extracted
  * @return Returns 'true' if the parse is successful else 'false'
  */
+#ifdef NMEA0183_NEED_COORDINATE
 static bool __NMEA0183_ExtractCoordinate(char** pStr, NMEA0183_Coordinate* pData);
+#endif
 /*! @brief Extract time from string
  * This function will stop parsing at first parsing error
  * @param[in] **pStr Is the string to parse (the original pointer will be advanced)
  * @param[out] *pData Is the time extracted
  * @return Returns 'true' if the parse is successful else 'false'
  */
+#ifdef NMEA0183_NEED_TIME
 static bool __NMEA0183_ExtractTime(char** pStr, NMEA0183_Time* pData);
+#endif
+//-----------------------------------------------------------------------------
+/*! @brief Convert the two hexadecimal characters of a checksum
+ * @param[in] *chars Is the two characters of the checksum
+ * @param[out] *pCRC Is the checksum extracted
+ * @return Returns 'true' if the two characters are hexadecimal digits else 'false'
+ */
+static bool __NMEA0183_ChecksumToValue(const char* chars, uint8_t* pCRC);
 //-----------------------------------------------------------------------------
 #define NMEA0183_CHECK_FIELD_DELIMITER  do{ if (*pStr != NMEA0183_FIELD_DELIMITER) return ERR__PARSE_ERROR; ++pStr; } while(0) // Should be a ',' and go to the next character of the string
 //-----------------------------------------------------------------------------
@@ -110,41 +149,45 @@ eERRORRESULT NMEA0183_AddReceivedCharacter(NMEA0183_DecodeInput* pDecoder, char 
       pDecoder->BufferPos = 0;                            // Initialize buffer position
       pDecoder->PosCRC    = sizeof(pDecoder->CRC);        // Initialize to current char is for frame input
       pDecoder->CurrCalcCRC = 0;                          // Initialize the current CRC calculus
+      pDecoder->Overflow  = false;
       if (pDecoder->State == NMEA0183_TO_PROCESS) Error = ERR__BUFFER_OVERRIDE; // The previous buffer does not have been processed but new data available
       pDecoder->State = NMEA0183_ACCUMULATE;
       break;
 
     case NMEA0183_CHECKSUM_DELIMITER: // Next characters will be for CRC
+      if (pDecoder->State == NMEA0183_TO_PROCESS) break;  // A frame is waiting to be processed: it shall not be changed
       pDecoder->PosCRC = 0;                               // Next will be the CRC value
       break;
 
     case NMEA0183_END_CR_DELIMITER:
     case NMEA0183_END_LF_DELIMITER:
-      if (pDecoder->State != NMEA0183_WAIT_START)
+      if (pDecoder->State == NMEA0183_ACCUMULATE)
+      {
+        if (pDecoder->BufferPos < NMEA0183_FRAME_BUFFER_SIZE)
+             pDecoder->RawFrame[pDecoder->BufferPos] = '\0'; // End of the frame string
+        else pDecoder->Overflow = true;                      // No room for the end of the string: the frame is too long
         pDecoder->State = NMEA0183_TO_PROCESS;            // Frame have to be processed as soon as possible (in the main loop). Not now, in case we are in an interrupt...
-      data = '\0';                                        // The data received is now a end of string character
-      break;
+      }
+      return Error;                                       // The terminator is not added to the frame
 
     default:
+      if (pDecoder->State == NMEA0183_TO_PROCESS) return Error; // A frame is waiting to be processed: it shall not be changed
       if (pDecoder->PosCRC < sizeof(pDecoder->CRC))       // In CRC?
       {
         pDecoder->CRC[pDecoder->PosCRC] = (char)data;     // Set CRC char
         ++pDecoder->PosCRC;                               // Select next char
       }
-      else pDecoder->CurrCalcCRC ^= data;                 // Else compute CRC
+      else pDecoder->CurrCalcCRC ^= (uint8_t)data;        // Else compute CRC
       break;
   }
 
   //--- Add char to raw frame buffer ---
-  if (pDecoder->State != NMEA0183_TO_PROCESS)
+  if (pDecoder->BufferPos < NMEA0183_FRAME_BUFFER_SIZE)
   {
-    if (pDecoder->BufferPos < NMEA0183_FRAME_BUFFER_SIZE)
-    {
-      pDecoder->RawFrame[pDecoder->BufferPos] = (char)data; // Set Frame char
-      pDecoder->BufferPos++;                                // Select next char
-    }
-    else if (pDecoder->State != NMEA0183_WAIT_START) Error = ERR__BUFFER_FULL;
+    pDecoder->RawFrame[pDecoder->BufferPos] = (char)data; // Set Frame char
+    pDecoder->BufferPos++;                                // Select next char
   }
+  else if (pDecoder->State != NMEA0183_WAIT_START) Error = ERR__BUFFER_FULL; // The frame is too long: it will be refused at its end (the buffer is full)
   return Error;
 }
 #endif
@@ -155,6 +198,7 @@ eERRORRESULT NMEA0183_AddReceivedCharacter(NMEA0183_DecodeInput* pDecoder, char 
 
 
 //**********************************************************************************************************************************************************
+#ifdef NMEA0183_NEED_INT
 //=============================================================================
 // [STATIC] Convert a string to int
 //=============================================================================
@@ -166,7 +210,7 @@ int32_t __NMEA0183_StringToInt(char** pStr, size_t max, size_t digits)
   if (**pStr == '\0') return NMEA0183_NO_VALUE;    // Empty string? return error value
   if ((**pStr == NMEA0183_FIELD_DELIMITER) || (**pStr == NMEA0183_CHECKSUM_DELIMITER)) return NMEA0183_NO_VALUE; // If the field is empty, set no data
   size_t CharCount = (max == 0 ? NMEA0183_FRAME_BUFFER_SIZE : max); // If max = 0, then extract until ',', '*', or '\0'
-  int32_t Result = 0;
+  uint32_t Result = 0;                             // Unsigned: a number too long wraps around without undefined behavior
 
   //--- Extract value ---
   bool PointFound = false;
@@ -181,24 +225,26 @@ int32_t __NMEA0183_StringToInt(char** pStr, size_t max, size_t digits)
         if (digits == 0) break;
         --digits;
       }
-      Result *= 10;                                // Multiply the int part by 10
-      Result += (int32_t)(**pStr - '0');           // Add the unit value
+      Result *= 10u;                               // Multiply the int part by 10
+      Result += (uint32_t)(**pStr - '0');          // Add the unit value
     }
     else PointFound = true;
     --CharCount;
     ++(*pStr);                                     // Next char
   }
-  while (digits > 0) { Result *= 10; --digits; }   // Force multiplier to digits
+  while (digits > 0) { Result *= 10u; --digits; }  // Force multiplier to digits
   if (max == 0)
     while ((**pStr != NMEA0183_FIELD_DELIMITER) && (**pStr != NMEA0183_CHECKSUM_DELIMITER) && (**pStr != 0)) ++(*pStr); // Go to the end of the field or the end of the string
-  if (Sign) Result = -Result;                      // If negative value, then set negative IntPart as result
-  return Result;                                   // Return the new position
+  if (Sign) Result = 0u - Result;                  // If negative value, then set negative IntPart as result
+  return (int32_t)Result;                          // Return the new position
 }
+#endif
 
 //-----------------------------------------------------------------------------
 
 
 
+#ifdef NMEA0183_NEED_HEX
 //=============================================================================
 // [STATIC] Hex string to value
 //=============================================================================
@@ -234,6 +280,30 @@ uint32_t __NMEA0183_HexStringToUint(char** pStr, size_t max)
   }
   return Result;
 }
+#endif
+
+//-----------------------------------------------------------------------------
+
+
+
+//=============================================================================
+// [STATIC] Convert the two hexadecimal characters of a checksum
+//=============================================================================
+bool __NMEA0183_ChecksumToValue(const char* chars, uint8_t* pCRC)
+{
+  uint8_t Value = 0;
+  for (size_t z = 0; z < 2; ++z)
+  {
+    const uint32_t Char = (uint8_t)chars[z];
+    uint32_t Digit;
+    if ((Char - 0x30u) <= 9u) Digit = Char - 0x30u;                    // '0'..'9'
+    else if (((Char & 0xDFu) - 0x41u) <= 5u) Digit = (Char & 0xDFu) - 0x41u + 10u; // 'A'..'F' and 'a'..'f'
+    else return false;                                                 // Not an hexadecimal digit
+    Value = (uint8_t)((Value << 4) | Digit);
+  }
+  *pCRC = Value;
+  return true;
+}
 
 //-----------------------------------------------------------------------------
 
@@ -242,6 +312,7 @@ uint32_t __NMEA0183_HexStringToUint(char** pStr, size_t max)
 
 
 //**********************************************************************************************************************************************************
+#ifdef NMEA0183_NEED_COORDINATE
 //=============================================================================
 // [STATIC] Extract coordinate
 //=============================================================================
@@ -253,8 +324,9 @@ bool __NMEA0183_ExtractCoordinate(char** pStr, NMEA0183_Coordinate* pData)
     //--- Get Degree ---
     pData->Degree = (uint8_t)(Value / 100);                       //    And save degree
     //--- Get Minute ---
-    pData->Minute = (uint32_t)__NMEA0183_StringToInt(pStr, 0, 7); //*** Get and save decimal minute <.mmmm[m][m][m]> (divide by 10^7 to get the real minute)*/
-    pData->Minute += ((Value % 100) * 10000000);                  //    And save minute with decimal minute
+    if (**pStr == '.') pData->Minute = (uint32_t)__NMEA0183_StringToInt(pStr, 0, 7); //*** Get and save decimal minute <.mmmm[m][m][m]> (divide by 10^7 to get the real minute)
+    else               pData->Minute = 0;                         //    No decimal minute
+    pData->Minute += (uint32_t)((Value % 100) * 10000000);        //    And save minute with decimal minute
     if (**pStr != NMEA0183_FIELD_DELIMITER) return false;         // Parsing: Should be a ','
     ++(*pStr);                                                    // Parsing: Skip ','
   }
@@ -275,8 +347,10 @@ bool __NMEA0183_ExtractCoordinate(char** pStr, NMEA0183_Coordinate* pData)
   ++(*pStr);                                                      // Parsing: Skip ','
   return true;
 }
+#endif
 
 
+#ifdef NMEA0183_NEED_TIME
 //=============================================================================
 // [STATIC] Extract time
 //=============================================================================
@@ -295,6 +369,7 @@ bool __NMEA0183_ExtractTime(char** pStr, NMEA0183_Time* pData)
   ++(*pStr);                                                      // Parsing: Skip ','
   return true;
 }
+#endif
 
 //-----------------------------------------------------------------------------
 
@@ -765,15 +840,13 @@ static eERRORRESULT NMEA0183_ProcessGGA(const char* pSentence, NMEA0183_GGAdata*
   //--- Get Altitude ---
   pData->Altitude = __NMEA0183_StringToInt(&pStr, 0, 2);                //*** Get and save altitude <(-)aaa.a[a]> (divide by 10^2 to get the real altitude)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  if (*pStr != 'M') return ERR__PARSE_ERROR;                            // Parsing: Should be 'M'
-  ++pStr;                                                               // Parsing: Skip 'M'
+  if (*pStr == 'M') ++pStr;                                             // Parsing: Skip 'M' (the unit is empty when there is no fix)
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Geoid Separation ---
   pData->GeoidSeparation = __NMEA0183_StringToInt(&pStr, 0, 2);         //*** Get and save geoid separation <(-)gg.g[g]> (divide by 10^2 to get the real geoid separation)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  if (*pStr != 'M') return ERR__PARSE_ERROR;                            // Parsing: Should be 'M'
-  ++pStr;                                                               // Parsing: Skip 'M'
+  if (*pStr == 'M') ++pStr;                                             // Parsing: Skip 'M' (the unit is empty when there is no fix)
 
   if (*pStr == NMEA0183_FIELD_DELIMITER)
   {
@@ -789,7 +862,11 @@ static eERRORRESULT NMEA0183_ProcessGGA(const char* pSentence, NMEA0183_GGAdata*
     }
     else pData->DiffRefStationID = (uint16_t)NMEA0183_NO_VALUE;         //*** Set age of differential GPS data not specified
   }
-  else pData->AgeOfDiffCorr = (uint16_t)NMEA0183_NO_VALUE;              //*** Set age of differential GPS data not specified
+  else                                                                  //*** Set age of differential GPS data and reference station not specified
+  {
+    pData->AgeOfDiffCorr    = (uint16_t)NMEA0183_NO_VALUE;
+    pData->DiffRefStationID = (uint16_t)NMEA0183_NO_VALUE;
+  }
 
   if (*pStr != NMEA0183_CHECKSUM_DELIMITER) return ERR__PARSE_ERROR;    // Should be a '*'
   return ERR_OK;
@@ -865,6 +942,14 @@ static eERRORRESULT NMEA0183_ProcessGSA(const char* pSentence, NMEA0183_GSAdata*
   NMEA0183_CHECK_FIELD_DELIMITER;
   pData->VDOP = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);       //*** Get VDOP <v.v> (divide by 100 to get the real VDOP)
 
+  //--- Get System ID (NMEA 4.10 and later, if available) ---
+  pData->SystemID = 0xFF;
+  if (*pStr == NMEA0183_FIELD_DELIMITER)
+  {
+    ++pStr;                                                          // Parsing: Skip ','
+    pData->SystemID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1); //*** Get and save the system ID <h>
+  }
+
   if (*pStr != NMEA0183_CHECKSUM_DELIMITER) return ERR__PARSE_ERROR; // Should be a '*'
   return ERR_OK;
 }
@@ -886,11 +971,12 @@ static eERRORRESULT NMEA0183_ProcessGSV(const char* pSentence, NMEA0183_GSVdata*
   pData->SentenceNumber = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** Get and save sequence number <c>
   NMEA0183_CHECK_FIELD_DELIMITER;
   pData->TotalSatellite = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** Get and save total satellite <ss>
-  NMEA0183_CHECK_FIELD_DELIMITER;
 
   size_t zSat = 0;
-  while (zSat < NMEA0183_SAT_VIEW_COUNT_PER_MESSAGES)
+  pData->SignalID = 0xFF;                                               // No signal ID for now
+  while ((zSat < NMEA0183_SAT_VIEW_COUNT_PER_MESSAGES) && (*pStr == NMEA0183_FIELD_DELIMITER))
   {
+    ++pStr;                                                             // Parsing: Skip ','
     //--- Get Satellite informations ---
     pData->SatView[zSat].SatelliteID =  (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** Get and save satellite ID <nn>
     NMEA0183_CHECK_FIELD_DELIMITER;
@@ -898,15 +984,24 @@ static eERRORRESULT NMEA0183_ProcessGSV(const char* pSentence, NMEA0183_GSVdata*
     NMEA0183_CHECK_FIELD_DELIMITER;
     pData->SatView[zSat].Azimuth     = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** Get and save azimuth <aaa>
     NMEA0183_CHECK_FIELD_DELIMITER;
-    pData->SatView[zSat].SNR         =  (uint8_t)__NMEA0183_StringToInt(&pStr, 2, 0); //*** Get and save SNR <rr>
+    pData->SatView[zSat].SNR         =  (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** Get and save SNR <rr>
     ++zSat;
-    if (*pStr == NMEA0183_CHECKSUM_DELIMITER) break;
-    NMEA0183_CHECK_FIELD_DELIMITER;
+    if (*pStr == NMEA0183_FIELD_DELIMITER)                              // Another field: a satellite or the signal ID (NMEA 4.10 and later) that is the last field
+    {
+      const char* pNext = pStr + 1;
+      while ((*pNext != NMEA0183_FIELD_DELIMITER) && (*pNext != NMEA0183_CHECKSUM_DELIMITER) && (*pNext != '\0')) ++pNext;
+      if (*pNext != NMEA0183_FIELD_DELIMITER)                           // The next field is the last: it is the signal ID
+      {
+        ++pStr;                                                         // Parsing: Skip ','
+        pData->SignalID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1); //*** Get and save the signal ID <h>
+        break;
+      }
+    }
   }
   for (size_t z = zSat; z < NMEA0183_SAT_VIEW_COUNT_PER_MESSAGES; ++z)
     memset(&pData->SatView[z], 0xFF, sizeof(NMEA0183_SatelliteView)); // Clear data of satellite in view not setted
 
-  if (*pStr != NMEA0183_CHECKSUM_DELIMITER) return ERR__PARSE_ERROR;  // Should be a '*'
+  if (*pStr != NMEA0183_CHECKSUM_DELIMITER) return ERR__PARSE_ERROR;    // Should be a '*'
   return ERR_OK;
 }
 #endif
@@ -1056,6 +1151,8 @@ static eERRORRESULT NMEA0183_ProcessMWV(const char* pSentence, NMEA0183_MWVdata*
 static eERRORRESULT NMEA0183_ProcessRMC(const char* pSentence, NMEA0183_RMCdata* pData)
 { // Format: $--RMC,<hhmmss.zzz>,<Status:A/V>,<Latitude:ddmm.mmmm[m][m][m]>,<N/S>,<Longitude:dddmm.mmmm[m][m][m]>,<E/W>,<Speed:sss.ss[s][s]>,<Track:ttt.tt[t][t]>,<ddmmyy>,<MagVar:vv.v[v]>,<E/W>[,<FAA:A/D/E/M/S/N>][,<NavStatus:S/C/U/V>]*<CheckSum>
   char* pStr = (char*)pSentence;
+  pData->FAAmode = ' ';                                              // FAA mode and navigation status not specified for now
+  pData->NavigationStatus = ' ';
 
   //--- Get Time ---
   if (__NMEA0183_ExtractTime(&pStr, &pData->Time) == false) return ERR__PARSE_ERROR; //*** Get time
@@ -1101,15 +1198,14 @@ static eERRORRESULT NMEA0183_ProcessRMC(const char* pSentence, NMEA0183_RMCdata*
       pData->FAAmode = *pStr;                                        //*** Get FAA mode <A/D/E/M/S/N>
       ++pStr;                                                        // Parsing: Skip <A/D/E/M/S/N>
     }
-    else pData->FAAmode = ' ';                                       //*** Set FAA mode not specified
     if (*pStr == NMEA0183_FIELD_DELIMITER)
     {
       //--- Get Navigation Status (if available) ---
       ++pStr;                                                        // Parsing: Skip ','
       pData->NavigationStatus = *pStr;                               //*** Get Navigation Status <S/C/U/V>
       ++pStr;                                                        // Parsing: Skip <S/C/U/V>
-    } else pData->NavigationStatus = ' ';                            //*** Set Navigation Status not specified
-  } else pData->FAAmode = ' ';                                       //*** Set FAA mode not specified
+    }
+  }
   if (*pStr != NMEA0183_CHECKSUM_DELIMITER) return ERR__PARSE_ERROR; // Should be a '*'
   return ERR_OK;
 }
@@ -1207,6 +1303,7 @@ static eERRORRESULT NMEA0183_ProcessVHW(const char* pSentence, NMEA0183_VHWdata*
 static eERRORRESULT NMEA0183_ProcessVTG(const char* pSentence, NMEA0183_VTGdata* pData)
 { // Format: $--VTG,<CourseTrue:t.t[t][t][t]>[,T],<CourseMag:m.m[m][m][m]>[,M],<SpeedKnots:k.k[k][k][k]>[,N],<SpeedKmHr:h.h[h][h][h]>[,K][,<FAA:A/D/E/M/S/N>]*<CheckSum>
   char* pStr = (char*)pSentence;
+  pData->FAAmode = ' ';                                                  // FAA mode not specified for now
 
   //--- Get Course ---
   pData->CourseTrue     = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 4); //*** Get course over ground in degrees True <ttt.t[t][t][t]> (divide by 10^4 to get the real track)
@@ -1288,9 +1385,9 @@ static eERRORRESULT NMEA0183_ProcessZDA(const char* pSentence, NMEA0183_ZDAdata*
 eNMEA0183_State NMEA0183_GetDecoderState(NMEA0183_DecodeInput* pDecoder)
 {
 #ifdef CHECK_NULL_PARAM
-    if (pDecoder == NULL) return false;
+  if (pDecoder == NULL) return NMEA0183_WAIT_START;
 #endif
-    return pDecoder->State;
+  return pDecoder->State;
 }
 
 
@@ -1316,12 +1413,13 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 
   //--- Select sentence ---
   char* pStr = (char*)&pRaw[1];                                                               // Parsing: Skip the '$' (start delimiter)
-  pData->TalkerID   = (eNMEA0183_TalkerID)NMEA0183_TALKER_ID(pStr[0], pStr[1]);               // Extract talker ID
-  pData->SentenceID = (eNMEA0183_SentencesID)NMEA0183_SENTENCE_ID(pStr[2], pStr[3], pStr[4]); // Extract sentence ID
-  pStr += 5;                                                                                  // Skip Talker and Sentence IDs
-  if (*pStr != NMEA0183_FIELD_DELIMITER) pData->SentenceID = NMEA0183_UNKNOWN;                // Sentence ID >3 chars so unknown by this library. User needs to parce externaly
-  while ((*pStr != NMEA0183_FIELD_DELIMITER) && (*pStr != 0)) ++pStr;                         // Go to the end of the field or the end of the string
-  if (*pStr != NMEA0183_FIELD_DELIMITER) return ERR__PARSE_ERROR; ++pStr;                     // Check field delimiter
+  size_t AddressLength = 0;                                                                   // Length of the address field (talker ID + sentence ID)
+  while ((pStr[AddressLength] != NMEA0183_FIELD_DELIMITER) && (pStr[AddressLength] != NMEA0183_CHECKSUM_DELIMITER) && (pStr[AddressLength] != '\0')) ++AddressLength; // Never read after the end of the string
+  pData->TalkerID   = (eNMEA0183_TalkerID)(AddressLength >= 2 ? NMEA0183_TALKER_ID(pStr[0], pStr[1]) : 0);          // Extract talker ID
+  pData->SentenceID = (eNMEA0183_SentencesID)(AddressLength == 5 ? NMEA0183_SENTENCE_ID(pStr[2], pStr[3], pStr[4]) : NMEA0183_UNKNOWN); // Extract sentence ID (if not 3 characters, it is unknown by this library. User needs to parce externaly)
+  pStr += AddressLength;                                                                      // Skip Talker and Sentence IDs
+  if (*pStr != NMEA0183_FIELD_DELIMITER) return ERR__PARSE_ERROR;                             // Check field delimiter
+  ++pStr;
 
   //--- Parse sentence ---
   switch (pData->SentenceID)
@@ -1403,7 +1501,11 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #endif
 
     default:
-      memcpy(&pData->Frame[0], pRaw, NMEA0183_FRAME_BUFFER_SIZE); // Copy the whole unknown frame for the user
+      {                                                           // Copy the unknown frame for the user (never read after the end of the string)
+        size_t zChar = 0;
+        while ((zChar < (NMEA0183_FRAME_BUFFER_SIZE - 1)) && (pRaw[zChar] != '\0')) { pData->Frame[zChar] = pRaw[zChar]; ++zChar; }
+        while (zChar < NMEA0183_FRAME_BUFFER_SIZE) { pData->Frame[zChar] = '\0'; ++zChar; }
+      }
       pData->SentenceID = NMEA0183_UNKNOWN;                       // Sentence ID unknown by this library. User needs to parce externaly
       Error = ERR__UNKNOWN_ELEMENT;
   }
@@ -1426,17 +1528,21 @@ eERRORRESULT NMEA0183_ProcessFrame(NMEA0183_DecodeInput* pDecoder, NMEA0183_Deco
   pDecoder->State = NMEA0183_IN_PROCESS;                                  //Frame is in process
 
   //--- Frame control ---
+  if (pDecoder->Overflow)                                                 // The frame was longer than the buffer
+  {
+    pDecoder->State = NMEA0183_WAIT_START;                                // Frame is Processed, wait for a new frame
+    return ERR__BUFFER_FULL;
+  }
   if (pDecoder->RawFrame[0] != NMEA0183_START_DELIMITER)                  // The frame shall start with '$'
   {
     pDecoder->State = NMEA0183_WAIT_START;                                // Frame is Processed, wait for a new frame
     return ERR__BAD_FRAME_TYPE;
   }
-  char* pCRC = &pDecoder->CRC[0];
-  const uint8_t FrameCRC = (uint8_t)__NMEA0183_HexStringToUint(&pCRC, 2); // Get frame CRC
-  if (FrameCRC != pDecoder->CurrCalcCRC)
+  uint8_t FrameCRC = 0;
+  if ((pDecoder->PosCRC < sizeof(pDecoder->CRC)) || (__NMEA0183_ChecksumToValue(&pDecoder->CRC[0], &FrameCRC) == false) || (FrameCRC != pDecoder->CurrCalcCRC)) // The frame shall have two hexadecimal digits that correspond to the CRC calculated
   {
     pDecoder->State = NMEA0183_WAIT_START;                                // Frame is Processed, wait for a new frame
-    return ERR__CRC_ERROR;                                                // The frame CRC shall correspond to the one calculated
+    return ERR__CRC_ERROR;
   }
 
   //--- Parse data ---
@@ -1455,9 +1561,8 @@ eERRORRESULT NMEA0183_ProcessFrame(NMEA0183_DecodeInput* pDecoder, NMEA0183_Deco
 eERRORRESULT NMEA0183_ProcessLine(const char* string, NMEA0183_DecodedData* pData)
 {
 #ifdef CHECK_NULL_PARAM
-  if ((pDecoder == NULL) || (pData == NULL)) return ERR__PARAMETER_ERROR;
+  if ((string == NULL) || (pData == NULL)) return ERR__PARAMETER_ERROR;
 #endif
-  eERRORRESULT Error = ERR_OK;
   pData->ParseIsValid = false;
   char* pStr = (char*)string;
 
@@ -1465,10 +1570,11 @@ eERRORRESULT NMEA0183_ProcessLine(const char* string, NMEA0183_DecodedData* pDat
   if (*pStr != NMEA0183_START_DELIMITER) return ERR__BAD_FRAME_TYPE;      // The frame shall start with '$'
   ++pStr;                                                                 // Parsing: Skip the '$' (start delimiter)
   uint8_t CurrCalcCRC = 0;
-  while ((*pStr != NMEA0183_CHECKSUM_DELIMITER) && (*pStr != '\0')) { CurrCalcCRC ^= *pStr; ++pStr; } // Calculate CRC of the frame
+  while ((*pStr != NMEA0183_CHECKSUM_DELIMITER) && (*pStr != '\0')) { CurrCalcCRC ^= (uint8_t)*pStr; ++pStr; } // Calculate CRC of the frame
   if (*pStr == '\0') return ERR__CRC_ERROR;                               // The frame shall contain a '*' (checksum delimiter)
   ++pStr;                                                                 // Parsing: Skip the '*' (checksum delimiter)
-  const uint8_t FrameCRC = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 2); // Get frame CRC
+  uint8_t FrameCRC = 0;
+  if (__NMEA0183_ChecksumToValue(pStr, &FrameCRC) == false) return ERR__CRC_ERROR; // The frame shall have two hexadecimal digits for the CRC
   if (FrameCRC != CurrCalcCRC) return ERR__CRC_ERROR;                     // The frame CRC shall correspond to the one calculated
 
   //--- Parse data ---
@@ -1496,7 +1602,7 @@ eERRORRESULT NMEA0183_CoordinateToDegree(NMEA0183_Coordinate* pCoordinate, doubl
   if (pCoordinate->Minute == NMEA0183_NO_VALUE) return ERR__NO_DATA_AVAILABLE;
   *pDegree = ((double)pCoordinate->Minute / (10000000.0 * 60.0)); // Get .d (M.m / 60)
   *pDegree += (double)pCoordinate->Degree;                        // Add D
-  if ((pCoordinate->Direction != 'N') || (pCoordinate->Direction != 'E')) *pDegree = -*pDegree;
+  if ((pCoordinate->Direction == 'S') || (pCoordinate->Direction == 'W')) *pDegree = -*pDegree; // South and west are negative
   return ERR_OK;
 }
 
@@ -1511,7 +1617,7 @@ eERRORRESULT NMEA0183_CoordinateToDegreeMinute(NMEA0183_Coordinate* pCoordinate,
 #endif
   if (pCoordinate->Minute == NMEA0183_NO_VALUE) return ERR__NO_DATA_AVAILABLE;
   pDegMinute->Degree = (int16_t)pCoordinate->Degree;             // Get D
-  if ((pCoordinate->Direction != 'N') || (pCoordinate->Direction != 'E')) pDegMinute->Degree = -pDegMinute->Degree;
+  if ((pCoordinate->Direction == 'S') || (pCoordinate->Direction == 'W')) pDegMinute->Degree = -pDegMinute->Degree; // South and west are negative
   pDegMinute->Minute = (double)pCoordinate->Minute / 10000000.0; // Get M.m
   return ERR_OK;
 }
@@ -1527,7 +1633,7 @@ eERRORRESULT NMEA0183_CoordinateToDegreeMinuteSeconds(NMEA0183_Coordinate* pCoor
 #endif
   if (pCoordinate->Minute == NMEA0183_NO_VALUE) return ERR__NO_DATA_AVAILABLE;
   pDegMinSec->Degree = (int16_t)pCoordinate->Degree;                                 // Get D
-  if ((pCoordinate->Direction != 'N') || (pCoordinate->Direction != 'E')) pDegMinSec->Degree = -pDegMinSec->Degree;
+  if ((pCoordinate->Direction == 'S') || (pCoordinate->Direction == 'W')) pDegMinSec->Degree = -pDegMinSec->Degree; // South and west are negative
   pDegMinSec->Minute = (uint8_t)(pCoordinate->Minute / 10000000u);                   // Get M
   uint32_t Value = pCoordinate->Minute - ((uint32_t)pDegMinSec->Minute * 10000000u); // Get .m
   pDegMinSec->Seconds = (double)Value * (60.0 / 10000000.0);                         // Get S.s (.m * 60 = S.s)
@@ -1651,20 +1757,8 @@ eERRORRESULT NMEA0183_DegreeMinuteSecondsToDegreeMinute(NMEA0183_DegreeMinuteSec
 //=============================================================================
 eERRORRESULT NMEA0183decoder::ProcessLine(const char* string, NMEA0183_DecodedData* pData)
 {
-    eERRORRESULT Error = ERR__BAD_FRAME_TYPE;
-    pData->ParseIsValid = false;
-    //--- Fill Input Buffer structure ---
-    while (*string != '\0')
-    {
-        Error = AddReceivedCharacter(*string);
-        if (Error != ERR_OK) return Error;
-        ++string;
-    }
-    if (GetDecoderState() == NMEA0183_TO_PROCESS)
-         Error = ProcessFrame(pData);
-    else Error = ERR__BAD_FRAME_TYPE;
-    return Error;
-};
+    return NMEA0183_ProcessLine(string, pData); // The line is decoded alone: the frame in progress in the decoder is not changed
+}
 #endif
 
 
@@ -1694,44 +1788,96 @@ GPSdecoder::GPSdecoder() :
 
 
 //=============================================================================
+// Set the time of the GPS decoder
+//=============================================================================
+void GPSdecoder::SetTime(const NMEA0183_Time& time)
+{
+    _Time = time;
+    _NewTimeAvailable = (time.Hour != 0xFF); // No time in the frame: not available
+}
+
+
+//=============================================================================
+// Set the date of the GPS decoder
+//=============================================================================
+void GPSdecoder::SetDate(const NMEA0183_Date& date)
+{
+    _Date = date;
+    _NewDateAvailable = (date.Day != 0xFF);  // No date in the frame: not available
+}
+
+
+//=============================================================================
+// Set the position of the GPS decoder
+//=============================================================================
+void GPSdecoder::SetPosition(const NMEA0183_Coordinate& latitude, const NMEA0183_Coordinate& longitude)
+{
+    NMEA0183_Coordinate Coordinate = latitude;
+    _NewLatitudeAvailable = (NMEA0183_CoordinateToDegree(&Coordinate, &_Latitude) == ERR_OK);
+    if (!_NewLatitudeAvailable) _Latitude = NAN;
+    Coordinate = longitude;
+    _NewLongitudeAvailable = (NMEA0183_CoordinateToDegree(&Coordinate, &_Longitude) == ERR_OK);
+    if (!_NewLongitudeAvailable) _Longitude = NAN;
+}
+
+
+//=============================================================================
 // Process the received GPS frame character data
 //=============================================================================
 eERRORRESULT GPSdecoder::ProcessCharacter(const char data)
 {
+    // The new data flags are for the character processed: they are cleared at each character
+    _NewTimeAvailable      = false;
+    _NewDateAvailable      = false;
+    _NewLatitudeAvailable  = false;
+    _NewLongitudeAvailable = false;
+    _NewAltitudeAvailable  = false;
+    _NewSpeedAvailable     = false;
+    _NewTrackAvailable     = false;
+    _NewHDOPAvailable      = false;
+
     eERRORRESULT Error = NMEA0183_AddReceivedCharacter(&InputData, data);
     if (Error != ERR_OK) return Error;
-    eNMEA0183_State State = NMEA0183_GetDecoderState(&InputData);
     if (NMEA0183_IsFrameReadyToProcess(&InputData))
     {
         NMEA0183_DecodedData DecodedData;
+        DecodedData.SentenceID = NMEA0183_UNKNOWN;
         Error = NMEA0183_ProcessFrame(&InputData, &DecodedData);
+        if (Error != ERR_OK) return Error; // A frame in error is not used
         switch (DecodedData.SentenceID)
         {
 # ifdef NMEA0183_DECODE_GGA
             case NMEA0183_GGA:
-                (void)NMEA0183_CoordinateToDegree(&DecodedData.GGA.Latitude,  &_Latitude);  _NewLatitudeAvailable  = true; // Get new latitude data
-                (void)NMEA0183_CoordinateToDegree(&DecodedData.GGA.Longitude, &_Longitude); _NewLongitudeAvailable = true; // Get new longitude data
-                _Altitude = DecodedData.GGA.Altitude;            _NewAltitudeAvailable = (_Altitude != NMEA0183_NO_VALUE); // Get new altitude data
-                _HDOP     = DecodedData.GGA.HDOP;                _NewHDOPAvailable     = (_HDOP     != NMEA0183_NO_VALUE); // Get new HDOP data
+                SetTime(DecodedData.GGA.Time);
+                SetPosition(DecodedData.GGA.Latitude, DecodedData.GGA.Longitude);
+                _Altitude = DecodedData.GGA.Altitude; _NewAltitudeAvailable = (_Altitude != (int32_t)NMEA0183_NO_VALUE); // Get new altitude data
+                _HDOP     = DecodedData.GGA.HDOP;     _NewHDOPAvailable     = (_HDOP     != (uint16_t)NMEA0183_NO_VALUE); // Get new HDOP data
                 break;
 # endif
 # ifdef NMEA0183_DECODE_GLL
             case NMEA0183_GLL:
-                (void)NMEA0183_CoordinateToDegree(&DecodedData.GLL.Latitude,  &_Latitude);  _NewLatitudeAvailable  = true; // Get new new latitude data
-                (void)NMEA0183_CoordinateToDegree(&DecodedData.GLL.Longitude, &_Longitude); _NewLongitudeAvailable = true; // Get new longitude data
+                SetTime(DecodedData.GLL.Time);
+                SetPosition(DecodedData.GLL.Latitude, DecodedData.GLL.Longitude);
                 break;
 # endif
 # ifdef NMEA0183_DECODE_GSA
             case NMEA0183_GSA:
-                _HDOP = DecodedData.GSA.HDOP;                        _NewHDOPAvailable = (_HDOP     != NMEA0183_NO_VALUE); // Get new HDOP data
+                _HDOP = DecodedData.GSA.HDOP; _NewHDOPAvailable = (_HDOP != (uint16_t)NMEA0183_NO_VALUE); // Get new HDOP data
                 break;
 # endif
 # ifdef NMEA0183_DECODE_RMC
             case NMEA0183_RMC:
-                (void)NMEA0183_CoordinateToDegree(&DecodedData.RMC.Latitude,  &_Latitude);  _NewLatitudeAvailable  = true; // Get new new latitude data
-                (void)NMEA0183_CoordinateToDegree(&DecodedData.RMC.Longitude, &_Longitude); _NewLongitudeAvailable = true; // Get new longitude data
-                _Speed = DecodedData.RMC.Speed;                        _NewSpeedAvailable = (_Speed != NMEA0183_NO_VALUE); // Get new speed data
-                _Track = DecodedData.RMC.Track;                        _NewTrackAvailable = (_Track != NMEA0183_NO_VALUE); // Get new track data
+                SetTime(DecodedData.RMC.Time);
+                SetDate(DecodedData.RMC.Date);
+                SetPosition(DecodedData.RMC.Latitude, DecodedData.RMC.Longitude);
+                _Speed = DecodedData.RMC.Speed; _NewSpeedAvailable = (_Speed != (uint32_t)NMEA0183_NO_VALUE); // Get new speed data
+                _Track = DecodedData.RMC.Track; _NewTrackAvailable = (_Track != (uint32_t)NMEA0183_NO_VALUE); // Get new track data
+                break;
+# endif
+# ifdef NMEA0183_DECODE_ZDA
+            case NMEA0183_ZDA:
+                SetTime(DecodedData.ZDA.Time);
+                SetDate(DecodedData.ZDA.Date);
                 break;
 # endif
             default:
@@ -1739,17 +1885,17 @@ eERRORRESULT GPSdecoder::ProcessCharacter(const char data)
         }
     }
     return Error;
-};
+}
 
 
 //=============================================================================
 // Convert track/course to cardinal direction
 //=============================================================================
-const char* const GPSdecoder::TrackToCardinal(double track) const
+const char* GPSdecoder::TrackToCardinal(double track) const
 {
-    static const char* const _DIRECTIONS[] = { "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW", '\0' };
-    if (isnan(track) || isfinite(track)) return _DIRECTIONS[16]; // Return nothing
-    size_t Direction = (size_t)((track + 11.25) / 22.5);
+    static const char* const _DIRECTIONS[] = { "N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW", "" };
+    if (!isfinite(track) || (fabs(track) > 1.0e9)) return _DIRECTIONS[16]; // Return nothing
+    const long Direction = (long)floor((track + 11.25) / 22.5);            // Sector of 22.5 degrees centered on each direction
     return _DIRECTIONS[Direction & 0xF];
 }
 //-----------------------------------------------------------------------------

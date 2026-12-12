@@ -31,6 +31,11 @@
 
 //-----------------------------------------------------------------------------
 
+//! Uncomment the following line to have the decoder with its input buffer (NMEA0183_AddReceivedCharacter...). It is always enabled in C++ (NMEA0183.hpp)
+#define NMEA0183_USE_INPUT_BUFFER // This will add the functions Init_NMEA0183(), NMEA0183_AddReceivedCharacter(), NMEA0183_GetDecoderState(), NMEA0183_IsFrameReadyToProcess() and NMEA0183_ProcessFrame()
+
+//-----------------------------------------------------------------------------
+
 //! Uncomment the following line if you want the float based tools
 #define NMEA0183_FLOAT_BASED_TOOLS // This will add float use of the library to support unit conversion and data conversions
 

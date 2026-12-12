@@ -1,8 +1,8 @@
 /*!*****************************************************************************
  * @file    NMEA0183.hpp
  * @author  Fabien 'Emandhal' MAILLY
- * @version 1.0.2
- * @date    22/04/2024
+ * @version 1.1.0
+ * @date    15/11/2026
  * @brief   NMEA decoder library (C++ class wrapper header for C NMEA0183 library)
  * @details Supports common GPS frames
  ******************************************************************************/
@@ -30,6 +30,7 @@
  *****************************************************************************/
 
 /* Revision history:
+ * 1.1.0    IsFrameReadyToProcess() returns the state, ProcessLine() does not use the frame in progress, GPSdecoder gives the time and the date and the longitude getters use the longitude (see NMEA0183.h)
  * 1.0.2    Correct old RMC frames bad decoding (Thanks to Yaumen)
  * 1.0.1    Correct ZDA decoding in case of -00:30 local time zone (Thanks to Yaumen)
  * 1.0.0    Release version
@@ -89,7 +90,7 @@ class NMEA0183decoder
     /*! @brief Is a frame ready to process?
      * @return Returns 'true' if a frame is ready to process else 'false'
      */
-    bool IsFrameReadyToProcess(void) { NMEA0183_IsFrameReadyToProcess(&InputData); };
+    bool IsFrameReadyToProcess(void) { return NMEA0183_IsFrameReadyToProcess(&InputData); };
 
     /*! @brief Process the NMEA0183 frame (used with the decode structure)
      *
@@ -102,9 +103,9 @@ class NMEA0183decoder
 
     /*! @brief Process the NMEA0183 frame string line
      *
-     * This function can be used alone without using the NMEA0183_DecodeInput structure
-     * This fucntion process a whole NMEA0183 line at once (from '$' to the char before the \r or \n terminal)
-     * @param[in] *pDecoder Is the frame string (with '\0' terminal) to process
+     * This function can be used alone: the frame that is in progress in the decoder is not changed
+     * This function process a whole NMEA0183 line at once (from '$' to the char before the \r or \n terminal, they are accepted at the end)
+     * @param[in] *string Is the frame string (with '\0' terminal) to process
      * @param[out] *pData Is the decoded data
      * @return Returns an #eERRORRESULT value enum
      */
@@ -161,6 +162,10 @@ private:
     uint32_t _Track;     bool _NewTrackAvailable;     // Track angle in degrees (True)
     uint16_t _HDOP;      bool _NewHDOPAvailable;      // Horizontal Dilution of Precision
 
+    void SetTime(const NMEA0183_Time& time);                                                                 // Set the time and its new data flag
+    void SetDate(const NMEA0183_Date& date);                                                                 // Set the date and its new data flag
+    void SetPosition(const NMEA0183_Coordinate& latitude, const NMEA0183_Coordinate& longitude);             // Set the latitude and the longitude and their new data flags
+
 public:
     /*! @brief Constructor
      * Initialize GPS decoder input data
@@ -175,6 +180,7 @@ public:
 public:
     /*! @brief Process the received GPS frame character data
      *
+     * The IsNewXXXAvailable() flags are cleared at each character: they are 'true' only after the character that ends a frame with the data
      * @param[in] data Is the char to add to input data buffer
      * @return Returns an #eERRORRESULT value enum
      */
@@ -254,7 +260,7 @@ public:
     inline NMEA0183_DegreeMinute GetLongitudeInDegreeMinute(void) const
     {
         NMEA0183_DegreeMinute Result;
-        (void)NMEA0183_DegreeToDegreeMinute(_Latitude, &Result);
+        (void)NMEA0183_DegreeToDegreeMinute(_Longitude, &Result);
         return Result;
     };
 
@@ -264,7 +270,7 @@ public:
     inline NMEA0183_DegreeMinuteSeconds GetLongitudeInDegreeMinuteSeconds(void) const
     {
         NMEA0183_DegreeMinuteSeconds Result;
-        (void)NMEA0183_DegreeToDegreeMinuteSeconds(_Latitude, &Result);
+        (void)NMEA0183_DegreeToDegreeMinuteSeconds(_Longitude, &Result);
         return Result;
     };
 
@@ -278,7 +284,7 @@ public:
     /*! @brief Get altitude mean-sea-level (geoid) in meters
      * @return Returns the last decoded altitude mean-sea-level (geoid) in meters
      */
-    inline double GetAltitudeInMeter(void) const { return (double)_Altitude / 100.0; };
+    inline double GetAltitudeInMeter(void) const { return (_Altitude != (int32_t)NMEA0183_NO_VALUE ? (double)_Altitude / 100.0 : NAN); };
 
     //-----------------------------------------------------------------------------
 
@@ -290,7 +296,7 @@ public:
     /*! @brief Get speed over the ground in knots
      * @return Returns the last decoded speed over the ground in knots
      */
-    inline double GetSpeedInKnots(void) const { return (_Speed != NMEA0183_NO_VALUE ? (double)_Speed / 10000.0 : NAN); };
+    inline double GetSpeedInKnots(void) const { return (_Speed != (uint32_t)NMEA0183_NO_VALUE ? (double)_Speed / 10000.0 : NAN); };
 
     //-----------------------------------------------------------------------------
 
@@ -302,12 +308,13 @@ public:
     /*! @brief Get track angle in degrees (True)
      * @return Returns the last decoded track angle in degrees (True)
      */
-    inline double GetTrackInDegree(void) const { return (_Track != NMEA0183_NO_VALUE ? (double)_Track / 10000.0 : NAN); };
+    inline double GetTrackInDegree(void) const { return (_Track != (uint32_t)NMEA0183_NO_VALUE ? (double)_Track / 10000.0 : NAN); };
 
     /*! @brief Convert track/course to cardinal direction
-     * @return Returns the cardinal direction string
+     * @param[in] track Is the track in degrees (0 = North, 90 = East), values out of 0..360 are brought back in the circle
+     * @return Returns the cardinal direction string ("N", "NNE", "NE"...) or an empty string if the track is NaN or infinite
      */
-    const char* const TrackToCardinal(double track) const;
+    const char* TrackToCardinal(double track) const;
 
     //-----------------------------------------------------------------------------
 
@@ -319,7 +326,7 @@ public:
     /*! @brief Get Horizontal Dilution of Precision
      * @return Returns the last decoded Horizontal Dilution of Precision
      */
-    inline double GetHDOP(void) const { return (_HDOP != NMEA0183_NO_VALUE ? (double)_HDOP / 100.0 : NAN); };
+    inline double GetHDOP(void) const { return (_HDOP != (uint16_t)NMEA0183_NO_VALUE ? (double)_HDOP / 100.0 : NAN); };
 };
 #endif
 

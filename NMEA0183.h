@@ -1,8 +1,8 @@
 /*!*****************************************************************************
  * @file    NMEA0183.h
  * @author  Fabien 'Emandhal' MAILLY
- * @version 1.0.2
- * @date    22/04/2024
+ * @version 1.1.0
+ * @date    15/11/2026
  * @brief   NMEA decoder library
  * @details Supports common GPS frames
  ******************************************************************************/
@@ -30,6 +30,13 @@
  *****************************************************************************/
 
 /* Revision history:
+ * 1.1.0    Coordinates: the conversions give a negative value only for the south and the west (they were all negative), a minute without decimals is decoded
+ *          Frames with no fix are decoded: GGA with empty altitude and units, GSV without satellite
+ *          Add the signal ID (NMEA 4.10) in the GSV sentence and the system ID (NMEA 4.10) in the GSA sentence
+ *          Correct the ID of the DBS sentence ('DBS' and not 'DKS'), VTG FAA mode, RMC navigation status and GGA reference station are always set
+ *          Decoder: a frame too long is refused (ERR__BUFFER_FULL), the end of the frame is always set, the checksum shall be two hexadecimal digits, no more read after the end of a short frame
+ *          C++ classes: IsFrameReadyToProcess() returns the state, ProcessLine() does not use the frame in progress, GPSdecoder gives the time and the date, TrackToCardinal() works
+ *          Conf_NMEA0183.h can be absent (the template is used), NMEA0183_USE_INPUT_BUFFER is in the template for the C use
  * 1.0.2    Correct old RMC frames bad decoding (Thanks to Yaumen)
  * 1.0.1    Correct ZDA decoding in case of -00:30 local time zone (Thanks to Yaumen)
  * 1.0.0    Release version
@@ -45,27 +52,28 @@
 #include <stdlib.h>
 #include <string.h>
 //-----------------------------------------------------------------------------
-#include "Conf_NMEA0183.h"
-#include "ErrorsDef.h"
-//-----------------------------------------------------------------------------
-#ifdef __cplusplus
-#  define __NMEA0183_PACKED__
-#  ifdef ARDUINO
-#    define NMEA0183_PACKITEM           __attribute__((packed))
-#    define NMEA0183_UNPACKITEM
+#if defined(__has_include)
+#  if __has_include("Conf_NMEA0183.h")
+#    include "Conf_NMEA0183.h"
 #  else
-#    define NMEA0183_PACKITEM           __pragma(pack(push, 1))
-#    define NMEA0183_UNPACKITEM         __pragma(pack(pop))
+#    include "Conf_NMEA0183_Template.h" // No configuration file in the project: the template is used
 #  endif
-#  define NMEA0183_PACKENUM(name,type)  typedef enum name : type
-#  define NMEA0183_UNPACKENUM(name)     name
-extern "C" {
 #else
-#  define __NMEA0183_PACKED__           __attribute__((packed))
-#  define NMEA0183_PACKITEM
-#  define NMEA0183_UNPACKITEM
-#  define NMEA0183_PACKENUM(name,type)  typedef enum __NMEA0183_PACKED__
-#  define NMEA0183_UNPACKENUM(name)     name
+#  include "Conf_NMEA0183.h"
+#endif
+#include "ErrorsDef.h"
+#ifdef NMEA0183_FLOAT_BASED_TOOLS
+#  include <math.h>
+#endif
+//-----------------------------------------------------------------------------
+// Packing of the structures and enums (macros of ErrorsDef.h: they handle MSVC, GCC, Clang, IAR... in C and C++)
+#define __NMEA0183_PACKED__             __PACKED__
+#define NMEA0183_PACKITEM               PACKITEM
+#define NMEA0183_UNPACKITEM             UNPACKITEM
+#define NMEA0183_PACKENUM(name,type)    PACKENUM(name,type)
+#define NMEA0183_UNPACKENUM(name)       UNPACKENUM(name)
+#ifdef __cplusplus
+extern "C" {
 #endif
 //-----------------------------------------------------------------------------
 
@@ -121,7 +129,7 @@ NMEA0183_PACKENUM(eNMEA0183_TalkerID, uint16_t)
 //! Sentence ID builder of the frame
 #define NMEA0183_SENTENCE_ID(char1, char2, char3)  ( (uint32_t)(char1) | ((uint32_t)(char2) << 8u) | ((uint32_t)(char3) << 16u) )
 
-//! Talker ID enumerator
+//! Sentence ID enumerator
 NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 {
 #ifdef NMEA0183_DECODE_AAM
@@ -146,7 +154,7 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
   NMEA0183_DBK = NMEA0183_SENTENCE_ID('D', 'B', 'K'), //!< Depth Below Keel
 #endif
 #ifdef NMEA0183_DECODE_DBS
-  NMEA0183_DBS = NMEA0183_SENTENCE_ID('D', 'K', 'S'), //!< Depth Below Surface
+  NMEA0183_DBS = NMEA0183_SENTENCE_ID('D', 'B', 'S'), //!< Depth Below Surface
 #endif
 #ifdef NMEA0183_DECODE_DBT
   NMEA0183_DBT = NMEA0183_SENTENCE_ID('D', 'B', 'T'), //!< Depth Below Tranducer
@@ -256,14 +264,14 @@ NMEA0183_UNPACKITEM;
 typedef struct NMEA0183_SatelliteView
 {
   uint8_t SatelliteID; //!< Satellite ID number (0xFF if no satellite)
-  uint8_t Elevation;   //!< Elevation, degrees, 90� maximum
+  uint8_t Elevation;   //!< Elevation, degrees, 90° maximum
   uint16_t Azimuth;    //!< Azimuth, degrees True (000 to 359)
   uint8_t SNR;         //!< SNR (C/No) 00-99 dB-Hz, 0xFF when not tracking
 } NMEA0183_SatelliteView;
 
 //*****************************************************************************
 
-#define NMEA0183_AAM_WAYPOINT_ID_MAX_SIZE  ( 25 ) //! ASCII characters + 0 terminal
+#define NMEA0183_AAM_WAYPOINT_ID_MAX_SIZE  ( 25 ) //!< ASCII characters + 0 terminal
 
 /*! @brief AAM (Waypoint Arrival Alarm) sentence fields extraction structure
  * Format: $--AAM,<Entered:A/V>,<Waypoint:A/V>,<Circle:r.rr[r][r]>,N,<WaypointID>*<CheckSum>
@@ -363,7 +371,7 @@ typedef enum
 
 //-----------------------------------------------------------------------------
 
-#define NMEA0183_APB_WAYPOINT_ID_MAX_SIZE  ( 10 ) //! ASCII characters + 0 terminal
+#define NMEA0183_APB_WAYPOINT_ID_MAX_SIZE  ( 10 ) //!< ASCII characters + 0 terminal
 
 /*! @brief APB (Heading/Track Controller (Autopilot) Sentence "B") sentence fields extraction structure
  * Format: $--APB,<Status:A/V>,<Status:A/V>,<Magnitude:m.m[m][m][m]>,<L/R>,<N/K>,<A/V>,<A/V>,<BOtoD:b[.b][b]>,<M/T>,<WaypointID>,<BCPtoD:c[.c][c]>,<M/T>,<H2StoD:h[.h][h]>,<M/T>,<FAA:A/D/E/M/S/N>*<CheckSum>
@@ -391,7 +399,7 @@ typedef struct NMEA0183_APBdata
 
 //-----------------------------------------------------------------------------
 
-#define NMEA0183_BEC_WAYPOINT_ID_MAX_SIZE  ( 10 ) //! ASCII characters + 0 terminal
+#define NMEA0183_BEC_WAYPOINT_ID_MAX_SIZE  ( 10 ) //!< ASCII characters + 0 terminal
 
 /*! @brief BEC (Bearing and distance to waypoint - dead reckoning) sentence fields extraction structure
  * Format: $--BEC,<hhmmss.zzz>,<Latitude:ddmm.mmmm[m][m][m]>,<N/S>,<Longitude:dddmm.mmmm[m][m][m]>,<E/W>,<BearingTrue:t[.t][t]>,T,<BearingMag:m[.m][m]>,M,<Distance:sss.ss[s][s]>,N,<WaypointID>*<CheckSum>
@@ -410,7 +418,7 @@ typedef struct NMEA0183_BECdata
 
 //-----------------------------------------------------------------------------
 
-#define NMEA0183_BOD_WAYPOINT_ID_MAX_SIZE  ( 10 ) //! ASCII characters + 0 terminal
+#define NMEA0183_BOD_WAYPOINT_ID_MAX_SIZE  ( 10 ) //!< ASCII characters + 0 terminal
 
 /*! @brief BOD (Bearing - Origin to Destination) sentence fields extraction structure
  * Format: $--BOD,<BearingTrue:t[.t][t]>,T,<BearingMag:m[.m][m]>,M,<DestWaypointID>,<OriginWaypointID>*<CheckSum>
@@ -426,7 +434,7 @@ typedef struct NMEA0183_BODdata
 
 //-----------------------------------------------------------------------------
 
-#define NMEA0183_BWW_WAYPOINT_ID_MAX_SIZE  ( 10 ) //! ASCII characters + 0 terminal
+#define NMEA0183_BWW_WAYPOINT_ID_MAX_SIZE  ( 10 ) //!< ASCII characters + 0 terminal
 
 /*! @brief BWW (Bearing - Waypoint to Waypoint) sentence fields extraction structure
  * Format: $--BWW,<BearingTrue:t[.t][t]>,T,<BearingMag:m[.m][m]>,M,<DestWaypointID>,<OriginWaypointID>*<CheckSum>
@@ -523,7 +531,7 @@ typedef struct NMEA0183_GLLdata
 #define NMEA0183_SATELLITE_ID_COUNT  ( 12 )
 
 /*! @brief GSA (GNSS DOP and Active Satellites) sentence fields extraction structure
- * Format: $--GSA,<Mode1:A/M>,<Mode2:1/2/3>,[<Sat1:xx>],[<Sat2:xx>],[<Sat3:xx>],[<Sat4:xx>],[<Sat5:xx>],[<Sat6:xx>],[<Sat7:xx>],[<Sat8:xx>],[<Sat9:xx>],[<Sat10:xx>],[<Sat11:xx>],[<Sat12:xx>],<PDOP:p.p>,<HDOP:h.h>,<VDOP:v.v>*<CheckSum>
+ * Format: $--GSA,<Mode1:A/M>,<Mode2:1/2/3>,[<Sat1:xx>],[<Sat2:xx>],[<Sat3:xx>],[<Sat4:xx>],[<Sat5:xx>],[<Sat6:xx>],[<Sat7:xx>],[<Sat8:xx>],[<Sat9:xx>],[<Sat10:xx>],[<Sat11:xx>],[<Sat12:xx>],<PDOP:p.p>,<HDOP:h.h>,<VDOP:v.v>[,<SystemID:h>]*<CheckSum>
  * GNSS receiver operating mode, satellites used in the navigation solution reported by the GGA or GNS sentence, and DOP values
  */
 typedef struct NMEA0183_GSAdata
@@ -534,6 +542,7 @@ typedef struct NMEA0183_GSAdata
   uint16_t PDOP; //!< Position Dilution of Precision (divide by 100 to get the real PDOP)
   uint16_t HDOP; //!< Horizontal Dilution of Precision (divide by 100 to get the real HDOP)
   uint16_t VDOP; //!< Vertical Dilution of Precision (divide by 100 to get the real VDOP)
+  uint8_t SystemID; //!< GNSS system ID (NMEA 4.10 and later): 1 = GPS ; 2 = GLONASS ; 3 = Galileo ; 4 = BeiDou ; 5 = QZSS ; 6 = NavIC ; 0xFF if the field is not in the frame
 } NMEA0183_GSAdata;
 
 //-----------------------------------------------------------------------------
@@ -541,7 +550,7 @@ typedef struct NMEA0183_GSAdata
 #define NMEA0183_SAT_VIEW_COUNT_PER_MESSAGES  ( 4 )
 
 /*! @brief GSV (GNSS Satellites in View) sentence fields extraction structure
- * Format: $--GSV,<Total:t>,<Curr:c>,<SatCount:ss>,<SV1:<SatNum:nn>,<Elev:ee>,<Azim:aaa>,<SNR:rr>>[,<SV2:<SatNum:nn>,<Elev:ee>,<Azim:aaa>,<SNR:rr>>][,<SV3:<SatNum:nn>,<Elev:ee>,<Azim:aaa>,<SNR:rr>>][,<SV4:<SatNum:nn>,<Elev:ee>,<Azim:aaa>,<SNR:rr>>],<Text>*<CheckSum>
+ * Format: $--GSV,<Total:t>,<Curr:c>,<SatCount:ss>,<SV1:<SatNum:nn>,<Elev:ee>,<Azim:aaa>,<SNR:rr>>[,<SV2:<SatNum:nn>,<Elev:ee>,<Azim:aaa>,<SNR:rr>>][,<SV3:<SatNum:nn>,<Elev:ee>,<Azim:aaa>,<SNR:rr>>][,<SV4:<SatNum:nn>,<Elev:ee>,<Azim:aaa>,<SNR:rr>>][,<SignalID:h>]*<CheckSum>
  * Number of satellites (SV) in view, satellite ID numbers, elevation, azimuth, and SNR value.
  * Four satellites maximum per transmission. Total number of sentences being transmitted and the number of the sentence being transmitted are indicated in the first two fields
  */
@@ -550,7 +559,8 @@ typedef struct NMEA0183_GSVdata
   uint8_t TotalSentence;  //!< Total number of sentences (1 to 9) extracted
   uint8_t SentenceNumber; //!< Sentence number (1 to 9) extracted
   uint8_t TotalSatellite; //!< Total number of satellites in view extracted
-  NMEA0183_SatelliteView SatView[NMEA0183_SAT_VIEW_COUNT_PER_MESSAGES]; //!< Satellite view description
+  NMEA0183_SatelliteView SatView[NMEA0183_SAT_VIEW_COUNT_PER_MESSAGES]; //!< Satellite view description (the satellites not in the frame are set to 0xFF)
+  uint8_t SignalID;       //!< GNSS signal ID (NMEA 4.10 and later), 0xFF if the field is not in the frame
 } NMEA0183_GSVdata;
 
 //-----------------------------------------------------------------------------
@@ -610,7 +620,7 @@ typedef struct NMEA0183_MWVdata
   uint16_t WindAngle; //!< Wind Angle, degrees (000.00 to 359.00) extracted (divide by 10^2 to get the real angle)
   char Reference;     //!< Reference: 'R' = Relative ; 'T' = Theoretical
   uint16_t WindSpeed; //!< WindSpeed extracted, see WindSpeedUnit for the unit (divide by 10^2 to get the real speed)
-  char WindSpeedUnit; //!< Wind speed units: 'K' = Kilometres per hour ; 'M' = Meter per second ; 'N' = Knots ; 'S' = ?
+  char WindSpeedUnit; //!< Wind speed units: 'K' = Kilometres per hour ; 'M' = Meter per second ; 'N' = Knots ; 'S' = Statute miles per hour
   char Status;        //!< Status of the frame: 'A' = valid ; 'V' = void = warning
 } NMEA0183_MWVdata;
 
@@ -637,7 +647,7 @@ typedef struct NMEA0183_RMCdata
 
 //-----------------------------------------------------------------------------
 
-#define NMEA0183_TXT_MESSAGE_MAX_SIZE  ( 61 ) //! ASCII characters, and code delimiters if needed, up to the maximum permitted sentence length (i.e., up to 61 characters including any code delimiters)
+#define NMEA0183_TXT_MESSAGE_MAX_SIZE  ( 61 ) //!< ASCII characters, and code delimiters if needed, up to the maximum permitted sentence length (i.e., up to 61 characters including any code delimiters)
 
 /*! @brief TXT (Text Transmission) sentence fields extraction structure
  * Format: $--TXT,<Total:tt>,<Curr:cc>,<TextID:ii>,<Text>,*<CheckSum>
@@ -799,7 +809,7 @@ typedef struct NMEA0183_DecodedData
 // NMEA0183 decoder API
 //********************************************************************************************************************
 
-//! Talker ID enumerator
+//! Decoder state enumerator
 typedef enum
 {
   NMEA0183_WAIT_START, //!< Wait for a '$' character
@@ -811,20 +821,21 @@ typedef enum
 //-----------------------------------------------------------------------------
 
 
-typedef struct NMEA0183_InputBuffer NMEA0183_DecodeInput; //! Type definition of the NMEA0183 decoder
+typedef struct NMEA0183_InputBuffer NMEA0183_DecodeInput; //!< Type definition of the NMEA0183 decoder
 
 //! NMEA0183 Input buffer
 struct NMEA0183_InputBuffer
 {
   //--- Frame buffer ---
   size_t BufferPos;                          //!< Position in the buffer
-  char RawFrame[NMEA0183_FRAME_BUFFER_SIZE]; //!< Raw buffer with the frame to be processed
+  char RawFrame[NMEA0183_FRAME_BUFFER_SIZE]; //!< Raw buffer with the frame to be processed (with a '\0' terminal when the frame is ready to process)
+  bool Overflow;                             //!< 'true' if the frame is longer than the buffer: it will not be decoded
   eNMEA0183_State State;                     //!< Indicate the state of the frame
 
   //--- CRC ---
   uint8_t CurrCalcCRC;                       //!< CRC currently calculated
   char CRC[2];                               //!< CRC from the frame
-  size_t PosCRC;                             //!< If <2 then the frame character is for CRC else for frame buffer
+  size_t PosCRC;                             //!< If <2 then the frame character is for CRC else for frame buffer (2 at the end of a frame that has its two CRC characters)
 };
 
 //-----------------------------------------------------------------------------
@@ -877,8 +888,8 @@ eERRORRESULT NMEA0183_ProcessFrame(NMEA0183_DecodeInput* pDecoder, NMEA0183_Deco
 /*! @brief Process the NMEA0183 frame string line
  *
  * This function can be used alone without using the NMEA0183_DecodeInput structure
- * This fucntion process a whole NMEA0183 line at once (from '$' to the char before the \r or \n terminal)
- * @param[in] *pDecoder Is the frame string (with '\0' terminal) to process
+ * This function process a whole NMEA0183 line at once (from '$' to the char before the \r or \n terminal, they are accepted at the end)
+ * @param[in] *string Is the frame string (with '\0' terminal) to process
  * @param[out] *pData Is the decoded data
  * @return Returns an #eERRORRESULT value enum
  */
@@ -922,6 +933,7 @@ typedef NMEA0183_DegreeMinuteSeconds NMEA0183_DMS; //! Alias definition
 
 /*! @brief Convert coordinate to degree (D.d)
  *
+ * The result is negative for the south ('S') and the west ('W')
  * @param[in] *pCoordinate Is the coordinate to convert
  * @param[out] *pDegree Is where the coordinate converted will be stored
  * @return Returns an #eERRORRESULT value enum
@@ -930,6 +942,7 @@ eERRORRESULT NMEA0183_CoordinateToDegree(NMEA0183_Coordinate* pCoordinate, doubl
 
 /*! @brief Convert coordinate to degree minute (D M.m)
  *
+ * The degree is negative for the south ('S') and the west ('W'). A coordinate between -1 and 0 degree cannot be signed (the degree is 0)
  * @param[in] *pCoordinate Is the coordinate to convert
  * @param[out] *pDegMinute Is where the coordinate converted will be stored
  * @return Returns an #eERRORRESULT value enum
@@ -938,6 +951,7 @@ eERRORRESULT NMEA0183_CoordinateToDegreeMinute(NMEA0183_Coordinate* pCoordinate,
 
 /*! @brief Convert coordinate to degree minute seconds (D M S.s)
  *
+ * The degree is negative for the south ('S') and the west ('W'). A coordinate between -1 and 0 degree cannot be signed (the degree is 0)
  * @param[in] *pCoordinate Is the coordinate to convert
  * @param[out] *pDegMinSec Is where the coordinate converted will be stored
  * @return Returns an #eERRORRESULT value enum
@@ -995,9 +1009,6 @@ eERRORRESULT NMEA0183_DegreeMinuteSecondsToDegree(NMEA0183_DegreeMinuteSeconds* 
  */
 eERRORRESULT NMEA0183_DegreeMinuteSecondsToDegreeMinute(NMEA0183_DegreeMinuteSeconds* pDegMinSec, NMEA0183_DegreeMinute* pDegMinute);
 #endif
-//-----------------------------------------------------------------------------
-
-
 
 //-----------------------------------------------------------------------------
 #ifdef __cplusplus
