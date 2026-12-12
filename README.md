@@ -12,7 +12,8 @@ This driver has been designed to:
 * By default, does not use float/double
 * Can use multiples decoders to decode multiples sources
 * Decode the frames sent without fix (empty fields give 'no value': `NMEA0183_NO_VALUE`, or `NMEA0183_NO_VALUE_S32`, `_S16`, `_S8` for the signed values) and the NMEA 4.10 fields (signal ID of GSV, system ID of GSA)
-* Decode 55 sentences (list below), with the AIS sentences `!AIVDM` and `!AIVDO` (`NMEA0183_VDMgetBits()` extracts the fields of the AIS message)
+* Decode 149 sentences (list below): all the sentences of the version 3.01, with those of the obsolete navigation systems, RLM, and 23 later sentences known from the manuals of manufacturers
+* Assemble and decode the AIS messages 1 to 27 of the sentences `!AIVDM` and `!AIVDO` (`NMEA0183_AIS.h`)
 
 # Usage
 
@@ -30,6 +31,8 @@ ErrorsDef.h
 Copy or rename the file `Conf_NMEA0183_Template.h` to `Conf_NMEA0183.h`... Et voila!
 If the project has no `Conf_NMEA0183.h`, the template is used (all the sentences are decoded).
 
+To decode the AIS messages, add also `NMEA0183_AIS.h` and `NMEA0183_AIS.cpp` (rename it `NMEA0183_AIS.c` in a C project). They need the VDM or the VDO sentence.
+
 For a C project, `NMEA0183_USE_INPUT_BUFFER` shall be defined in `Conf_NMEA0183.h` to have the decoder that receives characters (it is always defined in C++).
 
 ## Others directories
@@ -43,28 +46,99 @@ Each sentence is enabled in `Conf_NMEA0183.h` with `#define NMEA0183_DECODE_xxx`
 
 | Family | Sentences |
 |---|---|
-| GNSS receivers | GGA GLL GNS GSA GSV RMC VTG ZDA GBS GRS GST DTM ALM TXT |
-| Navigation, waypoints, route | AAM APB BEC BOD BWC BWR BWW HSC RMB WPL XTE XTR ZFO ZTG |
-| Heading, rate of turn | HDG HDM HDT THS ROT |
-| Depth, speed log | DBK DBS DBT DPT VBW VDR VHW VLW |
+| GNSS receivers | GGA GLL GNS GSA GSV RMC VTG ZDA GBS GRS GST DTM ALM TXT MSK MSS GMP MLA RLM GFA |
+| Navigation, waypoints, route | AAM APB BEC BOD BWC BWR BWW HSC RMB RTE WCV WNC WPL XTE XTR ZDL ZFO ZTG |
+| Heading, rate of turn, steering | HDG HDM HDT THS ROT HMR HMS HTC HTD |
+| Depth, speed log, current | DBK DBS DBT DPT VBW VDR VHW VLW CUR OSD |
 | Weather | MDA MTW MWD MWV VPW VWR |
 | Engine, rudder | RPM RSA |
-| Alarms, transducers, radio | ACK ALR XDR FSI |
-| AIS ('!' sentences) | VDM VDO |
+| Radar and targets | RSD TLB TLL TTM TTD |
+| AIS ('!' sentences) | VDM VDO ABM BBM |
+| AIS (sentences of the AIS units) | ABK ACA ACS AIR LR1 LR2 LR3 LRF LRI SSD VSD |
+| Digital selective calling | DSC DSE DSI DSR |
+| AIS base stations and aids to navigation | ACF ACG ACM AID ASN CBR DLM MEB |
+| Alerts | ACN ALA ALC ALF ARC |
+| NAVTEX | NRM NRX |
+| Ship systems (doors, fire, events) | DOR EVE FIR |
+| Displays, devices | DDC HBT POS |
+| Alarms, transducers, radio, text | ACK ALR XDR FSI SFI STN TUT |
+| Obsolete navigation systems (Loran-C, Decca, Omega, Transit) | DCN GLA GLC GLF GLP GOA GOF GOP GTD GXA GXF GXP LCD OLN OLW OMP ONZ RMA SBK SCD SCY SDB SGR SIU SLC SNU TEP TGA TIF TRF TRP TRS |
+
+The member of `NMEA0183_DecodedData` has the name of the sentence, except for BBM (`AISbroadcast`), DSI (`DSCinit`), LCD (`LoranLCD`) and SCD (`LoranSCD`): these names are macros of some microcontrollers. The sentences of the same format share a structure (GLA GLF GLP GOA GOF GOP: `NMEA0183_WPPdata` ; GXA GXF GXP: `NMEA0183_GXxdata` ; SBK SCY SNU: `NMEA0183_SBxdata`).
 
 The values are integers: the description of each field gives its scale (for example `Altitude` is in 1/100 m). A field that is empty in the frame is `NMEA0183_NO_VALUE` (cast to the type of the field) for the unsigned values, `NMEA0183_NO_VALUE_S32`, `NMEA0183_NO_VALUE_S16` or `NMEA0183_NO_VALUE_S8` for the signed values (so that a value of -1 is not mistaken for 'no value'), and `' '` for a character.
 A sentence that is not decoded (not in the list, not enabled, or proprietary like `$PUBX` and `$PSRF`) gives `SentenceID = NMEA0183_UNKNOWN` and `ERR__UNKNOWN_ELEMENT`, the frame is in `NMEA0183_DecodedData.Frame` to be decoded by the application.
 
-Sentences of NMEA 0183 v3.01 that are not decoded yet: ABK/ACA/ACS/AIR/LR1/LR2/LR3/LRF/LRI (AIS channel management and long range), CUR (water current layer), DCN (Decca), DSC/DSE/DSI/DSR (digital selective calling), GLC/LCD/RMA (Loran-C), GMP (map projection), HMR/HMS (heading monitor), HTC/HTD (heading/track control), MLA (GLONASS almanac), MSK/MSS (beacon receiver), OSD/RSD/TLL/TTM (radar and targets), RTE (routes), SFI (scanning frequencies), SSD/VSD (AIS static and voyage data), STN (multiple data ID), TLB (target labels), TUT (multi-language text), WCV/WNC (waypoint closure and distance), ZDL (time and distance to a variable point), and the sentences not recommended for new designs (APA, VWT...: `Docs/100108_nmea_0183_sentences_not_recommended_for_new_designs.pdf`).
-The AIS messages are not decoded: the payload of the VDM and VDO sentences is given (the messages in several sentences are not assembled).
+Sentences of NMEA 0183 that are not decoded: the sentences not recommended for new designs, other than those of the obsolete navigation systems (APA, VWT...: `Docs/100108_nmea_0183_sentences_not_recommended_for_new_designs.pdf`; DBK, DBS, HDM, HDT, MDA and VWR are decoded), and most of the sentences added after the version 3.01. Listed by the version 4.11 and not decoded (no format found): ADS AFB AGA AKD BCG BCL CEK COP CPC CPD CPG CPN CPR CPS CPT DCR ECB ETL FSR GEN HSS NAK PRC ROR RST SID SPO TBR TBS TFR TPC TRC TRD TSA TSP TSR UID VER VSI WAT.
 
-AIS example:
+## Sentences known from the manuals of manufacturers
+
+The standard is not free: these formats come from manuals of equipment (the comment of each structure gives its source). Check them against the equipment used.
+
+| Sentences | Source | Remarks |
+|---|---|---|
+| ACF ACG AID CBR MEB | `Docs/easyAtoN Type3 and Type1 User Guide (V4.0 2026-06).pdf` ([easyAIS](https://www.easyais.com)) | |
+| ALA DOR EVE FIR | `Docs/Autronica BSL-336 Interfacing VDR Systems AutroSafe 116-P-BSL336 (Rev A 2007-01-25).pdf` | Use made by one fire alarm system |
+| HBT DDC | [JRC JFE-400](https://www.manualslib.com/manual/2135163/Jrc-Jfe-400.html) | |
+| ACN ALC ALF ARC | JRC JFE-400, [Furuno SC-130](https://www.manualslib.com/manual/1404535/Furuno-Sc-130.html), [Furuno GS-100](https://www.manualslib.com/manual/951014/Furuno-Gs-100.html) | Alerts of IEC 61162-1, not in the list of 4.11 |
+| POS | Furuno SC-130 and GS-100 | |
+| NRM NRX | [SAILOR 6390](https://www.manualslib.com/manual/1281608/Sailor-6390.html), [Samyung SNX-300](https://www.manualslib.com/manual/1031912/Samyung-Snx-300.html) | |
+| GFA | [NavCom Sapphire](https://www.manualsdir.com/manuals/781978/navcom-sapphire-revj.html) | The format line of the manual is wrong, its table and example are used |
+| ACM ASN DLM | [Jotron TR-2600](https://www.manualslib.com/manual/819496/Jotron-Tr-2600.html) | Manual incomplete: fields of the channel B of ACM not described, 2nd and 3rd fields of ASN contradictory, 3 or 4 reservations in DLM |
+| TTD | [go-nmea](https://github.com/adrianmo/go-nmea/blob/master/ttd.go) | Third party, not a manual ; the data of the targets are not decoded |
+
+# AIS messages
+
+The payload of the VDM and VDO sentences is an AIS message of ITU-R M.1371. `NMEA0183_AISaddSentence()` assembles the sentences of a message (`ERR__NOT_READY` while other sentences are waited), `NMEA0183_AISdecode()` decodes the messages 1 to 27 in a `NMEA0183_AISmessage` structure: the member of its union depends on `Type`.
+
 ```c
-NMEA0183_DecodedData FrameData;
-NMEA0183_ProcessLine("!AIVDM,1,1,,A,13u?etPv2;0n:dDPwUM1U1Cb069D,0*24", &FrameData);
-uint32_t Type = NMEA0183_VDMgetBits(&FrameData.VDM, 0, 6);  // 1 = position report
-uint32_t MMSI = NMEA0183_VDMgetBits(&FrameData.VDM, 8, 30); // 265547250
+static NMEA0183_AISassembler Assembler; // One for each source of sentences, initialized with NMEA0183_AISinit(&Assembler)
+
+void ProcessAIS(const NMEA0183_DecodedData* const pFrame)
+{
+  if ((pFrame->SentenceID != NMEA0183_VDM) && (pFrame->SentenceID != NMEA0183_VDO)) return;
+  const bool OwnVessel = (pFrame->SentenceID == NMEA0183_VDO);
+  NMEA0183_AISpayload Payload;
+  NMEA0183_AISmessage Message;
+  if (NMEA0183_AISaddSentence(&Assembler, (OwnVessel ? &pFrame->VDO : &pFrame->VDM), OwnVessel, &Payload) != ERR_OK) return;
+  if (NMEA0183_AISdecode(&Payload, &Message) != ERR_OK) return;
+  switch (Message.Type)
+  {
+    case 1: case 2: case 3:
+      // Message.PositionA.Longitude and .Latitude are in 1/10000 minute
+      break;
+    case 5:
+      // Message.Static.ShipName, .CallSign, .Destination...
+      break;
+    default: break;
+  }
+}
 ```
+
+* The values are the integers of the message, the description of each field in `NMEA0183_AIS.h` gives its scale. With `NMEA0183_FLOAT_BASED_TOOLS`, `NMEA0183_AISdegrees()`, `NMEA0183_AISdegreesFromTenthMinute()` and `NMEA0183_AISrateOfTurn()` convert them
+* `NMEA0183_AIS_ASSEMBLY_COUNT` (3 by default) is the count of messages of several sentences that can be received at the same time
+* The data of the binary messages (6, 8, 17, 25, 26) are not interpreted: their position in the payload is given, `NMEA0183_AISgetBits()` reads them
+* The bit layouts follow the [AIVDM/AIVDO protocol decoding](https://gpsd.gitlab.io/gpsd/AIVDM.html) document of the gpsd project, not compared with ITU-R M.1371. The tests use sample sentences of gpsd
+
+# Versions of the standard
+
+The comment of each sentence structure in `NMEA0183.h` gives the versions in which the sentence is listed and the changes of its format known from the documents.
+
+The older formats are decoded: the fields that are not in the frame are given as 'no value'. The sentence status flag of HSC and FSI (IEC 61162-1 2010) is expected as the last field. The AIR sentence with the extra fields of IEC 61162-1 2010 is refused.
+
+The NMEA 0183 standard is sold by NMEA, which states that other offerings are not authorized. The documents of `Docs/` about its versions (not part of the git repository):
+
+| Document | Publisher | Content used |
+|----------|-----------|--------------|
+| `NMEA0183 v3.01.pdf` | NMEA | Sentences and formats of 3.01 |
+| `NMEA 0183 V4.11 Sentence Talker Identifiers.pdf` | NMEA | List of the sentences of 4.11 (first 4 pages) and talker IDs |
+| `100108_nmea_0183_sentences_not_recommended_for_new_designs.pdf` | NMEA | Sentences not recommended |
+| `NMEA 0183 V4.30 press release (2024-01).pdf` | [NMEA](https://www.nmea.org/nmea-0183.html) | Version 4.30 |
+| `IEC 61162-1 Ed*.pdf` (previews of 2000, 2007, 2010, 2016, 2024) | IEC, free previews of SIS, iTeh and VDE | Changes of each edition, lists of sentences from 2010 |
+| `u-blox M8 Receiver Description (UBX-13003221).pdf` | u-blox | Fields of NMEA 2.1 to 4.10 |
+| `u-blox M10 SPG 5.10 Interface Description (UBX-21035062).pdf` | u-blox | Fields of NMEA 4.10 and 4.11 |
+| `NMEA Revealed (gpsd.io 2026-11-28).html` | [gpsd project](https://gpsd.io/NMEA.html) | Dates of the versions, older formats |
+| `NMEA0183.pdf` | K. Betke | Older formats |
 
 # Configuration
 

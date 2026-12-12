@@ -30,6 +30,7 @@
  *****************************************************************************/
 
 /* Revision history:
+ * 1.3.0    Standard sentences added (see NMEA0183.h)
  * 1.2.0    GPSdecoder: the date has a 4 digits year, the GNS sentence is used, the altitude of an empty field is NMEA0183_NO_VALUE_S32 (see NMEA0183.h)
  * 1.1.0    IsFrameReadyToProcess() returns the state, ProcessLine() does not use the frame in progress, GPSdecoder gives the time and the date and the longitude getters use the longitude (see NMEA0183.h)
  * 1.0.2    Correct old RMC frames bad decoding (Thanks to Yaumen)
@@ -62,7 +63,7 @@
 class NMEA0183decoder
 {
   protected:
-    struct NMEA0183_InputBuffer InputData; // NMEA0183 decoder structure
+    struct NMEA0183_InputBuffer InputData; //!< NMEA0183 decoder structure
 
   public:
     /*! @brief Constructor
@@ -105,7 +106,7 @@ class NMEA0183decoder
     /*! @brief Process the NMEA0183 frame string line
      *
      * This function can be used alone: the frame that is in progress in the decoder is not changed
-     * This function process a whole NMEA0183 line at once (from '$' to the char before the \r or \n terminal, they are accepted at the end)
+     * This function process a whole NMEA0183 line at once (from '$' to the char before the CR or LF terminal, they are accepted at the end)
      * @param[in] *string Is the frame string (with '\0' terminal) to process
      * @param[out] *pData Is the decoded data
      * @return Returns an #eERRORRESULT value enum
@@ -116,7 +117,7 @@ class NMEA0183decoder
   public:
     /*! @brief Convert coordinate to degree (D.d)
      *
-     * @param[in] &pCoordinate Is the coordinate to convert
+     * @param[in] pCoordinate Is the coordinate to convert
      * @param[out] *pDegree Is where the coordinate converted will be stored
      * @return Returns an #eERRORRESULT value enum
      */
@@ -124,7 +125,7 @@ class NMEA0183decoder
 
     /*! @brief Convert coordinate to degree minute (D M.m)
      *
-     * @param[in] &pCoordinate Is the coordinate to convert
+     * @param[in] pCoordinate Is the coordinate to convert
      * @param[out] *pDegMinute Is where the coordinate converted will be stored
      * @return Returns an #eERRORRESULT value enum
      */
@@ -132,7 +133,7 @@ class NMEA0183decoder
 
     /*! @brief Convert coordinate to degree minute seconds (D M S)
      *
-     * @param[in] &pCoordinate Is the coordinate to convert
+     * @param[in] pCoordinate Is the coordinate to convert
      * @param[out] *pDegMinSec Is where the coordinate converted will be stored
      * @return Returns an #eERRORRESULT value enum
      */
@@ -151,21 +152,21 @@ class NMEA0183decoder
 class GPSdecoder
 {
 protected:
-    struct NMEA0183_InputBuffer InputData; // NMEA0183 decoder structure
+    struct NMEA0183_InputBuffer InputData; //!< NMEA0183 decoder structure
 
 private:
-    NMEA0183_Time _Time; bool _NewTimeAvailable;      // Time
-    NMEA0183_Date _Date; bool _NewDateAvailable;      // Date
-    double _Latitude;    bool _NewLatitudeAvailable;  // Latitude in degrees
-    double _Longitude;   bool _NewLongitudeAvailable; // Longitude in degrees
-    int32_t _Altitude;   bool _NewAltitudeAvailable;  // Altitude mean-sea-level (geoid) in meters
-    uint32_t _Speed;     bool _NewSpeedAvailable;     // Speed over the ground in knots
-    uint32_t _Track;     bool _NewTrackAvailable;     // Track angle in degrees (True)
-    uint16_t _HDOP;      bool _NewHDOPAvailable;      // Horizontal Dilution of Precision
+    NMEA0183_Time _Time; bool _NewTimeAvailable;      //!< Time
+    NMEA0183_Date _Date; bool _NewDateAvailable;      //!< Date
+    double _Latitude;    bool _NewLatitudeAvailable;  //!< Latitude in degrees
+    double _Longitude;   bool _NewLongitudeAvailable; //!< Longitude in degrees
+    int32_t _Altitude;   bool _NewAltitudeAvailable;  //!< Altitude mean-sea-level (geoid) in meters
+    uint32_t _Speed;     bool _NewSpeedAvailable;     //!< Speed over the ground in knots
+    uint32_t _Track;     bool _NewTrackAvailable;     //!< Track angle in degrees (True)
+    uint16_t _HDOP;      bool _NewHDOPAvailable;      //!< Horizontal Dilution of Precision
 
-    void SetTime(const NMEA0183_Time& time);                                                                 // Set the time and its new data flag
-    void SetDate(const NMEA0183_Date& date);                                                                 // Set the date and its new data flag
-    void SetPosition(const NMEA0183_Coordinate& latitude, const NMEA0183_Coordinate& longitude);             // Set the latitude and the longitude and their new data flags
+    void SetTime(const NMEA0183_Time& time);                                                     //!< Set the time and its new data flag
+    void SetDate(const NMEA0183_Date& date);                                                     //!< Set the date and its new data flag
+    void SetPosition(const NMEA0183_Coordinate& latitude, const NMEA0183_Coordinate& longitude); //!< Set the latitude and the longitude and their new data flags
 
 public:
     /*! @brief Constructor
@@ -224,7 +225,7 @@ public:
     inline double GetLatitudeInDegree(void) const { return _Latitude; };
 
     /*! @brief Get latitude in degree minute (D M.m)
-     * @return Returns the last decoded latitude in decimal degrees
+     * @return Returns the last decoded latitude in degree minute
      */
     inline NMEA0183_DegreeMinute GetLatitudeInDegreeMinute(void) const
     {
@@ -234,7 +235,7 @@ public:
     };
 
     /*! @brief Get latitude in degree minute seconds (D M S.s)
-     * @return Returns the last decoded latitude in decimal degrees
+     * @return Returns the last decoded latitude in degree minute seconds
      */
     inline NMEA0183_DegreeMinuteSeconds GetLatitudeInDegreeMinuteSeconds(void) const
     {
@@ -256,7 +257,7 @@ public:
     inline double GetLongitudeInDegree(void) const { return _Longitude; };
 
     /*! @brief Get longitude in degree minute (D M.m)
-     * @return Returns the last decoded longitude in decimal degrees
+     * @return Returns the last decoded longitude in degree minute
      */
     inline NMEA0183_DegreeMinute GetLongitudeInDegreeMinute(void) const
     {
@@ -266,7 +267,7 @@ public:
     };
 
     /*! @brief Get longitude in degree minute seconds (D M S.s)
-     * @return Returns the last decoded longitude in decimal degrees
+     * @return Returns the last decoded longitude in degree minute seconds
      */
     inline NMEA0183_DegreeMinuteSeconds GetLongitudeInDegreeMinuteSeconds(void) const
     {
