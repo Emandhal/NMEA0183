@@ -1,7 +1,7 @@
 /*!*****************************************************************************
  * @file    NMEA0183.hpp
  * @author  Fabien 'Emandhal' MAILLY
- * @version 1.1.0
+ * @version 1.4.0
  * @date    15/11/2026
  * @brief   NMEA decoder library (C++ class wrapper header for C NMEA0183 library)
  * @details Supports common GPS frames
@@ -30,6 +30,7 @@
  *****************************************************************************/
 
 /* Revision history:
+ * 1.4.0    Not recommended sentences added (see NMEA0183.h)
  * 1.3.0    Standard sentences added (see NMEA0183.h)
  * 1.2.0    GPSdecoder: the date has a 4 digits year, the GNS sentence is used, the altitude of an empty field is NMEA0183_NO_VALUE_S32 (see NMEA0183.h)
  * 1.1.0    IsFrameReadyToProcess() returns the state, ProcessLine() does not use the frame in progress, GPSdecoder gives the time and the date and the longitude getters use the longitude (see NMEA0183.h)

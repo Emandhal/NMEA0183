@@ -1,7 +1,7 @@
 /*!*****************************************************************************
  * @file    NMEA0183.h
  * @author  Fabien 'Emandhal' MAILLY
- * @version 1.3.0
+ * @version 1.4.0
  * @date    15/11/2026
  * @brief   NMEA decoder library
  * @details Supports common GPS frames
@@ -30,10 +30,13 @@
  *****************************************************************************/
 
 /* Revision history:
+ * 1.4.0    Add the other sentences not recommended for new designs (NMEA, 10/2008): APA, BER, BPI, DRU, GDA, GDF, GDP, HCC, HCD, HVD, HVM, IMA, MHU, MMB, MTA, MWH, MWS,
+ *          Rnn, SGD, SNC, SPS, SSF, STC, STR, SYS, TEC, VCD, VPE, VTA, VTI, VWE, VWT, WDC, WDR, WFM, WNR, YWP, YWS, ZCD, ZEV, ZFI, ZLZ, ZPI, ZTA, ZTE, ZTI, ZWP and ZZU
  * 1.3.0    Add, from the manuals of manufacturers: ACF, ACG, ACM, ACN, AID, ALA, ALC, ALF, ARC, ASN, CBR, DDC, DLM, DOR, EVE, FIR, GFA, HBT, MEB, NRM, NRX, POS and TTD
  *          Add the sentences ABM, BBM, DCN, DSC, DSE, DSI, DSR, GLC, GMP, LCD, MLA and RMA of NMEA 0183 v3.01, RLM (NMEA 4.11), and the sentences of the obsolete
  *          navigation systems: GTD, GLA, GLF, GLP, SBK, SCD, SCY, SDB, SGR, SIU, SLC, SNU (Loran-C), GOA, GOF, GOP, OLN, OLW, OMP, ONZ (Omega), GXA, GXF, GXP, TEP, TGA,
- *          TIF, TRF, TRP and TRS (Transit). The AIS messages of the VDM and VDO sentences are assembled and decoded by NMEA0183_AIS.h
+ *          TIF, TRF, TRP and TRS (Transit). The AIS messages of the VDM and VDO sentences are assembled and decoded when NMEA0183_USE_AIS is defined
+ *          Merge the files NMEA0183_AIS.h and NMEA0183_AIS.cpp (AIS messages 1 to 28) in NMEA0183.h and NMEA0183.cpp: option NMEA0183_USE_AIS in Conf_NMEA0183.h
  *          Add the standard sentences of NMEA 0183 v3.01: ABK, ACA, ACS, AIR, CUR, HMR, HMS, HTC, HTD, LR1, LR2, LR3, LRF, LRI, MSK, MSS, OSD, RSD, RTE, SFI, SSD, STN, TLB, TLL, TTM, TUT, VSD, WCV, WNC, ZDL
  *          Accept the WCV without mode, the TTM without time and acquisition, and add the sentence status flag of the HSC and FSI sentences
  * 1.2.0    Add the sentences ACK, ALR, BWC, BWR, DTM, GBS, GNS, GRS, GST, HSC, MDA, MWD, RMB, ROT, RPM, RSA, THS, VBW, VDM, VDO, VDR, VLW, VPW, VWR, WPL, XDR, XTE, XTR, ZFO and ZTG
@@ -262,6 +265,9 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #ifdef NMEA0183_DECODE_ALR
   NMEA0183_ALR = NMEA0183_SENTENCE_ID('A', 'L', 'R'), //!< Set Alarm State
 #endif
+#ifdef NMEA0183_DECODE_APA
+  NMEA0183_APA = NMEA0183_SENTENCE_ID('A', 'P', 'A'), //!< Autopilot Sentence "A"
+#endif
 #ifdef NMEA0183_DECODE_APB
   NMEA0183_APB = NMEA0183_SENTENCE_ID('A', 'P', 'B'), //!< Heading/Track Controller (Autopilot) Sentence "B"
 #endif
@@ -277,8 +283,14 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #ifdef NMEA0183_DECODE_BEC
   NMEA0183_BEC = NMEA0183_SENTENCE_ID('B', 'E', 'C'), //!< Bearing and distance to waypoint - dead reckoning
 #endif
+#ifdef NMEA0183_DECODE_BER
+  NMEA0183_BER = NMEA0183_SENTENCE_ID('B', 'E', 'R'), //!< Bearing and Distance to Waypoint, Dead Reckoning, Rhumb Line
+#endif
 #ifdef NMEA0183_DECODE_BOD
   NMEA0183_BOD = NMEA0183_SENTENCE_ID('B', 'O', 'D'), //!< Bearing - Origin to Destination
+#endif
+#ifdef NMEA0183_DECODE_BPI
+  NMEA0183_BPI = NMEA0183_SENTENCE_ID('B', 'P', 'I'), //!< Bearing and Distance to Point of Interest
 #endif
 #ifdef NMEA0183_DECODE_BWC
   NMEA0183_BWC = NMEA0183_SENTENCE_ID('B', 'W', 'C'), //!< Bearing and Distance to Waypoint - Great Circle
@@ -319,6 +331,9 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #ifdef NMEA0183_DECODE_DPT
   NMEA0183_DPT = NMEA0183_SENTENCE_ID('D', 'P', 'T'), //!< Depth
 #endif
+#ifdef NMEA0183_DECODE_DRU
+  NMEA0183_DRU = NMEA0183_SENTENCE_ID('D', 'R', 'U'), //!< Dual Doppler Auxiliary Data
+#endif
 #ifdef NMEA0183_DECODE_DSC
   NMEA0183_DSC = NMEA0183_SENTENCE_ID('D', 'S', 'C'), //!< Digital Selective Calling Information
 #endif
@@ -345,6 +360,15 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #endif
 #ifdef NMEA0183_DECODE_GBS
   NMEA0183_GBS = NMEA0183_SENTENCE_ID('G', 'B', 'S'), //!< GNSS Satellite Fault Detection
+#endif
+#ifdef NMEA0183_DECODE_GDA
+  NMEA0183_GDA = NMEA0183_SENTENCE_ID('G', 'D', 'A'), //!< Dead Reckoning, Past Position and Time at Waypoint
+#endif
+#ifdef NMEA0183_DECODE_GDF
+  NMEA0183_GDF = NMEA0183_SENTENCE_ID('G', 'D', 'F'), //!< Dead Reckoning, Predicted Position and Time at Waypoint
+#endif
+#ifdef NMEA0183_DECODE_GDP
+  NMEA0183_GDP = NMEA0183_SENTENCE_ID('G', 'D', 'P'), //!< Dead Reckoning, Present Position and Time at Waypoint
 #endif
 #ifdef NMEA0183_DECODE_GFA
   NMEA0183_GFA = NMEA0183_SENTENCE_ID('G', 'F', 'A'), //!< GNSS Fix Accuracy and Integrity
@@ -409,6 +433,12 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #ifdef NMEA0183_DECODE_HBT
   NMEA0183_HBT = NMEA0183_SENTENCE_ID('H', 'B', 'T'), //!< Heartbeat Supervision
 #endif
+#ifdef NMEA0183_DECODE_HCC
+  NMEA0183_HCC = NMEA0183_SENTENCE_ID('H', 'C', 'C'), //!< Compass Heading
+#endif
+#ifdef NMEA0183_DECODE_HCD
+  NMEA0183_HCD = NMEA0183_SENTENCE_ID('H', 'C', 'D'), //!< Heading and Deviation
+#endif
 #ifdef NMEA0183_DECODE_HDG
   NMEA0183_HDG = NMEA0183_SENTENCE_ID('H', 'D', 'G'), //!< Heading - Deviation and Variation
 #endif
@@ -432,6 +462,15 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #endif
 #ifdef NMEA0183_DECODE_HTD
   NMEA0183_HTD = NMEA0183_SENTENCE_ID('H', 'T', 'D'), //!< Heading/Track Control Data
+#endif
+#ifdef NMEA0183_DECODE_HVD
+  NMEA0183_HVD = NMEA0183_SENTENCE_ID('H', 'V', 'D'), //!< Magnetic Variation
+#endif
+#ifdef NMEA0183_DECODE_HVM
+  NMEA0183_HVM = NMEA0183_SENTENCE_ID('H', 'V', 'M'), //!< Magnetic Variation
+#endif
+#ifdef NMEA0183_DECODE_IMA
+  NMEA0183_IMA = NMEA0183_SENTENCE_ID('I', 'M', 'A'), //!< Vessel Identification
 #endif
 #ifdef NMEA0183_DECODE_LCD
   NMEA0183_LCD = NMEA0183_SENTENCE_ID('L', 'C', 'D'), //!< Loran-C Signal Data
@@ -457,8 +496,14 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #ifdef NMEA0183_DECODE_MEB
   NMEA0183_MEB = NMEA0183_SENTENCE_ID('M', 'E', 'B'), //!< Message Input for Broadcast, Command
 #endif
+#ifdef NMEA0183_DECODE_MHU
+  NMEA0183_MHU = NMEA0183_SENTENCE_ID('M', 'H', 'U'), //!< Humidity
+#endif
 #ifdef NMEA0183_DECODE_MLA
   NMEA0183_MLA = NMEA0183_SENTENCE_ID('M', 'L', 'A'), //!< GLONASS Almanac Data
+#endif
+#ifdef NMEA0183_DECODE_MMB
+  NMEA0183_MMB = NMEA0183_SENTENCE_ID('M', 'M', 'B'), //!< Barometer
 #endif
 #ifdef NMEA0183_DECODE_MSK
   NMEA0183_MSK = NMEA0183_SENTENCE_ID('M', 'S', 'K'), //!< Control for a Beacon Receiver
@@ -466,11 +511,20 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #ifdef NMEA0183_DECODE_MSS
   NMEA0183_MSS = NMEA0183_SENTENCE_ID('M', 'S', 'S'), //!< MSK Receiver Signal Status
 #endif
+#ifdef NMEA0183_DECODE_MTA
+  NMEA0183_MTA = NMEA0183_SENTENCE_ID('M', 'T', 'A'), //!< Air Temperature
+#endif
 #ifdef NMEA0183_DECODE_MTW
   NMEA0183_MTW = NMEA0183_SENTENCE_ID('M', 'T', 'W'), //!< Water Temperature
 #endif
 #ifdef NMEA0183_DECODE_MWD
   NMEA0183_MWD = NMEA0183_SENTENCE_ID('M', 'W', 'D'), //!< Wind Direction & Speed
+#endif
+#ifdef NMEA0183_DECODE_MWH
+  NMEA0183_MWH = NMEA0183_SENTENCE_ID('M', 'W', 'H'), //!< Wave Height
+#endif
+#ifdef NMEA0183_DECODE_MWS
+  NMEA0183_MWS = NMEA0183_SENTENCE_ID('M', 'W', 'S'), //!< Wind and Sea State
 #endif
 #ifdef NMEA0183_DECODE_MWV
   NMEA0183_MWV = NMEA0183_SENTENCE_ID('M', 'W', 'V'), //!< Wind Speed and Angle
@@ -511,6 +565,9 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #ifdef NMEA0183_DECODE_RMC
   NMEA0183_RMC = NMEA0183_SENTENCE_ID('R', 'M', 'C'), //!< Recommended Minimum sentence C
 #endif
+#ifdef NMEA0183_DECODE_RNN
+  NMEA0183_RNN = NMEA0183_SENTENCE_ID('R', 'n', 'n'), //!< Routes: R00 to R99, the number is in RNN.RouteNumber
+#endif
 #ifdef NMEA0183_DECODE_ROT
   NMEA0183_ROT = NMEA0183_SENTENCE_ID('R', 'O', 'T'), //!< Rate Of Turn
 #endif
@@ -541,6 +598,9 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #ifdef NMEA0183_DECODE_SFI
   NMEA0183_SFI = NMEA0183_SENTENCE_ID('S', 'F', 'I'), //!< Scanning Frequency Information
 #endif
+#ifdef NMEA0183_DECODE_SGD
+  NMEA0183_SGD = NMEA0183_SENTENCE_ID('S', 'G', 'D'), //!< Position Accuracy Estimate
+#endif
 #ifdef NMEA0183_DECODE_SGR
   NMEA0183_SGR = NMEA0183_SENTENCE_ID('S', 'G', 'R'), //!< Loran-C Chain Identifier
 #endif
@@ -550,14 +610,35 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #ifdef NMEA0183_DECODE_SLC
   NMEA0183_SLC = NMEA0183_SENTENCE_ID('S', 'L', 'C'), //!< Loran-C Status
 #endif
+#ifdef NMEA0183_DECODE_SNC
+  NMEA0183_SNC = NMEA0183_SENTENCE_ID('S', 'N', 'C'), //!< Navigation Calculation Basis
+#endif
 #ifdef NMEA0183_DECODE_SNU
   NMEA0183_SNU = NMEA0183_SENTENCE_ID('S', 'N', 'U'), //!< Loran-C Warning Status (SNU)
+#endif
+#ifdef NMEA0183_DECODE_SPS
+  NMEA0183_SPS = NMEA0183_SENTENCE_ID('S', 'P', 'S'), //!< Loran-C Predicted Signal Strength
 #endif
 #ifdef NMEA0183_DECODE_SSD
   NMEA0183_SSD = NMEA0183_SENTENCE_ID('S', 'S', 'D'), //!< Ship Static Data
 #endif
+#ifdef NMEA0183_DECODE_SSF
+  NMEA0183_SSF = NMEA0183_SENTENCE_ID('S', 'S', 'F'), //!< Position Correction Offset
+#endif
+#ifdef NMEA0183_DECODE_STC
+  NMEA0183_STC = NMEA0183_SENTENCE_ID('S', 'T', 'C'), //!< Time Constant
+#endif
 #ifdef NMEA0183_DECODE_STN
   NMEA0183_STN = NMEA0183_SENTENCE_ID('S', 'T', 'N'), //!< Multiple Data ID
+#endif
+#ifdef NMEA0183_DECODE_STR
+  NMEA0183_STR = NMEA0183_SENTENCE_ID('S', 'T', 'R'), //!< Tracking Reference
+#endif
+#ifdef NMEA0183_DECODE_SYS
+  NMEA0183_SYS = NMEA0183_SENTENCE_ID('S', 'Y', 'S'), //!< Hybrid System Configuration
+#endif
+#ifdef NMEA0183_DECODE_TEC
+  NMEA0183_TEC = NMEA0183_SENTENCE_ID('T', 'E', 'C'), //!< TRANSIT Satellite Error Code and Doppler Count
 #endif
 #ifdef NMEA0183_DECODE_TEP
   NMEA0183_TEP = NMEA0183_SENTENCE_ID('T', 'E', 'P'), //!< Transit Satellite Predicted Elevation
@@ -601,6 +682,9 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #ifdef NMEA0183_DECODE_VBW
   NMEA0183_VBW = NMEA0183_SENTENCE_ID('V', 'B', 'W'), //!< Dual Ground/Water Speed
 #endif
+#ifdef NMEA0183_DECODE_VCD
+  NMEA0183_VCD = NMEA0183_SENTENCE_ID('V', 'C', 'D'), //!< Current at Selected Depth
+#endif
 #ifdef NMEA0183_DECODE_VDM
   NMEA0183_VDM = NMEA0183_SENTENCE_ID('V', 'D', 'M'), //!< AIS VHF Data-Link Message (received from other vessels)
 #endif
@@ -616,23 +700,50 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #ifdef NMEA0183_DECODE_VLW
   NMEA0183_VLW = NMEA0183_SENTENCE_ID('V', 'L', 'W'), //!< Distance Traveled through Water
 #endif
+#ifdef NMEA0183_DECODE_VPE
+  NMEA0183_VPE = NMEA0183_SENTENCE_ID('V', 'P', 'E'), //!< Speed, Dead Reckoned Parallel to True Wind
+#endif
 #ifdef NMEA0183_DECODE_VPW
   NMEA0183_VPW = NMEA0183_SENTENCE_ID('V', 'P', 'W'), //!< Speed - Measured Parallel to Wind
 #endif
 #ifdef NMEA0183_DECODE_VSD
   NMEA0183_VSD = NMEA0183_SENTENCE_ID('V', 'S', 'D'), //!< UAIS Voyage Static Data
 #endif
+#ifdef NMEA0183_DECODE_VTA
+  NMEA0183_VTA = NMEA0183_SENTENCE_ID('V', 'T', 'A'), //!< Actual Track or Intended Track
+#endif
 #ifdef NMEA0183_DECODE_VTG
   NMEA0183_VTG = NMEA0183_SENTENCE_ID('V', 'T', 'G'), //!< Course Over Ground and Ground Speed
+#endif
+#ifdef NMEA0183_DECODE_VTI
+  NMEA0183_VTI = NMEA0183_SENTENCE_ID('V', 'T', 'I'), //!< Actual Track or Intended Track
+#endif
+#ifdef NMEA0183_DECODE_VWE
+  NMEA0183_VWE = NMEA0183_SENTENCE_ID('V', 'W', 'E'), //!< Wind Track Efficiency
 #endif
 #ifdef NMEA0183_DECODE_VWR
   NMEA0183_VWR = NMEA0183_SENTENCE_ID('V', 'W', 'R'), //!< Relative Wind Speed and Angle
 #endif
+#ifdef NMEA0183_DECODE_VWT
+  NMEA0183_VWT = NMEA0183_SENTENCE_ID('V', 'W', 'T'), //!< True Wind Speed and Angle
+#endif
 #ifdef NMEA0183_DECODE_WCV
   NMEA0183_WCV = NMEA0183_SENTENCE_ID('W', 'C', 'V'), //!< Waypoint Closure Velocity
 #endif
+#ifdef NMEA0183_DECODE_WDC
+  NMEA0183_WDC = NMEA0183_SENTENCE_ID('W', 'D', 'C'), //!< Distance to Waypoint
+#endif
+#ifdef NMEA0183_DECODE_WDR
+  NMEA0183_WDR = NMEA0183_SENTENCE_ID('W', 'D', 'R'), //!< Distance to Waypoint
+#endif
+#ifdef NMEA0183_DECODE_WFM
+  NMEA0183_WFM = NMEA0183_SENTENCE_ID('W', 'F', 'M'), //!< Route Following Mode
+#endif
 #ifdef NMEA0183_DECODE_WNC
   NMEA0183_WNC = NMEA0183_SENTENCE_ID('W', 'N', 'C'), //!< Distance - Waypoint to Waypoint
+#endif
+#ifdef NMEA0183_DECODE_WNR
+  NMEA0183_WNR = NMEA0183_SENTENCE_ID('W', 'N', 'R'), //!< Waypoint to Waypoint Distance, Rhumb Line
 #endif
 #ifdef NMEA0183_DECODE_WPL
   NMEA0183_WPL = NMEA0183_SENTENCE_ID('W', 'P', 'L'), //!< Waypoint Location
@@ -646,17 +757,53 @@ NMEA0183_PACKENUM(eNMEA0183_SentencesID, uint32_t)
 #ifdef NMEA0183_DECODE_XTR
   NMEA0183_XTR = NMEA0183_SENTENCE_ID('X', 'T', 'R'), //!< Cross-Track Error, Dead Reckoning
 #endif
+#ifdef NMEA0183_DECODE_YWP
+  NMEA0183_YWP = NMEA0183_SENTENCE_ID('Y', 'W', 'P'), //!< Water Propagation Speed
+#endif
+#ifdef NMEA0183_DECODE_YWS
+  NMEA0183_YWS = NMEA0183_SENTENCE_ID('Y', 'W', 'S'), //!< Water Profile
+#endif
+#ifdef NMEA0183_DECODE_ZCD
+  NMEA0183_ZCD = NMEA0183_SENTENCE_ID('Z', 'C', 'D'), //!< Timer
+#endif
 #ifdef NMEA0183_DECODE_ZDA
   NMEA0183_ZDA = NMEA0183_SENTENCE_ID('Z', 'D', 'A'), //!< Time & Date
 #endif
 #ifdef NMEA0183_DECODE_ZDL
   NMEA0183_ZDL = NMEA0183_SENTENCE_ID('Z', 'D', 'L'), //!< Time and Distance to Variable Point
 #endif
+#ifdef NMEA0183_DECODE_ZEV
+  NMEA0183_ZEV = NMEA0183_SENTENCE_ID('Z', 'E', 'V'), //!< Event Timer
+#endif
+#ifdef NMEA0183_DECODE_ZFI
+  NMEA0183_ZFI = NMEA0183_SENTENCE_ID('Z', 'F', 'I'), //!< Elapsed Time from Point of Interest
+#endif
 #ifdef NMEA0183_DECODE_ZFO
   NMEA0183_ZFO = NMEA0183_SENTENCE_ID('Z', 'F', 'O'), //!< UTC & Time from Origin Waypoint
 #endif
+#ifdef NMEA0183_DECODE_ZLZ
+  NMEA0183_ZLZ = NMEA0183_SENTENCE_ID('Z', 'L', 'Z'), //!< Time of Day
+#endif
+#ifdef NMEA0183_DECODE_ZPI
+  NMEA0183_ZPI = NMEA0183_SENTENCE_ID('Z', 'P', 'I'), //!< Arrival Time at Point of Interest
+#endif
+#ifdef NMEA0183_DECODE_ZTA
+  NMEA0183_ZTA = NMEA0183_SENTENCE_ID('Z', 'T', 'A'), //!< Estimated Time of Arrival at Waypoint
+#endif
+#ifdef NMEA0183_DECODE_ZTE
+  NMEA0183_ZTE = NMEA0183_SENTENCE_ID('Z', 'T', 'E'), //!< Estimated Time to Event
+#endif
 #ifdef NMEA0183_DECODE_ZTG
   NMEA0183_ZTG = NMEA0183_SENTENCE_ID('Z', 'T', 'G'), //!< UTC & Time to Destination Waypoint
+#endif
+#ifdef NMEA0183_DECODE_ZTI
+  NMEA0183_ZTI = NMEA0183_SENTENCE_ID('Z', 'T', 'I'), //!< Estimated Time to Point of Interest
+#endif
+#ifdef NMEA0183_DECODE_ZWP
+  NMEA0183_ZWP = NMEA0183_SENTENCE_ID('Z', 'W', 'P'), //!< Arrival Time at Waypoint
+#endif
+#ifdef NMEA0183_DECODE_ZZU
+  NMEA0183_ZZU = NMEA0183_SENTENCE_ID('Z', 'Z', 'U'), //!< Time, UTC
 #endif
   NMEA0183_UNKNOWN = 0xFFFFFFFF,                      //!< Unknown delimiter (>3 characters)
 } NMEA0183_UNPACKENUM(eNMEA0183_SentencesID);
@@ -986,7 +1133,7 @@ typedef struct NMEA0183_AIRdata
 //-----------------------------------------------------------------------------
 
 #define NMEA0183_SYSTEM_CODE_SIZE  ( 3 ) //!< Code of a system or of a division (2 characters) + 0 terminal
-#define NMEA0183_ALA_TEXT_SIZE  ( 62 ) //!< Description of an alarm + 0 terminal
+#define NMEA0183_ALA_TEXT_SIZE    ( 62 ) //!< Description of an alarm + 0 terminal
 
 /*! @brief ALA (Set Detail Alarm Condition) sentence fields extraction structure
  * Format: `$--ALA,<hhmmss.ss>,<System:aa>,<SubSystem:aa>,<Equipment:xx>,<Alarm:xxx>,<Condition:a>,<AckState:a>,<Text:c--c>*<CheckSum>`
@@ -1170,6 +1317,26 @@ typedef struct NMEA0183_ALRdata
 
 //-----------------------------------------------------------------------------
 
+/*! @brief APA (Autopilot Sentence "A") sentence fields extraction structure
+ * Format: `$--APA,<Status:A/V>,<CycleLock:A/V>,<XTE:x.x>,<L/R>,N,<Arrival:A/V>,<Perpendicular:A/V>,<Bearing:x.x>,M,<DestID:c--c>*<CheckSum>`
+ * Warning flags, cross-track error, waypoint arrival status and bearing from the origin to the destination of the active leg
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): use APB
+ */
+typedef struct NMEA0183_APAdata
+{
+  char Status;                                    //!< Loran-C blink and SNR warning flags: 'A' = data valid ; 'V' = warning
+  char CycleLockStatus;                           //!< Loran-C cycle lock warning flag: 'A' = data valid ; 'V' = warning
+  uint32_t MagnitudeXTE;                          //!< Magnitude of the cross-track error, nautical miles (divide by 10^3)
+  char DirectionSteer;                            //!< Direction to steer: 'L' = left ; 'R' = right
+  char ArrivalStatus;                             //!< 'A' = arrival circle entered
+  char PerpendicularStatus;                       //!< 'A' = perpendicular passed at the waypoint
+  uint16_t BearingMagnetic;                       //!< Bearing from the origin to the destination, degrees Magnetic (divide by 10^2)
+  char WaypointID[NMEA0183_WAYPOINT_ID_MAX_SIZE]; //!< Destination waypoint ID
+} NMEA0183_APAdata;
+
+//-----------------------------------------------------------------------------
+
 #define NMEA0183_APB_WAYPOINT_ID_MAX_SIZE  ( 10 ) //!< ASCII characters + 0 terminal
 
 /*! @brief APB (Heading/Track Controller (Autopilot) Sentence "B") sentence fields extraction structure
@@ -1308,6 +1475,7 @@ typedef struct NMEA0183_BODdata
  * @version NMEA 0183 3.01 and 4.11 ; IEC 61162-1 2010, 2016 and 2024
  * - Before NMEA 2.30: `$--BWx,hhmmss.ss,llll.ll,a,yyyyy.yy,a,x.x,T,x.x,M,x.x,N,c--c*hh`
  * - NMEA 2.30 to 3.01: `$--BWx,hhmmss.ss,llll.ll,a,yyyyy.yy,a,x.x,T,x.x,M,x.x,N,c--c,a*hh` (FAA mode indicator)
+ * - BER (dead reckoned position, rhumb line) and BPI (point of interest) have the same format: not recommended for new designs (NMEA, 10/2008), use BEC and BWC. Their format has no FAA mode: the member is ' ' (a mode field is accepted)
  */
 typedef struct NMEA0183_BWxdata
 {
@@ -1520,9 +1688,26 @@ typedef struct NMEA0183_DPTdata
 
 //-----------------------------------------------------------------------------
 
-#define NMEA0183_DSC_MMSI_SIZE  ( 11 ) //!< MMSI of DSC (10 digits) + 0 terminal
+/*! @brief DRU (Dual Doppler Auxiliary Data) sentence fields extraction structure
+ * Format: `$--DRU,<Depth:x.x>,<DepthStatus:A/V>,<TurnRate:x.x>,<TurnStatus:A/V>,<Shaft:x.x>*<CheckSum>`
+ * Depth, rate of turn and shaft rotation in support of Doppler velocity systems
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): use DPT, RPM and ROT
+ */
+typedef struct NMEA0183_DRUdata
+{
+  uint32_t Depth;        //!< Depth, meters (divide by 10^2)
+  char DepthStatus;      //!< Status of the depth
+  int32_t TurnRate;      //!< Rate of turn, degrees per minute, negative = port (divide by 10^2)
+  char TurnStatus;       //!< Status of the rate of turn
+  int32_t ShaftRotation; //!< Propeller shaft rotation, percent of the maximum, negative = astern (divide by 10^2)
+} NMEA0183_DRUdata;
+
+//-----------------------------------------------------------------------------
+
+#define NMEA0183_DSC_MMSI_SIZE      ( 11 ) //!< MMSI of DSC (10 digits) + 0 terminal
 #define NMEA0183_DSC_POSITION_SIZE  ( 13 ) //!< Position, channel or frequency (12 digits) + 0 terminal
-#define NMEA0183_DSC_PHONE_SIZE  ( 17 ) //!< Time or telephone number (16 digits) + 0 terminal
+#define NMEA0183_DSC_PHONE_SIZE     ( 17 ) //!< Time or telephone number (16 digits) + 0 terminal
 
 /*! @brief DSC (Digital Selective Calling Information) sentence fields extraction structure
  * Format: `$--DSC,<FormatSpecifier:xx>,<Address:xxxxxxxxxx>,<Category:xx>,<Nature:xx>,<CommType:xx>,<Position:x.x>,<Time:x.x>,<DistressMMSI:xxxxxxxxxx>,<DistressNature:xx>,<Ack:R/B/S>,<Expansion:E>*<CheckSum>`
@@ -1547,9 +1732,9 @@ typedef struct NMEA0183_DSCdata
 
 //-----------------------------------------------------------------------------
 
-#define NMEA0183_DSC_CODE_SIZE  ( 4 ) //!< Code of a DSC data set ('C' + 2 digits for the commands) + 0 terminal
-#define NMEA0183_DSC_DATA_SIZE  ( 25 ) //!< Data of a DSC data set + 0 terminal
-#define NMEA0183_DSC_SET_MAX_COUNT  ( 8 ) //!< Maximum count of DSC data sets of a sentence kept
+#define NMEA0183_DSC_CODE_SIZE      (  4 ) //!< Code of a DSC data set ('C' + 2 digits for the commands) + 0 terminal
+#define NMEA0183_DSC_DATA_SIZE      ( 25 ) //!< Data of a DSC data set + 0 terminal
+#define NMEA0183_DSC_SET_MAX_COUNT  (  8 ) //!< Maximum count of DSC data sets of a sentence kept
 
 //! Data set of the DSC sentences (DSE, DSI and DSR)
 typedef struct NMEA0183_DSCdataSet
@@ -2012,6 +2197,34 @@ typedef struct NMEA0183_HBTdata
 
 //-----------------------------------------------------------------------------
 
+/*! @brief HCC (Compass Heading) sentence fields extraction structure
+ * Format: `$--HCC,<Heading:x.x>*<CheckSum>`
+ * Vessel compass heading: it differs from the magnetic heading by the uncorrected magnetic deviation
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): use HDG
+ */
+typedef struct NMEA0183_HCCdata
+{
+  uint16_t Heading; //!< Compass heading, degrees (divide by 10^2)
+} NMEA0183_HCCdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief HCD (Heading and Deviation) sentence fields extraction structure
+ * Format: `$--HCD,<Magnetic:x.x>,M,<Compass:x.x>,H,<Deviation:x.x>,<E/W>*<CheckSum>`
+ * Magnetic heading, compass heading and the deviation between them (an easterly deviation is subtracted from the compass heading)
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): use HDG
+ */
+typedef struct NMEA0183_HCDdata
+{
+  uint16_t HeadingMagnetic;    //!< Magnetic heading, degrees (divide by 10^2)
+  uint16_t HeadingCompass;     //!< Compass heading, degrees (divide by 10^2)
+  NMEA0183_Magnetic Deviation; //!< Magnetic deviation, degrees (divide by 10^2) and direction
+} NMEA0183_HCDdata;
+
+//-----------------------------------------------------------------------------
+
 /*! @brief HDG (Heading - Deviation and Variation) sentence fields extraction structure
  * Format: `$--HDG,<Heading:hh.h[h]>,<MagDev:dd.d[d]>,<E/W>,<MagVar:vv.v[v]>,<E/W>*<CheckSum>`
  * Heading (magnetic sensor reading), which if corrected for deviation, will produce Magnetic heading, which if offset by variation will provide True heading
@@ -2170,6 +2383,41 @@ typedef struct NMEA0183_HTDdata
   char OffTrackStatus;      //!< Off-track status: A = within limits, V = limit reached or exceeded
   uint16_t VesselHeading;   //!< Vessel heading in degrees (divide by 10^2)
 } NMEA0183_HTDdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief HVD or HVM (Magnetic Variation) sentence fields extraction structure
+ * Format: `$--HVx,<Variation:x.x>,<E/W>*<CheckSum>`
+ * Magnetic variation, automatically derived (HVD) or manually entered (HVM). An easterly variation is subtracted from the true heading
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): use HDG
+ */
+typedef struct NMEA0183_HVxdata
+{
+  NMEA0183_Magnetic Variation; //!< Magnetic variation, degrees (divide by 10^2) and direction
+} NMEA0183_HVxdata;
+
+//-----------------------------------------------------------------------------
+
+#define NMEA0183_IMA_NAME_SIZE     ( 13 ) //!< Vessel name of IMA (12 characters) + 0 terminal
+#define NMEA0183_IMA_CALLSIGN_SIZE  ( 8 ) //!< Radio call sign of IMA (7 characters) + 0 terminal
+
+/*! @brief IMA (Vessel Identification) sentence fields extraction structure
+ * Format: `$--IMA,<Name:c--c>,<CallSign:c--c>,<Latitude:llll.ll>,<N/S>,<Longitude:yyyyy.yy>,<E/W>,<HeadingTrue:x.x>,T,<HeadingMag:x.x>,M,<Speed:x.x>,N*<CheckSum>`
+ * Name, call sign, position, heading and speed of the vessel
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_IMAdata
+{
+  char VesselName[NMEA0183_IMA_NAME_SIZE];   //!< Vessel name (12 characters)
+  char CallSign[NMEA0183_IMA_CALLSIGN_SIZE]; //!< Radio call sign
+  NMEA0183_Coordinate Latitude;              //!< Latitude
+  NMEA0183_Coordinate Longitude;             //!< Longitude
+  uint16_t HeadingTrue;                      //!< Heading, degrees True (divide by 10^2)
+  uint16_t HeadingMagnetic;                  //!< Heading, degrees Magnetic (divide by 10^2)
+  uint32_t Speed;                            //!< Speed, knots (divide by 10^2)
+} NMEA0183_IMAdata;
 
 //-----------------------------------------------------------------------------
 
@@ -2337,6 +2585,21 @@ typedef struct NMEA0183_MEBdata
 
 //-----------------------------------------------------------------------------
 
+/*! @brief MHU (Humidity) sentence fields extraction structure
+ * Format: `$--MHU,<Relative:x.x>,<Absolute:x.x>,<DewPoint:x.x>,C*<CheckSum>`
+ * Humidity and dew point
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): use XDR
+ */
+typedef struct NMEA0183_MHUdata
+{
+  uint32_t RelativeHumidity; //!< Relative humidity, percent (divide by 10^2)
+  uint32_t AbsoluteHumidity; //!< Absolute humidity, percent (divide by 10^2)
+  int32_t DewPoint;          //!< Dew point, degrees Celsius (divide by 10^2)
+} NMEA0183_MHUdata;
+
+//-----------------------------------------------------------------------------
+
 /*! @brief MLA (GLONASS Almanac Data) sentence fields extraction structure
  * Format: `$--MLA,<Total:x.x>,<Number:x.x>,<SatID:xx>,<Day:x.x>,<Health:hh>,<e:hhhh>,<dT:hh>,<w:hhhh>,<tcMSB:hhhh>,<dTn:hhhhhh>,<tn:hhhhhh>,<Lambda:hhhhhh>,<di:hhhhhh>,<tcLSB:hhh>,<tn:hhh>*<CheckSum>`
  * Complete almanac of one GLONASS satellite, one sentence by satellite. The values are the fields of the GLONASS Interface Control Document (table 4.3)
@@ -2361,6 +2624,20 @@ typedef struct NMEA0183_MLAdata
   uint16_t TimeScaleCorrectionLSB; //!< 12 LSB of the system time scale correction
   uint16_t TimeScaleShift;         //!< Course value of the time scale shift
 } NMEA0183_MLAdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief MMB (Barometer) sentence fields extraction structure
+ * Format: `$--MMB,<Inches:x.x>,I,<Bars:x.x>,B*<CheckSum>`
+ * Barometric pressure
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): use XDR
+ */
+typedef struct NMEA0183_MMBdata
+{
+  uint32_t PressureInches; //!< Barometric pressure, inches of mercury (divide by 10^4)
+  uint32_t PressureBars;   //!< Barometric pressure, bars (divide by 10^4)
+} NMEA0183_MMBdata;
 
 //-----------------------------------------------------------------------------
 
@@ -2401,6 +2678,19 @@ typedef struct NMEA0183_MSSdata
 
 //-----------------------------------------------------------------------------
 
+/*! @brief MTA (Air Temperature) sentence fields extraction structure
+ * Format: `$--MTA,<Temperature:x.x>,C*<CheckSum>`
+ * Air temperature
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): use XDR
+ */
+typedef struct NMEA0183_MTAdata
+{
+  int32_t AirTemperature; //!< Air temperature, degrees Celsius (divide by 10^2)
+} NMEA0183_MTAdata;
+
+//-----------------------------------------------------------------------------
+
 /*! @brief MTW (Water Temperature) sentence fields extraction structure
  * Format: `$--MTW,<WaterTemp:t.t[t]>,C*<CheckSum>`
  *
@@ -2427,6 +2717,34 @@ typedef struct NMEA0183_MWDdata
   uint32_t SpeedKnots;        //!< Wind speed, knots (divide by 10^2 to get the real speed)
   uint32_t SpeedMS;           //!< Wind speed, meters per second (divide by 10^2 to get the real speed)
 } NMEA0183_MWDdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief MWH (Wave Height) sentence fields extraction structure
+ * Format: `$--MWH,<Feet:x.x>,f,<Meters:x.x>,M*<CheckSum>`
+ * Height of the waves
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_MWHdata
+{
+  uint32_t HeightFeet;   //!< Wave height, feet (divide by 10^2)
+  uint32_t HeightMeters; //!< Wave height, meters (divide by 10^2)
+} NMEA0183_MWHdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief MWS (Wind and Sea State) sentence fields extraction structure
+ * Format: `$--MWS,<WindForce:xx>,<SeaState:xx>*<CheckSum>`
+ * Beaufort codes of the wind and of the sea
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_MWSdata
+{
+  uint8_t WindForce; //!< Beaufort wind force code
+  uint8_t SeaState;  //!< Beaufort sea state code
+} NMEA0183_MWSdata;
 
 //-----------------------------------------------------------------------------
 
@@ -2465,7 +2783,7 @@ typedef struct NMEA0183_NRMdata
 
 //-----------------------------------------------------------------------------
 
-#define NMEA0183_NRX_CODE_SIZE  ( 5 ) //!< NAVTEX message code (4 characters) + 0 terminal
+#define NMEA0183_NRX_CODE_SIZE  (  5 ) //!< NAVTEX message code (4 characters) + 0 terminal
 #define NMEA0183_NRX_BODY_SIZE  ( 65 ) //!< Body of a NRX sentence + 0 terminal
 
 /*! @brief NRX (NAVTEX Received Message) sentence fields extraction structure
@@ -2693,6 +3011,24 @@ typedef struct NMEA0183_RMCdata
 
 //-----------------------------------------------------------------------------
 
+#define NMEA0183_RNN_WAYPOINT_COUNT  ( 14 ) //!< Waypoint fields of a Rnn sentence
+#define NMEA0183_RNN_WAYPOINT_SIZE   ( 16 ) //!< Waypoint ID of a Rnn sentence + 0 terminal
+
+/*! @brief RNN (Routes) sentence fields extraction structure
+ * Format: `$--Rnn,<ID:c--c>,...,<ID:c--c>*<CheckSum>`
+ * Waypoints of the route number nn, the starting waypoint first. The two last characters of the address are the number of the route
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): use RTE
+ */
+typedef struct NMEA0183_RNNdata
+{
+  uint8_t RouteNumber;                                                     //!< Number of the route: the two last characters of the address (0 to 99)
+  char Waypoints[NMEA0183_RNN_WAYPOINT_COUNT][NMEA0183_RNN_WAYPOINT_SIZE]; //!< Waypoint identifiers, the starting waypoint first, empty for an unused field
+  uint8_t WaypointsCount;                                                  //!< Count of waypoint fields in the sentence (the empty ones included)
+} NMEA0183_RNNdata;
+
+//-----------------------------------------------------------------------------
+
 /*! @brief ROT (Rate Of Turn) sentence fields extraction structure
  * Format: `$--ROT,<Rate:(-)x.x>,<Status:A/V>*<CheckSum>`
  * Rate of turn and direction of turn
@@ -2817,6 +3153,7 @@ typedef struct NMEA0183_SCDdata
  * Signal strength
  *
  * @version Not recommended for new designs (NMEA list of 2008): the system is not operational or the sentence was replaced
+ * - SPS (predicted signal strength) has the same format: not recommended for new designs (NMEA, 10/2008)
  */
 typedef struct NMEA0183_SDBdata
 {
@@ -2846,6 +3183,20 @@ typedef struct NMEA0183_SFIdata
   uint8_t FrequenciesCount;                                               //!< Count of frequencies decoded (0 to NMEA0183_SFI_FREQUENCY_MAX_COUNT)
   NMEA0183_SFI_Frequencies Frequencies[NMEA0183_SFI_FREQUENCY_MAX_COUNT]; //!< Frequency and mode of operation
 } NMEA0183_SFIdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief SGD (Position Accuracy Estimate) sentence fields extraction structure
+ * Format: `$--SGD,<NM:x.x>,N,<Feet:x.x>,f*<CheckSum>`
+ * Position accuracy estimated from the geometric dilution of precision and the noise of the system
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_SGDdata
+{
+  uint32_t AccuracyNM;   //!< Accuracy, nautical miles (divide by 10^4)
+  uint32_t AccuracyFeet; //!< Accuracy, feet (divide by 10^2)
+} NMEA0183_SGDdata;
 
 //-----------------------------------------------------------------------------
 
@@ -2901,6 +3252,19 @@ typedef struct NMEA0183_SLCdata
 
 //-----------------------------------------------------------------------------
 
+/*! @brief SNC (Navigation Calculation Basis) sentence fields extraction structure
+ * Format: `$--SNC,<Basis:G/R>*<CheckSum>`
+ * Basis of the navigation calculations
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_SNCdata
+{
+  char Basis; //!< 'G' = great circle ; 'R' = rhumb line
+} NMEA0183_SNCdata;
+
+//-----------------------------------------------------------------------------
+
 /*! @brief SSD (Ship Static Data) sentence fields extraction structure
  * Format: `$--SSD,<CallSign>,<Name>,<RefPointFromBow>,<RefPointFromStern>,<RefPointFromPort>,<RefPointFromStarboard>,<DTEflag>,<SourceID>*<CheckSum>`
  * Static data of the ship: call sign, name and position of the reference point of the position reports
@@ -2922,6 +3286,35 @@ typedef struct NMEA0183_SSDdata
 
 //-----------------------------------------------------------------------------
 
+/*! @brief SSF (Position Correction Offset) sentence fields extraction structure
+ * Format: `$--SSF,<LatOffset:x.x>,<N/S>,<LonOffset:x.x>,<E/W>*<CheckSum>`
+ * Offset applied to the measured position to give the displayed position
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_SSFdata
+{
+  uint32_t LatitudeOffset;  //!< Latitude offset, minutes (divide by 10^4)
+  char LatitudeDirection;   //!< 'N' or 'S'
+  uint32_t LongitudeOffset; //!< Longitude offset, minutes (divide by 10^4)
+  char LongitudeDirection;  //!< 'E' or 'W'
+} NMEA0183_SSFdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief STC (Time Constant) sentence fields extraction structure
+ * Format: `$--STC,<Seconds:xxx>*<CheckSum>`
+ * Time constant entered manually for the navigation calculations
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_STCdata
+{
+  uint16_t TimeConstant; //!< Time constant, seconds (0 to 999)
+} NMEA0183_STCdata;
+
+//-----------------------------------------------------------------------------
+
 /*! @brief STN (Multiple Data ID) sentence fields extraction structure
  * Format: `$--STN,<TalkerNumber>*<CheckSum>`
  * Talker ID number of the data of the next sentence
@@ -2932,6 +3325,52 @@ typedef struct NMEA0183_STNdata
 {
   uint8_t TalkerNumber; //!< Talker ID number (00 to 99)
 } NMEA0183_STNdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief STR (Tracking Reference) sentence fields extraction structure
+ * Format: `$--STR,<Reference:A/V>*<CheckSum>`
+ * Sent before a velocity sentence: reference of the velocity
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): use a sentence referenced to the ground or the water: VBW, VHW or VTG
+ */
+typedef struct NMEA0183_STRdata
+{
+  char Reference; //!< 'A' = ground reference ; 'V' = water reference
+} NMEA0183_STRdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief SYS (Hybrid System Configuration) sentence fields extraction structure
+ * Format: `$--SYS,<L>,<O>,<T>,<G>,<D>*<CheckSum>`
+ * Systems used by a hybrid receiver, a field is empty for a system not in use
+ * @note The member names follow the order of the fields of the sentence
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_SYSdata
+{
+  char LoranC;  //!< 'L' if Loran-C is in use, ' ' else
+  char Omega;   //!< 'O' if Omega is in use, ' ' else
+  char Transit; //!< 'T' if Transit is in use, ' ' else
+  char GPS;     //!< 'G' if GPS is in use, ' ' else
+  char Decca;   //!< 'D' if Decca is in use, ' ' else
+} NMEA0183_SYSdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief TEC (TRANSIT Satellite Error Code and Doppler Count) sentence fields extraction structure
+ * Format: `$--TEC,<MaxAngle:A/V>,<DopplerCount:A/V>,<Iterations:A/V>*<CheckSum>`
+ * Status of a TRANSIT fix
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): the TRANSIT system is not operational
+ */
+typedef struct NMEA0183_TECdata
+{
+  char MaximumAngleStatus; //!< Status of the maximum angle
+  char DopplerCountStatus; //!< Status of the Doppler count
+  char IterationStatus;    //!< Status of the iteration number
+} NMEA0183_TECdata;
 
 //-----------------------------------------------------------------------------
 
@@ -3190,11 +3629,27 @@ typedef struct NMEA0183_VBWdata
 
 //-----------------------------------------------------------------------------
 
+/*! @brief VCD (Current at Selected Depth) sentence fields extraction structure
+ * Format: `$--VCD,<Feet:x.x>,f,<Meters:x.x>,M,<Knots:x.x>,N,<MS:x.x>,M*<CheckSum>`
+ * Current at a depth
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_VCDdata
+{
+  uint32_t DepthFeet;    //!< Depth, feet (divide by 10^2)
+  uint32_t DepthMeters;  //!< Depth, meters (divide by 10^2)
+  uint32_t CurrentKnots; //!< Current, knots (divide by 10^2)
+  uint32_t CurrentMS;    //!< Current, meters per second (divide by 10^2)
+} NMEA0183_VCDdata;
+
+//-----------------------------------------------------------------------------
+
 /*! @brief VDM (AIS VHF Data-Link Message, received from other vessels) or VDO (AIS VHF Data-Link Own-Vessel Report) sentence fields extraction structure
  * Format: `!--VDM,<Total:x>,<Number:x>,<SeqID:x>,<Channel:A/B>,<Payload:s--s>,<FillBits:x>*<CheckSum>`
  * Format: `!--VDO,<Total:x>,<Number:x>,<SeqID:x>,<Channel:A/B>,<Payload:s--s>,<FillBits:x>*<CheckSum>`
  * These sentences start with '!' (encapsulation sentences). The payload is the AIS message in 6-bit ASCII armoring: NMEA0183_VDMgetBits() extracts its fields.
- * A message that needs more than one sentence is given fragment by fragment: NMEA0183_AIS.h assembles and decodes the AIS messages
+ * A message that needs more than one sentence is given fragment by fragment: NMEA0183_AISaddSentence() assembles and NMEA0183_AISdecode() decodes the AIS messages (option NMEA0183_USE_AIS)
  *
  * @version NMEA 0183 3.01 and 4.11 ; IEC 61162-1 2010, 2016 and 2024
  */
@@ -3259,6 +3714,20 @@ typedef struct NMEA0183_VLWdata
 
 //-----------------------------------------------------------------------------
 
+/*! @brief VPE (Speed, Dead Reckoned Parallel to True Wind) sentence fields extraction structure
+ * Format: `$--VPE,<Knots:x.x>,N,<MS:x.x>,M*<CheckSum>`
+ * Speed parallel to the true wind, negative = downwind
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_VPEdata
+{
+  int32_t SpeedKnots; //!< Speed, knots (divide by 10^2)
+  int32_t SpeedMS;    //!< Speed, meters per second (divide by 10^2)
+} NMEA0183_VPEdata;
+
+//-----------------------------------------------------------------------------
+
 /*! @brief VPW (Speed - Measured Parallel to Wind) sentence fields extraction structure
  * Format: `$--VPW,<Knots:(-)x.x>,N,<MS:(-)x.x>,M*<CheckSum>`
  * The component of the vessel's velocity vector parallel to the direction of the true wind. The speed is negative when the vessel moves against the wind
@@ -3316,11 +3785,41 @@ typedef struct NMEA0183_VTGdata
 
 //-----------------------------------------------------------------------------
 
+/*! @brief VTA or VTI (Actual Track or Intended Track) sentence fields extraction structure
+ * Format: `$--VTx,<TrackTrue:x.x>,T,<TrackMag:x.x>,M,<Knots:x.x>,N,<Distance:x.x>,N*<CheckSum>`
+ * Actual track (VTA) or intended track (VTI), speed and distance made good
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_VTxdata
+{
+  uint16_t TrackTrue;     //!< Track, degrees True (divide by 10^2)
+  uint16_t TrackMagnetic; //!< Track, degrees Magnetic (divide by 10^2)
+  uint32_t SpeedKnots;    //!< Speed made good, knots (divide by 10^2)
+  uint32_t Distance;      //!< Distance made good, nautical miles (divide by 10^2)
+} NMEA0183_VTxdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief VWE (Wind Track Efficiency) sentence fields extraction structure
+ * Format: `$--VWE,<Efficiency:x.x>*<CheckSum>`
+ * Efficiency of the track relative to the wind
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_VWEdata
+{
+  uint32_t Efficiency; //!< Efficiency, percent (divide by 10^2)
+} NMEA0183_VWEdata;
+
+//-----------------------------------------------------------------------------
+
 /*! @brief VWR (Relative Wind Speed and Angle) sentence fields extraction structure
  * Format: `$--VWR,<Angle:x.x>,<L/R>,<Knots:x.x>,N,<MS:x.x>,M,<KmHr:x.x>,K*<CheckSum>`
  * Wind speed relative to the vessel (apparent wind) and its angle from the bow (0 to 180 degrees), on the left (port) or the right (starboard) side. This sentence is not recommended for new designs (see MWV)
  *
  * @version VWR is not in the lists of NMEA 0183 3.01 and 4.11, nor in IEC 61162-1 2010 to 2024. Not recommended for new designs (NMEA, 10/2008): use MWV
+ * - VWT (true wind, calculated and referenced to the water) has the same format: not recommended for new designs (NMEA, 10/2008), use MWV
  */
 typedef struct NMEA0183_VWRdata
 {
@@ -3350,11 +3849,39 @@ typedef struct NMEA0183_WCVdata
 
 //-----------------------------------------------------------------------------
 
+/*! @brief WDC or WDR (Distance to Waypoint) sentence fields extraction structure
+ * Format: `$--WDx,<Distance:x.x>,N,<WaypointID:c--c>*<CheckSum>`
+ * Distance from the present position to a waypoint, great circle (WDC) or rhumb line (WDR)
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): use BWC (instead of WDC) or WDC (instead of WDR)
+ */
+typedef struct NMEA0183_WDxdata
+{
+  uint32_t Distance;                              //!< Distance, nautical miles (divide by 10^2)
+  char WaypointID[NMEA0183_WAYPOINT_ID_MAX_SIZE]; //!< Waypoint ID
+} NMEA0183_WDxdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief WFM (Route Following Mode) sentence fields extraction structure
+ * Format: `$--WFM,<Mode:A/V>*<CheckSum>`
+ * Mode of the route following
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_WFMdata
+{
+  char Mode; //!< 'A' = automatic ; 'V' = manual
+} NMEA0183_WFMdata;
+
+//-----------------------------------------------------------------------------
+
 /*! @brief WNC (Distance - Waypoint to Waypoint) sentence fields extraction structure
  * Format: `$--WNC,<DistanceNM>,N,<DistanceKm>,K,<ToWaypointID>,<FromWaypointID>*<CheckSum>`
  * Distance between two specified waypoints
  *
  * @version NMEA 0183 3.01 and 4.11 ; IEC 61162-1 2010, 2016 and 2024
+ * - WNR (rhumb line) has the same format: not recommended for new designs (NMEA, 10/2008), use WNC
  */
 typedef struct NMEA0183_WNCdata
 {
@@ -3386,6 +3913,7 @@ typedef struct NMEA0183_WPLdata
  * Location and time at a waypoint. GL = Loran-C, GO = Omega ; A = past position, F = predicted (estimated), P = present position
  *
  * @version Not recommended for new designs (NMEA list of 2008): the system is not operational or the sentence was replaced
+ * - GDA, GDF and GDP (dead reckoned positions) have the same format: not recommended for new designs (NMEA, 10/2008), use WPL or GLL with ZDA, or WPL with ZTG
  */
 typedef struct NMEA0183_WPPdata
 {
@@ -3457,6 +3985,51 @@ typedef struct NMEA0183_XTRdata
 
 //-----------------------------------------------------------------------------
 
+/*! @brief YWP (Water Propagation Speed) sentence fields extraction structure
+ * Format: `$--YWP,<Feet:x.x>,f,<Meters:x.x>,M*<CheckSum>`
+ * Propagation speed in the water
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_YWPdata
+{
+  uint32_t SpeedFeet;   //!< Speed, feet per second (divide by 10^2)
+  uint32_t SpeedMeters; //!< Speed, meters per second (divide by 10^2)
+} NMEA0183_YWPdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief YWS (Water Profile) sentence fields extraction structure
+ * Format: `$--YWS,<Salinity:x.x>,<Chlorinity:x.x>,<Temperature:x.x>,C,<Feet:x.x>,f,<Meters:x.x>,M*<CheckSum>`
+ * Salinity, chlorinity and temperature of the water at a depth
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_YWSdata
+{
+  uint32_t Salinity;    //!< Salinity, parts per thousand (divide by 10^2)
+  uint32_t Chlorinity;  //!< Chlorinity, parts per thousand (divide by 10^2)
+  int32_t Temperature;  //!< Temperature at the depth, degrees Celsius (divide by 10^2)
+  uint32_t DepthFeet;   //!< Depth, feet (divide by 10^2)
+  uint32_t DepthMeters; //!< Depth, meters (divide by 10^2)
+} NMEA0183_YWSdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief ZCD (Timer) sentence fields extraction structure
+ * Format: `$--ZCD,<InitialValue:xxxxxx>,<Control:+/-/V>*<CheckSum>`
+ * Initial value and control of a timer
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_ZCDdata
+{
+  uint32_t InitialValue; //!< Initial value of the timer, seconds
+  char Control;          //!< '+' = count up ; '-' = count down ; 'V' = stop count
+} NMEA0183_ZCDdata;
+
+//-----------------------------------------------------------------------------
+
 /*! @brief ZDA (Time & Date) sentence fields extraction structure
  * Format: `$--ZDA,<hhmmss.zzz>,<Day:dd>,<Month:mm>,<Year:yyyy>,<LocalHour:(-)hh>,<LocalMinute:mm>*<CheckSum>`
  * UTC, day, month, year and local time zone
@@ -3489,12 +4062,44 @@ typedef struct NMEA0183_ZDLdata
 
 //-----------------------------------------------------------------------------
 
+/*! @brief ZEV (Event Timer) sentence fields extraction structure
+ * Format: `$--ZEV,<hhmmss.ss>,<InitialValue:hhmmss.ss>,<Control:+/-/V>,<WaypointID:c--c>*<CheckSum>`
+ * Timer of an event
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): limited utility, no recommended replacement
+ */
+typedef struct NMEA0183_ZEVdata
+{
+  NMEA0183_Time Time;                             //!< UTC of the observation
+  NMEA0183_Time InitialValue;                     //!< Initial value of the timer
+  char Control;                                   //!< '+' = count up ; '-' = count down ; 'V' = stop count
+  char WaypointID[NMEA0183_WAYPOINT_ID_MAX_SIZE]; //!< Waypoint ID
+} NMEA0183_ZEVdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief ZLZ (Time of Day) sentence fields extraction structure
+ * Format: `$--ZLZ,<UTC:hhmmss.ss>,<LocalTime:hhmmss.ss>,<Zone:xx>*<CheckSum>`
+ * UTC, local time and zone description
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): use ZDA
+ */
+typedef struct NMEA0183_ZLZdata
+{
+  NMEA0183_Time Time;      //!< UTC
+  NMEA0183_Time LocalTime; //!< Local time
+  int8_t ZoneDescription;  //!< Whole hours added to the local time to give GMT (negative for East longitudes), NMEA0183_NO_VALUE_S8 if empty
+} NMEA0183_ZLZdata;
+
+//-----------------------------------------------------------------------------
+
 /*! @brief ZFO (UTC & Time from Origin Waypoint) or ZTG (UTC & Time to Destination Waypoint) sentence fields extraction structure
  * Format: `$--ZFO,<hhmmss.zzz>,<hhmmss.zzz>,<OriginID>*<CheckSum>`
  * Format: `$--ZTG,<hhmmss.zzz>,<hhmmss.zzz>,<DestID>*<CheckSum>`
  * UTC of the observation and the time elapsed since the origin waypoint (ZFO) or the time to go to the destination waypoint (ZTG)
  *
  * @version NMEA 0183 3.01 and 4.11 ; IEC 61162-1 2010, 2016 and 2024
+ * - ZFI, ZPI, ZTA, ZTE, ZTI and ZWP have the same format (UTC, time, waypoint): not recommended for new designs (NMEA, 10/2008), use ZFO (instead of ZFI) or ZTG
  */
 typedef struct NMEA0183_ZTxdata
 {
@@ -3502,6 +4107,19 @@ typedef struct NMEA0183_ZTxdata
   NMEA0183_Time Duration;                         //!< Elapsed time from the origin (ZFO) or time to go to the destination (ZTG)
   char WaypointID[NMEA0183_WAYPOINT_ID_MAX_SIZE]; //!< Origin waypoint ID (ZFO) or destination waypoint ID (ZTG)
 } NMEA0183_ZTxdata;
+
+//-----------------------------------------------------------------------------
+
+/*! @brief ZZU (Time, UTC) sentence fields extraction structure
+ * Format: `$--ZZU,<hhmmss.ss>*<CheckSum>`
+ * Time of day
+ *
+ * @version Not recommended for new designs (NMEA, 10/2008): use ZDA
+ */
+typedef struct NMEA0183_ZZUdata
+{
+  NMEA0183_Time Time; //!< UTC
+} NMEA0183_ZZUdata;
 
 //-----------------------------------------------------------------------------
 
@@ -3569,6 +4187,9 @@ typedef struct NMEA0183_DecodedData
 #ifdef NMEA0183_DECODE_ALR
     NMEA0183_ALRdata ALR;                   //!< ALR (Set Alarm State) extracted. Use if 'SentenceID' = NMEA0183_ALR
 #endif
+#ifdef NMEA0183_DECODE_APA
+    NMEA0183_APAdata APA;                   //!< APA (Autopilot Sentence "A") extracted. Use if 'SentenceID' = NMEA0183_APA
+#endif
 #ifdef NMEA0183_DECODE_APB
     NMEA0183_APBdata APB;                   //!< APB (Heading/Track Controller (Autopilot) Sentence "B") extracted. Use if 'SentenceID' = NMEA0183_APB
 #endif
@@ -3584,8 +4205,14 @@ typedef struct NMEA0183_DecodedData
 #ifdef NMEA0183_DECODE_BEC
     NMEA0183_BECdata BEC;                   //!< BEC (Bearing and distance to waypoint - dead reckoning) extracted. Use if 'SentenceID' = NMEA0183_BEC
 #endif
+#ifdef NMEA0183_DECODE_BER
+    NMEA0183_BWxdata BER;                   //!< BER (Bearing and Distance to Waypoint, Dead Reckoning, Rhumb Line) extracted. Use if 'SentenceID' = NMEA0183_BER
+#endif
 #ifdef NMEA0183_DECODE_BOD
     NMEA0183_BODdata BOD;                   //!< BOD (Bearing - Origin to Destination) extracted. Use if 'SentenceID' = NMEA0183_BOD
+#endif
+#ifdef NMEA0183_DECODE_BPI
+    NMEA0183_BWxdata BPI;                   //!< BPI (Bearing and Distance to Point of Interest) extracted. Use if 'SentenceID' = NMEA0183_BPI
 #endif
 #ifdef NMEA0183_DECODE_BWC
     NMEA0183_BWxdata BWC;                   //!< BWC (Bearing and Distance to Waypoint - Great Circle) extracted. Use if 'SentenceID' = NMEA0183_BWC
@@ -3626,6 +4253,9 @@ typedef struct NMEA0183_DecodedData
 #ifdef NMEA0183_DECODE_DPT
     NMEA0183_DPTdata DPT;                   //!< DPT (Depth) extracted. Use if 'SentenceID' = NMEA0183_DPT
 #endif
+#ifdef NMEA0183_DECODE_DRU
+    NMEA0183_DRUdata DRU;                   //!< DRU (Dual Doppler Auxiliary Data) extracted. Use if 'SentenceID' = NMEA0183_DRU
+#endif
 #ifdef NMEA0183_DECODE_DSC
     NMEA0183_DSCdata DSC;                   //!< DSC (Digital Selective Calling Information) extracted. Use if 'SentenceID' = NMEA0183_DSC
 #endif
@@ -3652,6 +4282,15 @@ typedef struct NMEA0183_DecodedData
 #endif
 #ifdef NMEA0183_DECODE_GBS
     NMEA0183_GBSdata GBS;                   //!< GBS (GNSS Satellite Fault Detection) extracted. Use if 'SentenceID' = NMEA0183_GBS
+#endif
+#ifdef NMEA0183_DECODE_GDA
+    NMEA0183_WPPdata GDA;                   //!< GDA (Dead Reckoning, Past Position and Time at Waypoint) extracted. Use if 'SentenceID' = NMEA0183_GDA
+#endif
+#ifdef NMEA0183_DECODE_GDF
+    NMEA0183_WPPdata GDF;                   //!< GDF (Dead Reckoning, Predicted Position and Time at Waypoint) extracted. Use if 'SentenceID' = NMEA0183_GDF
+#endif
+#ifdef NMEA0183_DECODE_GDP
+    NMEA0183_WPPdata GDP;                   //!< GDP (Dead Reckoning, Present Position and Time at Waypoint) extracted. Use if 'SentenceID' = NMEA0183_GDP
 #endif
 #ifdef NMEA0183_DECODE_GFA
     NMEA0183_GFAdata GFA;                   //!< GFA (GNSS Fix Accuracy and Integrity) extracted. Use if 'SentenceID' = NMEA0183_GFA
@@ -3716,6 +4355,12 @@ typedef struct NMEA0183_DecodedData
 #ifdef NMEA0183_DECODE_HBT
     NMEA0183_HBTdata HBT;                   //!< HBT (Heartbeat Supervision) extracted. Use if 'SentenceID' = NMEA0183_HBT
 #endif
+#ifdef NMEA0183_DECODE_HCC
+    NMEA0183_HCCdata HCC;                   //!< HCC (Compass Heading) extracted. Use if 'SentenceID' = NMEA0183_HCC
+#endif
+#ifdef NMEA0183_DECODE_HCD
+    NMEA0183_HCDdata HCD;                   //!< HCD (Heading and Deviation) extracted. Use if 'SentenceID' = NMEA0183_HCD
+#endif
 #ifdef NMEA0183_DECODE_HDG
     NMEA0183_HDGdata HDG;                   //!< HDG (Heading - Deviation and Variation) extracted. Use if 'SentenceID' = NMEA0183_HDG
 #endif
@@ -3739,6 +4384,15 @@ typedef struct NMEA0183_DecodedData
 #endif
 #ifdef NMEA0183_DECODE_HTD
     NMEA0183_HTDdata HTD;                   //!< HTD (Heading/Track Control Data) extracted. Use if 'SentenceID' = NMEA0183_HTD
+#endif
+#ifdef NMEA0183_DECODE_HVD
+    NMEA0183_HVxdata HVD;                   //!< HVD (Magnetic Variation) extracted. Use if 'SentenceID' = NMEA0183_HVD
+#endif
+#ifdef NMEA0183_DECODE_HVM
+    NMEA0183_HVxdata HVM;                   //!< HVM (Magnetic Variation) extracted. Use if 'SentenceID' = NMEA0183_HVM
+#endif
+#ifdef NMEA0183_DECODE_IMA
+    NMEA0183_IMAdata IMA;                   //!< IMA (Vessel Identification) extracted. Use if 'SentenceID' = NMEA0183_IMA
 #endif
 #ifdef NMEA0183_DECODE_LCD
     NMEA0183_LCDdata LoranLCD;              //!< LCD (Loran-C Signal Data) extracted. Use if 'SentenceID' = NMEA0183_LCD
@@ -3764,8 +4418,14 @@ typedef struct NMEA0183_DecodedData
 #ifdef NMEA0183_DECODE_MEB
     NMEA0183_MEBdata MEB;                   //!< MEB (Message Input for Broadcast, Command) extracted. Use if 'SentenceID' = NMEA0183_MEB
 #endif
+#ifdef NMEA0183_DECODE_MHU
+    NMEA0183_MHUdata MHU;                   //!< MHU (Humidity) extracted. Use if 'SentenceID' = NMEA0183_MHU
+#endif
 #ifdef NMEA0183_DECODE_MLA
     NMEA0183_MLAdata MLA;                   //!< MLA (GLONASS Almanac Data) extracted. Use if 'SentenceID' = NMEA0183_MLA
+#endif
+#ifdef NMEA0183_DECODE_MMB
+    NMEA0183_MMBdata MMB;                   //!< MMB (Barometer) extracted. Use if 'SentenceID' = NMEA0183_MMB
 #endif
 #ifdef NMEA0183_DECODE_MSK
     NMEA0183_MSKdata MSK;                   //!< MSK (Control for a Beacon Receiver) extracted. Use if 'SentenceID' = NMEA0183_MSK
@@ -3773,11 +4433,20 @@ typedef struct NMEA0183_DecodedData
 #ifdef NMEA0183_DECODE_MSS
     NMEA0183_MSSdata MSS;                   //!< MSS (MSK Receiver Signal Status) extracted. Use if 'SentenceID' = NMEA0183_MSS
 #endif
+#ifdef NMEA0183_DECODE_MTA
+    NMEA0183_MTAdata MTA;                   //!< MTA (Air Temperature) extracted. Use if 'SentenceID' = NMEA0183_MTA
+#endif
 #ifdef NMEA0183_DECODE_MTW
     NMEA0183_MTWdata MTW;                   //!< MTW (Water Temperature) extracted. Use if 'SentenceID' = NMEA0183_MTW
 #endif
 #ifdef NMEA0183_DECODE_MWD
     NMEA0183_MWDdata MWD;                   //!< MWD (Wind Direction & Speed) extracted. Use if 'SentenceID' = NMEA0183_MWD
+#endif
+#ifdef NMEA0183_DECODE_MWH
+    NMEA0183_MWHdata MWH;                   //!< MWH (Wave Height) extracted. Use if 'SentenceID' = NMEA0183_MWH
+#endif
+#ifdef NMEA0183_DECODE_MWS
+    NMEA0183_MWSdata MWS;                   //!< MWS (Wind and Sea State) extracted. Use if 'SentenceID' = NMEA0183_MWS
 #endif
 #ifdef NMEA0183_DECODE_MWV
     NMEA0183_MWVdata MWV;                   //!< MWV (Wind Speed and Angle) extracted. Use if 'SentenceID' = NMEA0183_MWV
@@ -3818,6 +4487,9 @@ typedef struct NMEA0183_DecodedData
 #ifdef NMEA0183_DECODE_RMC
     NMEA0183_RMCdata RMC;                   //!< RMC (Recommended Minimum sentence C) extracted. Use if 'SentenceID' = NMEA0183_RMC
 #endif
+#ifdef NMEA0183_DECODE_RNN
+    NMEA0183_RNNdata RNN;                   //!< RNN (Routes) extracted. Use if 'SentenceID' = NMEA0183_RNN
+#endif
 #ifdef NMEA0183_DECODE_ROT
     NMEA0183_ROTdata ROT;                   //!< ROT (Rate Of Turn) extracted. Use if 'SentenceID' = NMEA0183_ROT
 #endif
@@ -3848,6 +4520,9 @@ typedef struct NMEA0183_DecodedData
 #ifdef NMEA0183_DECODE_SFI
     NMEA0183_SFIdata SFI;                   //!< SFI (Scanning Frequency Information) extracted. Use if 'SentenceID' = NMEA0183_SFI
 #endif
+#ifdef NMEA0183_DECODE_SGD
+    NMEA0183_SGDdata SGD;                   //!< SGD (Position Accuracy Estimate) extracted. Use if 'SentenceID' = NMEA0183_SGD
+#endif
 #ifdef NMEA0183_DECODE_SGR
     NMEA0183_SGRdata SGR;                   //!< SGR (Loran-C Chain Identifier) extracted. Use if 'SentenceID' = NMEA0183_SGR
 #endif
@@ -3857,14 +4532,35 @@ typedef struct NMEA0183_DecodedData
 #ifdef NMEA0183_DECODE_SLC
     NMEA0183_SLCdata SLC;                   //!< SLC (Loran-C Status) extracted. Use if 'SentenceID' = NMEA0183_SLC
 #endif
+#ifdef NMEA0183_DECODE_SNC
+    NMEA0183_SNCdata SNC;                   //!< SNC (Navigation Calculation Basis) extracted. Use if 'SentenceID' = NMEA0183_SNC
+#endif
 #ifdef NMEA0183_DECODE_SNU
     NMEA0183_SBxdata SNU;                   //!< SNU (Loran-C Warning Status) extracted. Use if 'SentenceID' = NMEA0183_SNU
+#endif
+#ifdef NMEA0183_DECODE_SPS
+    NMEA0183_SDBdata SPS;                   //!< SPS (Loran-C Predicted Signal Strength) extracted. Use if 'SentenceID' = NMEA0183_SPS
 #endif
 #ifdef NMEA0183_DECODE_SSD
     NMEA0183_SSDdata SSD;                   //!< SSD (Ship Static Data) extracted. Use if 'SentenceID' = NMEA0183_SSD
 #endif
+#ifdef NMEA0183_DECODE_SSF
+    NMEA0183_SSFdata SSF;                   //!< SSF (Position Correction Offset) extracted. Use if 'SentenceID' = NMEA0183_SSF
+#endif
+#ifdef NMEA0183_DECODE_STC
+    NMEA0183_STCdata STC;                   //!< STC (Time Constant) extracted. Use if 'SentenceID' = NMEA0183_STC
+#endif
 #ifdef NMEA0183_DECODE_STN
     NMEA0183_STNdata STN;                   //!< STN (Multiple Data ID) extracted. Use if 'SentenceID' = NMEA0183_STN
+#endif
+#ifdef NMEA0183_DECODE_STR
+    NMEA0183_STRdata STR;                   //!< STR (Tracking Reference) extracted. Use if 'SentenceID' = NMEA0183_STR
+#endif
+#ifdef NMEA0183_DECODE_SYS
+    NMEA0183_SYSdata SYS;                   //!< SYS (Hybrid System Configuration) extracted. Use if 'SentenceID' = NMEA0183_SYS
+#endif
+#ifdef NMEA0183_DECODE_TEC
+    NMEA0183_TECdata TEC;                   //!< TEC (TRANSIT Satellite Error Code and Doppler Count) extracted. Use if 'SentenceID' = NMEA0183_TEC
 #endif
 #ifdef NMEA0183_DECODE_TEP
     NMEA0183_TEPdata TEP;                   //!< TEP (Transit Satellite Predicted Elevation) extracted. Use if 'SentenceID' = NMEA0183_TEP
@@ -3908,6 +4604,9 @@ typedef struct NMEA0183_DecodedData
 #ifdef NMEA0183_DECODE_VBW
     NMEA0183_VBWdata VBW;                   //!< VBW (Dual Ground/Water Speed) extracted. Use if 'SentenceID' = NMEA0183_VBW
 #endif
+#ifdef NMEA0183_DECODE_VCD
+    NMEA0183_VCDdata VCD;                   //!< VCD (Current at Selected Depth) extracted. Use if 'SentenceID' = NMEA0183_VCD
+#endif
 #ifdef NMEA0183_DECODE_VDM
     NMEA0183_VDxdata VDM;                   //!< VDM (AIS VHF Data-Link Message (received from other vessels)) extracted. Use if 'SentenceID' = NMEA0183_VDM
 #endif
@@ -3923,23 +4622,50 @@ typedef struct NMEA0183_DecodedData
 #ifdef NMEA0183_DECODE_VLW
     NMEA0183_VLWdata VLW;                   //!< VLW (Distance Traveled through Water) extracted. Use if 'SentenceID' = NMEA0183_VLW
 #endif
+#ifdef NMEA0183_DECODE_VPE
+    NMEA0183_VPEdata VPE;                   //!< VPE (Speed, Dead Reckoned Parallel to True Wind) extracted. Use if 'SentenceID' = NMEA0183_VPE
+#endif
 #ifdef NMEA0183_DECODE_VPW
     NMEA0183_VPWdata VPW;                   //!< VPW (Speed - Measured Parallel to Wind) extracted. Use if 'SentenceID' = NMEA0183_VPW
 #endif
 #ifdef NMEA0183_DECODE_VSD
     NMEA0183_VSDdata VSD;                   //!< VSD (UAIS Voyage Static Data) extracted. Use if 'SentenceID' = NMEA0183_VSD
 #endif
+#ifdef NMEA0183_DECODE_VTA
+    NMEA0183_VTxdata VTA;                   //!< VTA (Actual Track or Intended Track) extracted. Use if 'SentenceID' = NMEA0183_VTA
+#endif
 #ifdef NMEA0183_DECODE_VTG
     NMEA0183_VTGdata VTG;                   //!< VTG (Course Over Ground and Ground Speed) extracted. Use if 'SentenceID' = NMEA0183_VTG
+#endif
+#ifdef NMEA0183_DECODE_VTI
+    NMEA0183_VTxdata VTI;                   //!< VTI (Actual Track or Intended Track) extracted. Use if 'SentenceID' = NMEA0183_VTI
+#endif
+#ifdef NMEA0183_DECODE_VWE
+    NMEA0183_VWEdata VWE;                   //!< VWE (Wind Track Efficiency) extracted. Use if 'SentenceID' = NMEA0183_VWE
 #endif
 #ifdef NMEA0183_DECODE_VWR
     NMEA0183_VWRdata VWR;                   //!< VWR (Relative Wind Speed and Angle) extracted. Use if 'SentenceID' = NMEA0183_VWR
 #endif
+#ifdef NMEA0183_DECODE_VWT
+    NMEA0183_VWRdata VWT;                   //!< VWT (True Wind Speed and Angle) extracted. Use if 'SentenceID' = NMEA0183_VWT
+#endif
 #ifdef NMEA0183_DECODE_WCV
     NMEA0183_WCVdata WCV;                   //!< WCV (Waypoint Closure Velocity) extracted. Use if 'SentenceID' = NMEA0183_WCV
 #endif
+#ifdef NMEA0183_DECODE_WDC
+    NMEA0183_WDxdata WDC;                   //!< WDC (Distance to Waypoint) extracted. Use if 'SentenceID' = NMEA0183_WDC
+#endif
+#ifdef NMEA0183_DECODE_WDR
+    NMEA0183_WDxdata WDR;                   //!< WDR (Distance to Waypoint) extracted. Use if 'SentenceID' = NMEA0183_WDR
+#endif
+#ifdef NMEA0183_DECODE_WFM
+    NMEA0183_WFMdata WFM;                   //!< WFM (Route Following Mode) extracted. Use if 'SentenceID' = NMEA0183_WFM
+#endif
 #ifdef NMEA0183_DECODE_WNC
     NMEA0183_WNCdata WNC;                   //!< WNC (Distance - Waypoint to Waypoint) extracted. Use if 'SentenceID' = NMEA0183_WNC
+#endif
+#ifdef NMEA0183_DECODE_WNR
+    NMEA0183_WNCdata WNR;                   //!< WNR (Waypoint to Waypoint Distance, Rhumb Line) extracted. Use if 'SentenceID' = NMEA0183_WNR
 #endif
 #ifdef NMEA0183_DECODE_WPL
     NMEA0183_WPLdata WPL;                   //!< WPL (Waypoint Location) extracted. Use if 'SentenceID' = NMEA0183_WPL
@@ -3953,17 +4679,53 @@ typedef struct NMEA0183_DecodedData
 #ifdef NMEA0183_DECODE_XTR
     NMEA0183_XTRdata XTR;                   //!< XTR (Cross-Track Error, Dead Reckoning) extracted. Use if 'SentenceID' = NMEA0183_XTR
 #endif
+#ifdef NMEA0183_DECODE_YWP
+    NMEA0183_YWPdata YWP;                   //!< YWP (Water Propagation Speed) extracted. Use if 'SentenceID' = NMEA0183_YWP
+#endif
+#ifdef NMEA0183_DECODE_YWS
+    NMEA0183_YWSdata YWS;                   //!< YWS (Water Profile) extracted. Use if 'SentenceID' = NMEA0183_YWS
+#endif
+#ifdef NMEA0183_DECODE_ZCD
+    NMEA0183_ZCDdata ZCD;                   //!< ZCD (Timer) extracted. Use if 'SentenceID' = NMEA0183_ZCD
+#endif
 #ifdef NMEA0183_DECODE_ZDA
     NMEA0183_ZDAdata ZDA;                   //!< ZDA (Time & Date) extracted. Use if 'SentenceID' = NMEA0183_ZDA
 #endif
 #ifdef NMEA0183_DECODE_ZDL
     NMEA0183_ZDLdata ZDL;                   //!< ZDL (Time and Distance to Variable Point) extracted. Use if 'SentenceID' = NMEA0183_ZDL
 #endif
+#ifdef NMEA0183_DECODE_ZEV
+    NMEA0183_ZEVdata ZEV;                   //!< ZEV (Event Timer) extracted. Use if 'SentenceID' = NMEA0183_ZEV
+#endif
+#ifdef NMEA0183_DECODE_ZFI
+    NMEA0183_ZTxdata ZFI;                   //!< ZFI (Elapsed Time from Point of Interest) extracted. Use if 'SentenceID' = NMEA0183_ZFI
+#endif
 #ifdef NMEA0183_DECODE_ZFO
     NMEA0183_ZTxdata ZFO;                   //!< ZFO (UTC & Time from Origin Waypoint) extracted. Use if 'SentenceID' = NMEA0183_ZFO
 #endif
+#ifdef NMEA0183_DECODE_ZLZ
+    NMEA0183_ZLZdata ZLZ;                   //!< ZLZ (Time of Day) extracted. Use if 'SentenceID' = NMEA0183_ZLZ
+#endif
+#ifdef NMEA0183_DECODE_ZPI
+    NMEA0183_ZTxdata ZPI;                   //!< ZPI (Arrival Time at Point of Interest) extracted. Use if 'SentenceID' = NMEA0183_ZPI
+#endif
+#ifdef NMEA0183_DECODE_ZTA
+    NMEA0183_ZTxdata ZTA;                   //!< ZTA (Estimated Time of Arrival at Waypoint) extracted. Use if 'SentenceID' = NMEA0183_ZTA
+#endif
+#ifdef NMEA0183_DECODE_ZTE
+    NMEA0183_ZTxdata ZTE;                   //!< ZTE (Estimated Time to Event) extracted. Use if 'SentenceID' = NMEA0183_ZTE
+#endif
 #ifdef NMEA0183_DECODE_ZTG
     NMEA0183_ZTxdata ZTG;                   //!< ZTG (UTC & Time to Destination Waypoint) extracted. Use if 'SentenceID' = NMEA0183_ZTG
+#endif
+#ifdef NMEA0183_DECODE_ZTI
+    NMEA0183_ZTxdata ZTI;                   //!< ZTI (Estimated Time to Point of Interest) extracted. Use if 'SentenceID' = NMEA0183_ZTI
+#endif
+#ifdef NMEA0183_DECODE_ZWP
+    NMEA0183_ZTxdata ZWP;                   //!< ZWP (Arrival Time at Waypoint) extracted. Use if 'SentenceID' = NMEA0183_ZWP
+#endif
+#ifdef NMEA0183_DECODE_ZZU
+    NMEA0183_ZZUdata ZZU;                   //!< ZZU (Time, UTC) extracted. Use if 'SentenceID' = NMEA0183_ZZU
 #endif
     char Frame[NMEA0183_FRAME_BUFFER_SIZE]; //!< Raw of the frame. This is the default result of an unknown sentence
   };
@@ -4202,6 +4964,495 @@ eERRORRESULT NMEA0183_DegreeMinuteSecondsToDegree(NMEA0183_DegreeMinuteSeconds* 
  */
 eERRORRESULT NMEA0183_DegreeMinuteSecondsToDegreeMinute(NMEA0183_DegreeMinuteSeconds* pDegMinSec, NMEA0183_DegreeMinute* pDegMinute);
 #endif
+
+//********************************************************************************************************************
+// AIS messages (option NMEA0183_USE_AIS)
+//********************************************************************************************************************
+#ifdef NMEA0183_USE_AIS
+#if !defined(NMEA0183_DECODE_VDM) && !defined(NMEA0183_DECODE_VDO)
+#  error The AIS messages need the VDM or the VDO sentence: define NMEA0183_DECODE_VDM or NMEA0183_DECODE_VDO in Conf_NMEA0183.h
+#endif
+
+/* AIS messages: assembly of the VDM and VDO sentences and decoding of the messages 1 to 28
+ * The payload of the VDM and VDO sentences is the AIS message of ITU-R M.1371 in 6-bit ASCII armoring, sometimes cut in several sentences.
+ * NMEA0183_AISaddSentence() assembles the sentences of a message, NMEA0183_AISdecode() decodes it in a NMEA0183_AISmessage structure.
+ * The bit layouts are the ones of ITU-R M.1371-6 (02/2026), compared also with M.1371-5 (both in Docs/): the fields added by M.1371-6 are noted. The
+ * message 28 was added by M.1371-6. The values are the integers of the message: the description of each field gives its scale. A value that the message gives as
+ * 'not available' is NMEA0183_NO_VALUE (cast to the type of the field) or NMEA0183_NO_VALUE_S32 / _S8, except the time stamps (60 to 63 have a
+ * meaning) and the other enumerations, given as they are in the message.
+ * The data of the binary messages (6, 8, 17, 25, 26) are not interpreted (they depend on their application identifier): their position in the payload
+ * is given, NMEA0183_AISgetBits() reads them.
+ */
+
+#define NMEA0183_AIS_PAYLOAD_MAX_SIZE  ( 168 + 1 ) //!< Characters of the longest message (5 slots: 1008 bits) + 0 terminal
+#if !defined(NMEA0183_AIS_ASSEMBLY_COUNT)
+#  define NMEA0183_AIS_ASSEMBLY_COUNT  ( 3 )       //!< Messages of several sentences that can be received at the same time (channels A and B, own vessel)
+#endif
+#define NMEA0183_AIS_NAME_MAX_SIZE     ( 20 + 1 )  //!< Ship name and destination: 20 characters + 0 terminal
+#define NMEA0183_AIS_CALLSIGN_MAX_SIZE (  7 + 1 )  //!< Call sign: 7 characters + 0 terminal
+#define NMEA0183_AIS_ATON_NAME_SIZE    ( 34 + 1 )  //!< Name of an aid to navigation with its extension: 34 characters + 0 terminal
+#define NMEA0183_AIS_ATON_LABEL_SIZE   ( 15 )      //!< Label or designator of an aid to navigation (14 characters) + 0 terminal
+#define NMEA0183_AIS_TEXT_MAX_SIZE     ( 161 + 1 ) //!< Safety related text: 161 characters + 0 terminal
+
+//-----------------------------------------------------------------------------
+
+//! Payload of a complete AIS message
+typedef struct NMEA0183_AISpayload
+{
+  uint16_t BitCount;                        //!< Count of bits of the message
+  char Channel;                             //!< Channel of the last sentence: 'A', 'B', '1', '2' or ' '
+  bool OwnVessel;                           //!< 'true' for a message of the own vessel (VDO)
+  char Data[NMEA0183_AIS_PAYLOAD_MAX_SIZE]; //!< Message in 6-bit ASCII armoring, 0 terminal
+} NMEA0183_AISpayload;
+
+//! Message of several sentences being received
+typedef struct NMEA0183_AISassembly
+{
+  uint8_t TotalFragments;                   //!< Count of sentences of the message, 0 if the slot is free
+  uint8_t NextFragment;                     //!< Number of the sentence waited
+  uint8_t SequentialID;                     //!< Sequential message ID of the sentences
+  char Channel;                             //!< Channel of the sentences
+  bool OwnVessel;                           //!< 'true' for VDO
+  uint8_t Age;                              //!< Order of the start of the assembly, the oldest is replaced when all the slots are used
+  uint8_t Length;                           //!< Characters received
+  char Data[NMEA0183_AIS_PAYLOAD_MAX_SIZE]; //!< Characters received
+} NMEA0183_AISassembly;
+
+//! Assembler of the AIS messages, one for each source of sentences
+typedef struct NMEA0183_AISassembler
+{
+  NMEA0183_AISassembly Slots[NMEA0183_AIS_ASSEMBLY_COUNT]; //!< Messages being received
+  uint8_t Count;                                           //!< Count of assemblies started
+} NMEA0183_AISassembler;
+
+//-----------------------------------------------------------------------------
+
+//! Messages 1, 2 and 3: position report of a class A station
+typedef struct NMEA0183_AISpositionA
+{
+  uint8_t NavigationStatus;  //!< 0 = under way using engine, 1 = at anchor, 2 = not under command, 3 = restricted, 4 = draught constrained, 5 = moored, 6 = aground, 7 = fishing, 8 = sailing, 11 = towing astern, 12 = pushing ahead or towing alongside, 14 = AIS-SART, MOB or EPIRB, 15 = not defined
+  int8_t RateOfTurn;         //!< Raw value of M.1371 (see NMEA0183_AISrateOfTurn()), NMEA0183_NO_VALUE_S8 if not available
+  uint16_t SpeedOverGround;  //!< Knots (divide by 10), 1022 = 102.2 knots or more
+  bool PositionAccuracy;     //!< 'true': accuracy better than 10 m
+  int32_t Longitude;         //!< 1/10000 minute, east positive (divide by 600000 for degrees)
+  int32_t Latitude;          //!< 1/10000 minute, north positive
+  uint16_t CourseOverGround; //!< Degrees True (divide by 10)
+  uint16_t TrueHeading;      //!< Degrees
+  uint8_t TimeStamp;         //!< UTC second ; 60 = not available, 61 = manual, 62 = dead reckoning, 63 = inoperative
+  uint8_t Maneuver;          //!< 0 = not available, 1 = no special maneuver, 2 = special maneuver
+  bool LowPower;             //!< M.1371-6: 'true' = low transmit power. A spare bit before M.1371-6
+  bool RAIM;                 //!< Receiver autonomous integrity monitoring in use
+  uint32_t RadioStatus;      //!< Communication state (19 bits)
+} NMEA0183_AISpositionA;
+
+//! Messages 4 (base station report) and 11 (UTC and date response)
+typedef struct NMEA0183_AISbaseStation
+{
+  uint16_t Year;         //!< UTC year
+  uint8_t Month;         //!< 1 to 12
+  uint8_t Day;           //!< 1 to 31
+  uint8_t Hour;          //!< 0 to 23
+  uint8_t Minute;        //!< 0 to 59
+  uint8_t Second;        //!< 0 to 59
+  bool PositionAccuracy; //!< 'true': accuracy better than 10 m
+  int32_t Longitude;     //!< 1/10000 minute, east positive
+  int32_t Latitude;      //!< 1/10000 minute, north positive
+  uint8_t EPFD;          //!< Type of position fix device: 1 = GPS, 2 = GLONASS, 3 = combined, 4 = Loran, 5 = Chayka, 6 = INS, 7 = surveyed, 8 = Galileo, 9 = BDS, 12 = integrated PNT, 13 = inertial, 14 = terrestrial radio navigation, 15 = internal GNSS
+  bool LongRangeControl; //!< 'true': the class A stations are asked to send the message 27 in the coverage area of the base station
+  bool RAIM;             //!< Receiver autonomous integrity monitoring in use
+  uint32_t RadioStatus;  //!< Communication state (19 bits)
+} NMEA0183_AISbaseStation;
+
+//! Message 5: static and voyage related data
+typedef struct NMEA0183_AISstatic
+{
+  uint8_t AISversion;                            //!< Station compliant with: 0 = M.1371-1, 1 = M.1371-3, 2 = M.1371-5, 3 = M.1371-6 or later
+  uint32_t IMOnumber;                            //!< IMO ship identification number
+  char CallSign[NMEA0183_AIS_CALLSIGN_MAX_SIZE]; //!< Call sign
+  char ShipName[NMEA0183_AIS_NAME_MAX_SIZE];     //!< Name of the vessel
+  uint8_t ShipType;                              //!< Type of ship and cargo
+  uint16_t ToBow;                                //!< Distance from the position reference to the bow, meters
+  uint16_t ToStern;                              //!< To the stern, meters
+  uint8_t ToPort;                                //!< To port, meters
+  uint8_t ToStarboard;                           //!< To starboard, meters
+  uint8_t EPFD;                                  //!< Type of position fix device
+  uint8_t ETAmonth;                              //!< Estimated time of arrival, month (1 to 12)
+  uint8_t ETAday;                                //!< Day (1 to 31)
+  uint8_t ETAhour;                               //!< Hour (0 to 23)
+  uint8_t ETAminute;                             //!< Minute (0 to 59)
+  uint8_t Draught;                               //!< Meters (divide by 10)
+  char Destination[NMEA0183_AIS_NAME_MAX_SIZE];  //!< Destination
+  bool DTE;                                      //!< 'true': data terminal not ready
+} NMEA0183_AISstatic;
+
+//! Messages 6 (addressed) and 8 (broadcast): binary messages
+typedef struct NMEA0183_AISbinary
+{
+  uint32_t DestinationMMSI; //!< Message 6: destination, NMEA0183_NO_VALUE for the message 8
+  uint8_t SequenceNumber;   //!< Message 6 (0 to 3)
+  bool Retransmit;          //!< Message 6
+  uint16_t AreaCode;        //!< Designated area code of the application
+  uint8_t FunctionID;       //!< Function identifier of the application
+  uint16_t DataBitOffset;   //!< Position of the binary data in the payload
+  uint16_t DataBitCount;    //!< Count of bits of the binary data
+} NMEA0183_AISbinary;
+
+//! Messages 7 (acknowledge of binary messages) and 13 (acknowledge of safety messages)
+typedef struct NMEA0183_AISacknowledge
+{
+  uint8_t Count;       //!< Count of stations acknowledged (1 to 4)
+  uint32_t MMSI[4];    //!< MMSI of the stations
+  uint8_t Sequence[4]; //!< Sequence numbers of the messages acknowledged
+} NMEA0183_AISacknowledge;
+
+//! Message 9: position report of a search and rescue aircraft
+typedef struct NMEA0183_AISaircraft
+{
+  uint16_t Altitude;         //!< Meters, 4094 = 4094 m or more
+  uint16_t SpeedOverGround;  //!< Knots, 1022 = 1022 knots or more
+  bool PositionAccuracy;     //!< 'true': accuracy better than 10 m
+  int32_t Longitude;         //!< 1/10000 minute, east positive
+  int32_t Latitude;          //!< 1/10000 minute, north positive
+  uint16_t CourseOverGround; //!< Degrees True (divide by 10)
+  uint8_t TimeStamp;         //!< UTC second (60 to 63: see the position report)
+  bool AltitudeBarometric;   //!< 'true': the altitude comes from a barometric sensor ; 'false': from the GNSS
+  bool DTE;                  //!< 'true': data terminal not ready
+  bool Assigned;             //!< Assigned mode
+  bool RAIM;                 //!< Receiver autonomous integrity monitoring in use
+  uint32_t RadioStatus;      //!< Communication state (20 bits)
+} NMEA0183_AISaircraft;
+
+//! Message 10: UTC and date inquiry
+typedef struct NMEA0183_AISinquiry
+{
+  uint32_t DestinationMMSI; //!< Station interrogated
+} NMEA0183_AISinquiry;
+
+//! Messages 12 (addressed) and 14 (broadcast): safety related text
+typedef struct NMEA0183_AISsafety
+{
+  uint32_t DestinationMMSI;              //!< Message 12: destination, NMEA0183_NO_VALUE for the message 14
+  uint8_t SequenceNumber;                //!< Message 12 (0 to 3)
+  bool Retransmit;                       //!< Message 12
+  char Text[NMEA0183_AIS_TEXT_MAX_SIZE]; //!< Text
+} NMEA0183_AISsafety;
+
+//! Message 15: interrogation
+typedef struct NMEA0183_AISinterrogation
+{
+  uint32_t MMSI1;     //!< First station interrogated
+  uint8_t Type1_1;    //!< First message type asked to the first station
+  uint16_t Offset1_1; //!< Its slot offset
+  uint8_t Type1_2;    //!< Second message type asked to the first station, 0 if none
+  uint16_t Offset1_2; //!< Its slot offset
+  uint32_t MMSI2;     //!< Second station interrogated, NMEA0183_NO_VALUE if none
+  uint8_t Type2_1;    //!< Message type asked to the second station, 0 if none
+  uint16_t Offset2_1; //!< Its slot offset
+} NMEA0183_AISinterrogation;
+
+//! Message 16: assignment mode command
+typedef struct NMEA0183_AISassignment
+{
+  uint8_t Count;         //!< Count of stations (1 or 2)
+  uint32_t MMSI[2];      //!< Stations
+  uint16_t Offset[2];    //!< Slot offsets
+  uint16_t Increment[2]; //!< Slot increments
+} NMEA0183_AISassignment;
+
+//! Message 17: DGNSS corrections
+typedef struct NMEA0183_AISdgnss
+{
+  int32_t Longitude;      //!< 1/10 minute, east positive (divide by 600 for degrees)
+  int32_t Latitude;       //!< 1/10 minute, north positive
+  uint16_t DataBitOffset; //!< Position of the corrections (ITU-R M.823 format) in the payload
+  uint16_t DataBitCount;  //!< Count of bits of the corrections
+} NMEA0183_AISdgnss;
+
+//! Message 18: position report of a class B station
+typedef struct NMEA0183_AISpositionB
+{
+  uint16_t SpeedOverGround;  //!< Knots (divide by 10)
+  bool PositionAccuracy;     //!< 'true': accuracy better than 10 m
+  int32_t Longitude;         //!< 1/10000 minute, east positive
+  int32_t Latitude;          //!< 1/10000 minute, north positive
+  uint16_t CourseOverGround; //!< Degrees True (divide by 10)
+  uint16_t TrueHeading;      //!< Degrees
+  uint8_t TimeStamp;         //!< UTC second (60 to 63: see the position report)
+  bool LowPower;             //!< M.1371-6: 'true' = low transmit power. A spare bit before M.1371-6
+  bool CarrierSenseUnit;     //!< 'true': carrier sense unit ; 'false': SOTDMA unit
+  bool Display;              //!< The station has a display
+  bool DSC;                  //!< The station is linked to a VHF with DSC
+  bool Band;                 //!< The station can use the whole marine band
+  bool AcceptsMessage22;     //!< The station accepts a channel management by the message 22
+  bool Assigned;             //!< Assigned mode
+  bool RAIM;                 //!< Receiver autonomous integrity monitoring in use
+  uint32_t RadioStatus;      //!< Communication state (20 bits)
+} NMEA0183_AISpositionB;
+
+//! Message 19: extended position report of a class B station
+typedef struct NMEA0183_AISextendedB
+{
+  uint16_t SpeedOverGround;                  //!< Knots (divide by 10)
+  bool PositionAccuracy;                     //!< 'true': accuracy better than 10 m
+  int32_t Longitude;                         //!< 1/10000 minute, east positive
+  int32_t Latitude;                          //!< 1/10000 minute, north positive
+  uint16_t CourseOverGround;                 //!< Degrees True (divide by 10)
+  uint16_t TrueHeading;                      //!< Degrees
+  uint8_t TimeStamp;                         //!< UTC second
+  char ShipName[NMEA0183_AIS_NAME_MAX_SIZE]; //!< Name of the vessel
+  uint8_t ShipType;                          //!< Type of ship and cargo
+  uint16_t ToBow;                            //!< Meters
+  uint16_t ToStern;                          //!< Meters
+  uint8_t ToPort;                            //!< Meters
+  uint8_t ToStarboard;                       //!< Meters
+  uint8_t EPFD;                              //!< Type of position fix device
+  bool RAIM;                                 //!< Receiver autonomous integrity monitoring in use
+  bool DTE;                                  //!< 'true': data terminal not ready
+  bool Assigned;                             //!< Assigned mode
+} NMEA0183_AISextendedB;
+
+//! Message 20: data link management (slots reserved by a base station)
+typedef struct NMEA0183_AISdataLink
+{
+  uint8_t Count;         //!< Count of reservations (1 to 4)
+  uint16_t Offset[4];    //!< Slot offsets
+  uint8_t Slots[4];      //!< Count of consecutive slots
+  uint8_t Timeout[4];    //!< Timeouts in minutes
+  uint16_t Increment[4]; //!< Repeat increments
+} NMEA0183_AISdataLink;
+
+//! Message 21: aid to navigation report
+typedef struct NMEA0183_AISaidToNavigation
+{
+  uint8_t AidType;                          //!< Type of aid to navigation
+  char Name[NMEA0183_AIS_ATON_NAME_SIZE];   //!< Name, with the name extension after a name of 20 characters
+  char Label[NMEA0183_AIS_ATON_LABEL_SIZE]; //!< Label (extension preceded by '@@@', M.1371-6) or designator (extension after a shorter name), empty if none
+  bool PositionAccuracy;                    //!< 'true': accuracy better than 10 m
+  int32_t Longitude;                        //!< 1/10000 minute, east positive
+  int32_t Latitude;                         //!< 1/10000 minute, north positive
+  uint16_t ToBow;                           //!< Meters
+  uint16_t ToStern;                         //!< Meters
+  uint8_t ToPort;                           //!< Meters
+  uint8_t ToStarboard;                      //!< Meters
+  uint8_t EPFD;                             //!< Type of position fix device
+  uint8_t TimeStamp;                        //!< UTC second
+  bool OffPosition;                         //!< The aid is not at its position
+  uint8_t AtoNstatus;                       //!< Status bits of the aid to navigation (IALA R0126), 0 = default
+  bool RAIM;                                //!< Receiver autonomous integrity monitoring in use
+  bool Virtual;                             //!< Virtual aid to navigation
+  bool Assigned;                            //!< Assigned mode
+} NMEA0183_AISaidToNavigation;
+
+//! Message 22: channel management
+typedef struct NMEA0183_AISchannelManagement
+{
+  uint16_t ChannelA;   //!< Channel number
+  uint16_t ChannelB;   //!< Channel number
+  uint8_t TxRxMode;    //!< Transmit and receive mode
+  bool HighPower;      //!< 'true': high power
+  bool Addressed;      //!< 'true': addressed to 2 stations ; 'false': broadcast for an area
+  uint32_t MMSI[2];    //!< Addressed: stations, else NMEA0183_NO_VALUE
+  int32_t NElongitude; //!< Broadcast: north east corner of the area, 1/10 minute, else NMEA0183_NO_VALUE_S32
+  int32_t NElatitude;  //!< North east latitude, 1/10 minute
+  int32_t SWlongitude; //!< South west longitude, 1/10 minute
+  int32_t SWlatitude;  //!< South west latitude, 1/10 minute
+  bool NarrowBandA;    //!< Channel A with a 12.5 kHz bandwidth (always 25 kHz since M.1371-5 or earlier: 0)
+  bool NarrowBandB;    //!< Channel B with a 12.5 kHz bandwidth
+  uint8_t ZoneSize;    //!< Size of the transitional zone
+} NMEA0183_AISchannelManagement;
+
+//! Message 23: group assignment command
+typedef struct NMEA0183_AISgroupAssignment
+{
+  int32_t NElongitude;    //!< North east corner of the area, 1/10 minute
+  int32_t NElatitude;     //!< 1/10 minute
+  int32_t SWlongitude;    //!< South west corner, 1/10 minute
+  int32_t SWlatitude;     //!< 1/10 minute
+  uint8_t StationType;    //!< Type of the stations addressed
+  uint8_t ShipType;       //!< Type of ship and cargo addressed
+  uint8_t TxRxMode;       //!< Transmit and receive mode
+  uint8_t ReportInterval; //!< Reporting interval
+  uint8_t QuietTime;      //!< Quiet time in minutes, 0 = none
+} NMEA0183_AISgroupAssignment;
+
+//! Message 24: static data report of a class B station (part A or part B)
+typedef struct NMEA0183_AISstaticReport
+{
+  uint8_t PartNumber;                            //!< 0 = part A (name) ; 1 = part B (the other fields)
+  char ShipName[NMEA0183_AIS_NAME_MAX_SIZE];     //!< Part A: name of the vessel
+  uint8_t ShipType;                              //!< Part B: type of ship and cargo
+  char VendorID[4];                              //!< Part B: manufacturer, 3 characters
+  uint8_t UnitModel;                             //!< Part B: unit model code
+  uint32_t SerialNumber;                         //!< Part B: serial number
+  char CallSign[NMEA0183_AIS_CALLSIGN_MAX_SIZE]; //!< Part B: call sign
+  uint16_t ToBow;                                //!< Part B: meters. Not significant for an auxiliary craft of a station before M.1371-5 (see MothershipMMSI)
+  uint16_t ToStern;                              //!< Meters
+  uint8_t ToPort;                                //!< Meters
+  uint8_t ToStarboard;                           //!< Meters
+  uint32_t MothershipMMSI;                       //!< Part B of an auxiliary craft (MMSI 98xxxxxxx), M.1371-4 and before: MMSI of the mother ship, sent in place of the dimensions. Else NMEA0183_NO_VALUE
+  uint8_t EPFD;                                  //!< Part B: type of position fix device (see the base station)
+  uint8_t VDEScapabilities;                      //!< Part B, M.1371-6: 0 = AIS only, 1 = VDES ASM, 2 = ASM and VDE-TER, 3 = ASM, VDE-TER and VDE-SAT
+} NMEA0183_AISstaticReport;
+
+//! Messages 25 (single slot binary) and 26 (multiple slots binary)
+typedef struct NMEA0183_AISslotBinary
+{
+  bool Addressed;           //!< Has a destination
+  bool Structured;          //!< Has an application identifier
+  uint32_t DestinationMMSI; //!< Destination, NMEA0183_NO_VALUE if broadcast
+  uint16_t AreaCode;        //!< Designated area code if structured, else NMEA0183_NO_VALUE
+  uint8_t FunctionID;       //!< Function identifier if structured, else NMEA0183_NO_VALUE
+  uint16_t DataBitOffset;   //!< Position of the binary data in the payload
+  uint16_t DataBitCount;    //!< Count of bits of the binary data (message 26: without the 4 spare bits before the communication state)
+  uint32_t RadioStatus;     //!< Message 26: communication state (20 bits), else NMEA0183_NO_VALUE
+} NMEA0183_AISslotBinary;
+
+//! Message 27: long range broadcast
+typedef struct NMEA0183_AISlongRange
+{
+  bool PositionAccuracy;     //!< 'true': accuracy better than 10 m
+  bool RAIM;                 //!< Receiver autonomous integrity monitoring in use
+  uint8_t NavigationStatus;  //!< As in the position report
+  int32_t Longitude;         //!< 1/10 minute, east positive (divide by 600 for degrees)
+  int32_t Latitude;          //!< 1/10 minute, north positive
+  uint8_t SpeedOverGround;   //!< Knots (0 to 62)
+  uint16_t CourseOverGround; //!< Degrees True
+  bool PositionLatency;      //!< 'true': the latency of the position is greater than 5 s (M.1371-4 and before: not a current GNSS position)
+} NMEA0183_AISlongRange;
+
+//! Message 28: aid to navigation report in a single slot (M.1371-6)
+typedef struct NMEA0183_AISaidSingleSlot
+{
+  uint8_t TimeStamp;       //!< UTC second ; 60 = not available, 61 = manual, 62 = dead reckoning, 63 = inoperative
+  int32_t Longitude;       //!< 1/10000 minute, east positive
+  int32_t Latitude;        //!< 1/10000 minute, north positive
+  uint8_t RestrictedUse;   //!< Where the aid may be operated: 0 = everywhere, 1 = territorial waters of the flag state, 2 = its exclusive economic zone, 3 = as defined by it
+  uint8_t StationType;     //!< 0 = physical floating, 1 = physical fixed, 2 = synthetic predicted, 3 = synthetic monitored, 4 = virtual, 5 = mobile
+  uint8_t AidType;         //!< Type of aid to navigation: 0 = not available, 1 to 31 as in the message 21, 32 and more = mobile aids (M.1371-6 table 85)
+  uint32_t MRN;            //!< National identification number of the IALA Marine Resource Name (1 to 131071), NMEA0183_NO_VALUE if not assigned
+  uint8_t DimensionType;   //!< Meaning of DimensionA and DimensionB: 0 = as the message 21, 1 = radius and height, 2 = swing circle, 3 = course and speed of a mobile aid, 4 to 13 = areas and lines
+  uint16_t DimensionA;     //!< Raw value, its unit and meaning depend on DimensionType (M.1371-6 table 84), 0 = unknown except for the polygons
+  uint16_t DimensionB;     //!< Raw value, its unit and meaning depend on DimensionType
+  bool MultipleDimensions; //!< 'true': the aid sends several dimension types, in several messages
+  bool Charted;            //!< 'true': the aid is charted
+  uint8_t OnStationStatus; //!< 0 = on station, 1 = on station or on course, 2 = on station but damaged or hidden, 3 to 7 = off station, 8 = new or temporary, 9 = unmarked hazard, 10 = unmarked obstruction
+  uint8_t AtoNstatus;      //!< Status bits of the aid to navigation (IALA R0126), 0 = default
+  bool Authenticated;      //!< 'true': message authenticated (IALA G1192)
+} NMEA0183_AISaidSingleSlot;
+
+//-----------------------------------------------------------------------------
+
+//! Decoded AIS message
+typedef struct NMEA0183_AISmessage
+{
+  uint8_t Type;                                      //!< Message type (1 to 28)
+  uint8_t Repeat;                                    //!< Repeat indicator (3 = do not repeat)
+  uint32_t MMSI;                                     //!< MMSI of the source
+  union
+  {
+    NMEA0183_AISpositionA PositionA;                 //!< Messages 1, 2 and 3
+    NMEA0183_AISbaseStation BaseStation;             //!< Messages 4 and 11
+    NMEA0183_AISstatic Static;                       //!< Message 5
+    NMEA0183_AISbinary Binary;                       //!< Messages 6 and 8
+    NMEA0183_AISacknowledge Acknowledge;             //!< Messages 7 and 13
+    NMEA0183_AISaircraft Aircraft;                   //!< Message 9
+    NMEA0183_AISinquiry Inquiry;                     //!< Message 10
+    NMEA0183_AISsafety Safety;                       //!< Messages 12 and 14
+    NMEA0183_AISinterrogation Interrogation;         //!< Message 15
+    NMEA0183_AISassignment Assignment;               //!< Message 16
+    NMEA0183_AISdgnss DGNSS;                         //!< Message 17
+    NMEA0183_AISpositionB PositionB;                 //!< Message 18
+    NMEA0183_AISextendedB ExtendedB;                 //!< Message 19
+    NMEA0183_AISdataLink DataLink;                   //!< Message 20
+    NMEA0183_AISaidToNavigation AidToNavigation;     //!< Message 21
+    NMEA0183_AISchannelManagement ChannelManagement; //!< Message 22
+    NMEA0183_AISgroupAssignment GroupAssignment;     //!< Message 23
+    NMEA0183_AISstaticReport StaticReport;           //!< Message 24
+    NMEA0183_AISslotBinary SlotBinary;               //!< Messages 25 and 26
+    NMEA0183_AISlongRange LongRange;                 //!< Message 27
+    NMEA0183_AISaidSingleSlot AidSingleSlot;         //!< Message 28
+  };
+} NMEA0183_AISmessage;
+
+//-----------------------------------------------------------------------------
+
+
+
+
+
+//********************************************************************************************************************
+// AIS messages API
+//********************************************************************************************************************
+/*! @brief Initialize an assembler of AIS messages
+ * @param[out] *pAssembler Is the assembler to initialize
+ */
+void NMEA0183_AISinit(NMEA0183_AISassembler* const pAssembler);
+
+/*! @brief Add the sentence VDM or VDO decoded by the library to the message being received
+ *
+ * The sentences of a message are identified by their sequential message ID, their channel and their formatter (VDM or VDO)
+ * @param[in,out] *pAssembler Is the assembler
+ * @param[in] *pSentence Is the data of the sentence (NMEA0183_DecodedData.VDM or .VDO)
+ * @param[in] ownVessel Set to 'true' for a VDO sentence
+ * @param[out] *pPayload Receives the message when it is complete
+ * @return Returns #ERR_OK when the message is complete, #ERR__NOT_READY when other sentences are waited, #ERR__BAD_DATA if the sentence is refused (its values
+ *         are wrong or a previous sentence of the message is missing) and #ERR__BAD_DATA_SIZE if the message is too long
+ */
+eERRORRESULT NMEA0183_AISaddSentence(NMEA0183_AISassembler* const pAssembler, const NMEA0183_VDxdata* const pSentence, bool ownVessel, NMEA0183_AISpayload* const pPayload);
+
+/*! @brief Get bits of a message as an unsigned value
+ * @param[in] *pPayload Is the message
+ * @param[in] bitOffset Is the position of the first bit
+ * @param[in] bitCount Is the count of bits (1 to 32). The bits after the end of the message are 0
+ * @return Returns the value
+ */
+uint32_t NMEA0183_AISgetBits(const NMEA0183_AISpayload* const pPayload, uint16_t bitOffset, uint8_t bitCount);
+
+/*! @brief Get bits of a message as a signed value (two's complement)
+ * @param[in] *pPayload Is the message
+ * @param[in] bitOffset Is the position of the first bit
+ * @param[in] bitCount Is the count of bits (2 to 32)
+ * @return Returns the value
+ */
+int32_t NMEA0183_AISgetSigned(const NMEA0183_AISpayload* const pPayload, uint16_t bitOffset, uint8_t bitCount);
+
+/*! @brief Get a text of a message (6-bit ASCII of M.1371), without the '@' and the spaces at its end
+ * @param[in] *pPayload Is the message
+ * @param[in] bitOffset Is the position of the first character
+ * @param[in] charCount Is the count of characters of the field
+ * @param[out] *pText Receives the text, 0 terminal
+ * @param[in] size Is the size of pText
+ */
+void NMEA0183_AISgetText(const NMEA0183_AISpayload* const pPayload, uint16_t bitOffset, uint16_t charCount, char* const pText, size_t size);
+
+/*! @brief Decode an AIS message
+ * @param[in] *pPayload Is the message
+ * @param[out] *pMessage Receives the decoded message
+ * @return Returns #ERR_OK, #ERR__BAD_DATA_SIZE if the message is shorter than its type needs, #ERR__UNKNOWN_ELEMENT for a type that is not 1 to 28
+ */
+eERRORRESULT NMEA0183_AISdecode(const NMEA0183_AISpayload* const pPayload, NMEA0183_AISmessage* const pMessage);
+
+#ifdef NMEA0183_FLOAT_BASED_TOOLS
+/*! @brief Convert a coordinate in 1/10000 minute (messages 1 to 4, 9, 11, 18, 19, 21, 28) in degrees
+ * @param[in] coordinate Is the longitude or latitude
+ * @return Returns the degrees, NAN if the coordinate is not available
+ */
+double NMEA0183_AISdegrees(int32_t coordinate);
+
+/*! @brief Convert a coordinate in 1/10 minute (messages 17, 22, 23, 27) in degrees
+ * @param[in] coordinate Is the longitude or latitude
+ * @return Returns the degrees, NAN if the coordinate is not available
+ */
+double NMEA0183_AISdegreesFromTenthMinute(int32_t coordinate);
+
+/*! @brief Convert the rate of turn of a position report in degrees per minute: (value / 4.733)^2 with the sign of the value, positive to the right
+ * @param[in] rateOfTurn Is the raw value
+ * @return Returns the rate of turn, NAN if not available. The values +-127 (turning more than 5 degrees in 30 s, no turn indicator) give +-10: the rate is more
+ */
+float NMEA0183_AISrateOfTurn(int8_t rateOfTurn);
+#endif
+
+#endif // NMEA0183_USE_AIS
 
 //-----------------------------------------------------------------------------
 #ifdef __cplusplus

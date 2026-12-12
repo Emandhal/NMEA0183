@@ -320,7 +320,7 @@ namespace NMEA0183test
             Assert::AreEqual(ERR_OK, LastError, L"Test, error should be ERR_OK");
             //--- Test data ---
             Assert::AreEqual((int16_t)-61, DMS.Degree, L"Test, DMS.Degree should be -61");
-            Assert::AreEqual((uint8_t)7, DMS.Minute, L"Test, DMS.Minute should be 7");
+            Assert::AreEqual((int8_t)7, DMS.Minute, L"Test, DMS.Minute should be 7");
             Assert::AreEqual(47.28, DMS.Seconds, 0.0000001, L"Test, DMS.Seconds should be 47.28");
         }
 
@@ -351,7 +351,7 @@ namespace NMEA0183test
             Assert::AreEqual(ERR_OK, LastError, L"Test, error should be ERR_OK");
             //--- Test data ---
             Assert::AreEqual((int16_t)61, DMS.Degree, L"Test, DMS.Degree should be 61");
-            Assert::AreEqual((uint8_t)7, DMS.Minute, L"Test, DMS.Minute should be 7");
+            Assert::AreEqual((int8_t)7, DMS.Minute, L"Test, DMS.Minute should be 7");
             Assert::AreEqual(47.28, DMS.Seconds, 0.0000001, L"Test, DMS.Seconds should be 47.28");
         }
 
@@ -381,7 +381,7 @@ namespace NMEA0183test
             Assert::AreEqual(ERR_OK, LastError, L"Test, error should be ERR_OK");
             //--- Test data ---
             Assert::AreEqual((int16_t)61, DMS.Degree, L"Test, DMS.Degree should be 61");
-            Assert::AreEqual((uint8_t)7, DMS.Minute, L"Test, DMS.Minute should be 7");
+            Assert::AreEqual((int8_t)7, DMS.Minute, L"Test, DMS.Minute should be 7");
             Assert::AreEqual(47.28, DMS.Seconds, 0.0000001, L"Test, DMS.Seconds should be 47.28");
         }
 

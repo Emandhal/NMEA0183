@@ -184,8 +184,8 @@ namespace NMEA0183test
             Assert::AreEqual(NMEA0183_BWW, FrameData.SentenceID, L"Test (Full Data), SentenceID should be NMEA0183_BWW");
             Assert::AreEqual((uint16_t)16430u, FrameData.BWW.BearingTrue, L"Test (Full Data), BearingTrue should be 16430");
             Assert::AreEqual((uint16_t)16450u, FrameData.BWW.BearingMagnetic, L"Test (Full Data), BearingMagnetic should be 16450");
-            Assert::AreEqual(0, strncmp("POINTB", &FrameData.BWW.FromWaypointID[0], strlen(FrameData.BWW.FromWaypointID)), L"Test (Full Data), FromWaypointID should be 'POINTB'");
-            Assert::AreEqual(0, strncmp("POINTA", &FrameData.BWW.ToWaypointID[0], strlen(FrameData.BWW.ToWaypointID)), L"Test (Full Data), ToWaypointID should be 'POINTA'");
+            Assert::AreEqual(0, strcmp("POINTA", &FrameData.BWW.FromWaypointID[0]), L"Test (Full Data), FromWaypointID should be 'POINTA'");
+            Assert::AreEqual(0, strcmp("POINTB", &FrameData.BWW.ToWaypointID[0]), L"Test (Full Data), ToWaypointID should be 'POINTB'");
         }
 #endif
 

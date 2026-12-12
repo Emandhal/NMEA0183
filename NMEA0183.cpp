@@ -1,7 +1,7 @@
 /*!*****************************************************************************
  * @file    NMEA0183.cpp
  * @author  Fabien 'Emandhal' MAILLY
- * @version 1.1.0
+ * @version 1.4.0
  * @date    15/11/2026
  * @brief   NMEA decoder library
  * @details Supports common GPS frames
@@ -162,13 +162,61 @@ extern "C" {
     defined(NMEA0183_DECODE_NRX) || \
     defined(NMEA0183_DECODE_POS) || \
     defined(NMEA0183_DECODE_TTD) || \
+    defined(NMEA0183_DECODE_APA) || \
+    defined(NMEA0183_DECODE_BER) || \
+    defined(NMEA0183_DECODE_BPI) || \
+    defined(NMEA0183_DECODE_DRU) || \
+    defined(NMEA0183_DECODE_GDA) || \
+    defined(NMEA0183_DECODE_GDF) || \
+    defined(NMEA0183_DECODE_GDP) || \
+    defined(NMEA0183_DECODE_HCC) || \
+    defined(NMEA0183_DECODE_HCD) || \
+    defined(NMEA0183_DECODE_HVD) || \
+    defined(NMEA0183_DECODE_HVM) || \
+    defined(NMEA0183_DECODE_IMA) || \
+    defined(NMEA0183_DECODE_MHU) || \
+    defined(NMEA0183_DECODE_MMB) || \
+    defined(NMEA0183_DECODE_MTA) || \
+    defined(NMEA0183_DECODE_MWH) || \
+    defined(NMEA0183_DECODE_MWS) || \
+    defined(NMEA0183_DECODE_RNN) || \
+    defined(NMEA0183_DECODE_SGD) || \
+    defined(NMEA0183_DECODE_SNC) || \
+    defined(NMEA0183_DECODE_SPS) || \
+    defined(NMEA0183_DECODE_SSF) || \
+    defined(NMEA0183_DECODE_STC) || \
+    defined(NMEA0183_DECODE_STR) || \
+    defined(NMEA0183_DECODE_SYS) || \
+    defined(NMEA0183_DECODE_TEC) || \
+    defined(NMEA0183_DECODE_VCD) || \
+    defined(NMEA0183_DECODE_VPE) || \
+    defined(NMEA0183_DECODE_VTA) || \
+    defined(NMEA0183_DECODE_VTI) || \
+    defined(NMEA0183_DECODE_VWE) || \
+    defined(NMEA0183_DECODE_VWT) || \
+    defined(NMEA0183_DECODE_WDC) || \
+    defined(NMEA0183_DECODE_WDR) || \
+    defined(NMEA0183_DECODE_WFM) || \
+    defined(NMEA0183_DECODE_WNR) || \
+    defined(NMEA0183_DECODE_YWP) || \
+    defined(NMEA0183_DECODE_YWS) || \
+    defined(NMEA0183_DECODE_ZCD) || \
+    defined(NMEA0183_DECODE_ZEV) || \
+    defined(NMEA0183_DECODE_ZFI) || \
+    defined(NMEA0183_DECODE_ZLZ) || \
+    defined(NMEA0183_DECODE_ZPI) || \
+    defined(NMEA0183_DECODE_ZTA) || \
+    defined(NMEA0183_DECODE_ZTE) || \
+    defined(NMEA0183_DECODE_ZTI) || \
+    defined(NMEA0183_DECODE_ZWP) || \
+    defined(NMEA0183_DECODE_ZZU) || \
     defined(NMEA0183_DECODE_ZTG)
 #  define NMEA0183_NEED_FIELD_TOOLS // At least one sentence that uses the field tools (__NMEA0183_GetChar, __NMEA0183_GetString, __NMEA0183_StringToSigned) is decoded
 #endif
-#if defined(NMEA0183_DECODE_BEC) || defined(NMEA0183_DECODE_GGA) || defined(NMEA0183_DECODE_GLL) || defined(NMEA0183_DECODE_RMC) || defined(NMEA0183_DECODE_BWC) || defined(NMEA0183_DECODE_BWR) || defined(NMEA0183_DECODE_GNS) || defined(NMEA0183_DECODE_RMB) || defined(NMEA0183_DECODE_WPL) || defined(NMEA0183_DECODE_ACA) || defined(NMEA0183_DECODE_LR2) || defined(NMEA0183_DECODE_LRI) || defined(NMEA0183_DECODE_TLL) || defined(NMEA0183_DECODE_GLA) || defined(NMEA0183_DECODE_GLF) || defined(NMEA0183_DECODE_GLP) || defined(NMEA0183_DECODE_GOA) || defined(NMEA0183_DECODE_GOF) || defined(NMEA0183_DECODE_GOP) || defined(NMEA0183_DECODE_GXA) || defined(NMEA0183_DECODE_GXF) || defined(NMEA0183_DECODE_GXP) || defined(NMEA0183_DECODE_RMA) || defined(NMEA0183_DECODE_TRF) || defined(NMEA0183_DECODE_ACF)
+#if defined(NMEA0183_DECODE_BEC) || defined(NMEA0183_DECODE_GGA) || defined(NMEA0183_DECODE_GLL) || defined(NMEA0183_DECODE_RMC) || defined(NMEA0183_DECODE_BWC) || defined(NMEA0183_DECODE_BWR) || defined(NMEA0183_DECODE_GNS) || defined(NMEA0183_DECODE_RMB) || defined(NMEA0183_DECODE_WPL) || defined(NMEA0183_DECODE_ACA) || defined(NMEA0183_DECODE_LR2) || defined(NMEA0183_DECODE_LRI) || defined(NMEA0183_DECODE_TLL) || defined(NMEA0183_DECODE_GLA) || defined(NMEA0183_DECODE_GLF) || defined(NMEA0183_DECODE_GLP) || defined(NMEA0183_DECODE_GOA) || defined(NMEA0183_DECODE_GOF) || defined(NMEA0183_DECODE_GOP) || defined(NMEA0183_DECODE_GXA) || defined(NMEA0183_DECODE_GXF) || defined(NMEA0183_DECODE_GXP) || defined(NMEA0183_DECODE_RMA) || defined(NMEA0183_DECODE_TRF) || defined(NMEA0183_DECODE_ACF) || defined(NMEA0183_DECODE_BER) || defined(NMEA0183_DECODE_BPI) || defined(NMEA0183_DECODE_GDA) || defined(NMEA0183_DECODE_GDF) || defined(NMEA0183_DECODE_GDP) || defined(NMEA0183_DECODE_IMA)
 #  define NMEA0183_NEED_COORDINATE
 #endif
-#if defined(NMEA0183_DECODE_BEC) || defined(NMEA0183_DECODE_GGA) || defined(NMEA0183_DECODE_GLL) || defined(NMEA0183_DECODE_RMC) || defined(NMEA0183_DECODE_BWC) || defined(NMEA0183_DECODE_BWR) || defined(NMEA0183_DECODE_GNS) || defined(NMEA0183_DECODE_ZDA) || defined(NMEA0183_DECODE_ALR) || defined(NMEA0183_DECODE_GBS) || defined(NMEA0183_DECODE_GRS) || defined(NMEA0183_DECODE_GST) || defined(NMEA0183_DECODE_ZFO) || defined(NMEA0183_DECODE_ZTG) || defined(NMEA0183_DECODE_ACA) || defined(NMEA0183_DECODE_ACS) || defined(NMEA0183_DECODE_LR2) || defined(NMEA0183_DECODE_LR3) || defined(NMEA0183_DECODE_TLL) || defined(NMEA0183_DECODE_TTM) || defined(NMEA0183_DECODE_VSD) || defined(NMEA0183_DECODE_ZDL) || defined(NMEA0183_DECODE_GLA) || defined(NMEA0183_DECODE_GLF) || defined(NMEA0183_DECODE_GLP) || defined(NMEA0183_DECODE_GMP) || defined(NMEA0183_DECODE_GOA) || defined(NMEA0183_DECODE_GOF) || defined(NMEA0183_DECODE_GOP) || defined(NMEA0183_DECODE_GXA) || defined(NMEA0183_DECODE_GXF) || defined(NMEA0183_DECODE_GXP) || defined(NMEA0183_DECODE_RLM) || defined(NMEA0183_DECODE_TRF) || defined(NMEA0183_DECODE_ACN) || defined(NMEA0183_DECODE_ALA) || defined(NMEA0183_DECODE_ALF) || defined(NMEA0183_DECODE_ARC) || defined(NMEA0183_DECODE_DOR) || defined(NMEA0183_DECODE_EVE) || defined(NMEA0183_DECODE_FIR) || defined(NMEA0183_DECODE_GFA) || defined(NMEA0183_DECODE_NRX)
+#if defined(NMEA0183_DECODE_BEC) || defined(NMEA0183_DECODE_GGA) || defined(NMEA0183_DECODE_GLL) || defined(NMEA0183_DECODE_RMC) || defined(NMEA0183_DECODE_BWC) || defined(NMEA0183_DECODE_BWR) || defined(NMEA0183_DECODE_GNS) || defined(NMEA0183_DECODE_ZDA) || defined(NMEA0183_DECODE_ALR) || defined(NMEA0183_DECODE_GBS) || defined(NMEA0183_DECODE_GRS) || defined(NMEA0183_DECODE_GST) || defined(NMEA0183_DECODE_ZFO) || defined(NMEA0183_DECODE_ZTG) || defined(NMEA0183_DECODE_ACA) || defined(NMEA0183_DECODE_ACS) || defined(NMEA0183_DECODE_LR2) || defined(NMEA0183_DECODE_LR3) || defined(NMEA0183_DECODE_TLL) || defined(NMEA0183_DECODE_TTM) || defined(NMEA0183_DECODE_VSD) || defined(NMEA0183_DECODE_ZDL) || defined(NMEA0183_DECODE_GLA) || defined(NMEA0183_DECODE_GLF) || defined(NMEA0183_DECODE_GLP) || defined(NMEA0183_DECODE_GMP) || defined(NMEA0183_DECODE_GOA) || defined(NMEA0183_DECODE_GOF) || defined(NMEA0183_DECODE_GOP) || defined(NMEA0183_DECODE_GXA) || defined(NMEA0183_DECODE_GXF) || defined(NMEA0183_DECODE_GXP) || defined(NMEA0183_DECODE_RLM) || defined(NMEA0183_DECODE_TRF) || defined(NMEA0183_DECODE_ACN) || defined(NMEA0183_DECODE_ALA) || defined(NMEA0183_DECODE_ALF) || defined(NMEA0183_DECODE_ARC) || defined(NMEA0183_DECODE_DOR) || defined(NMEA0183_DECODE_EVE) || defined(NMEA0183_DECODE_FIR) || defined(NMEA0183_DECODE_GFA) || defined(NMEA0183_DECODE_NRX) || defined(NMEA0183_DECODE_BER) || defined(NMEA0183_DECODE_BPI) || defined(NMEA0183_DECODE_GDA) || defined(NMEA0183_DECODE_GDF) || defined(NMEA0183_DECODE_GDP) || defined(NMEA0183_DECODE_ZEV) || defined(NMEA0183_DECODE_ZFI) || defined(NMEA0183_DECODE_ZLZ) || defined(NMEA0183_DECODE_ZPI) || defined(NMEA0183_DECODE_ZTA) || defined(NMEA0183_DECODE_ZTE) || defined(NMEA0183_DECODE_ZTI) || defined(NMEA0183_DECODE_ZWP) || defined(NMEA0183_DECODE_ZZU)
 #  define NMEA0183_NEED_TIME
 #endif
 #if defined(NMEA0183_DECODE_ALM) || defined(NMEA0183_DECODE_GSA) || defined(NMEA0183_DECODE_GSV) || defined(NMEA0183_DECODE_TXT) || defined(NMEA0183_DECODE_GBS) || defined(NMEA0183_DECODE_GRS) || defined(NMEA0183_DECODE_TUT) || defined(NMEA0183_DECODE_MLA) || defined(NMEA0183_DECODE_ACG) || defined(NMEA0183_DECODE_NRM) || defined(NMEA0183_DECODE_TTD)
@@ -437,6 +485,15 @@ static eERRORRESULT NMEA0183_ProcessALM(const char* pSentence, NMEA0183_ALMdata*
 static eERRORRESULT NMEA0183_ProcessALR(const char* pSentence, NMEA0183_ALRdata* pData);
 #endif
 //-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_APA
+/*! @brief Process the APA (Autopilot Sentence "A") sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessAPA(const char* pSentence, NMEA0183_APAdata* pData);
+#endif
+//-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_APB
 /*! @brief Process the APB (Heading/Track Controller (Autopilot) Sentence "B") sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
@@ -491,7 +548,7 @@ static eERRORRESULT NMEA0183_ProcessBEC(const char* pSentence, NMEA0183_BECdata*
 static eERRORRESULT NMEA0183_ProcessBOD(const char* pSentence, NMEA0183_BODdata* pData);
 #endif
 //-----------------------------------------------------------------------------
-#if defined(NMEA0183_DECODE_BWC) || defined(NMEA0183_DECODE_BWR)
+#if defined(NMEA0183_DECODE_BWC) || defined(NMEA0183_DECODE_BWR) || defined(NMEA0183_DECODE_BER) || defined(NMEA0183_DECODE_BPI)
 /*! @brief Process the BWC (Bearing and Distance to Waypoint - Great Circle) or BWR (Bearing and Distance to Waypoint - Rhumb Line) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
  * @param[out] *pData Is the data extracted
@@ -579,6 +636,15 @@ static eERRORRESULT NMEA0183_ProcessDOR(const char* pSentence, NMEA0183_DORdata*
  * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
  */
 static eERRORRESULT NMEA0183_ProcessDPT(const char* pSentence, NMEA0183_DPTdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_DRU
+/*! @brief Process the DRU (Dual Doppler Auxiliary Data) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessDRU(const char* pSentence, NMEA0183_DRUdata* pData);
 #endif
 //-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_DSC
@@ -779,6 +845,24 @@ static eERRORRESULT NMEA0183_ProcessGXx(const char* pSentence, NMEA0183_GXxdata*
 static eERRORRESULT NMEA0183_ProcessHBT(const char* pSentence, NMEA0183_HBTdata* pData);
 #endif
 //-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_HCC
+/*! @brief Process the HCC (Compass Heading) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessHCC(const char* pSentence, NMEA0183_HCCdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_HCD
+/*! @brief Process the HCD (Heading and Deviation) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessHCD(const char* pSentence, NMEA0183_HCDdata* pData);
+#endif
+//-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_HDG
 /*! @brief Process the HDG (Heading - Deviation and Variation) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
@@ -849,6 +933,24 @@ static eERRORRESULT NMEA0183_ProcessHTC(const char* pSentence, NMEA0183_HTCdata*
  * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
  */
 static eERRORRESULT NMEA0183_ProcessHTD(const char* pSentence, NMEA0183_HTDdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#if defined(NMEA0183_DECODE_HVD) || defined(NMEA0183_DECODE_HVM)
+/*! @brief Process the HVD or HVM (Magnetic Variation) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessHVx(const char* pSentence, NMEA0183_HVxdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_IMA
+/*! @brief Process the IMA (Vessel Identification) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessIMA(const char* pSentence, NMEA0183_IMAdata* pData);
 #endif
 //-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_LCD
@@ -923,6 +1025,15 @@ static eERRORRESULT NMEA0183_ProcessMDA(const char* pSentence, NMEA0183_MDAdata*
 static eERRORRESULT NMEA0183_ProcessMEB(const char* pSentence, NMEA0183_MEBdata* pData);
 #endif
 //-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_MHU
+/*! @brief Process the MHU (Humidity) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessMHU(const char* pSentence, NMEA0183_MHUdata* pData);
+#endif
+//-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_MLA
 /*! @brief Process the MLA (GLONASS Almanac Data) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
@@ -930,6 +1041,15 @@ static eERRORRESULT NMEA0183_ProcessMEB(const char* pSentence, NMEA0183_MEBdata*
  * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
  */
 static eERRORRESULT NMEA0183_ProcessMLA(const char* pSentence, NMEA0183_MLAdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_MMB
+/*! @brief Process the MMB (Barometer) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessMMB(const char* pSentence, NMEA0183_MMBdata* pData);
 #endif
 //-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_MSK
@@ -950,6 +1070,15 @@ static eERRORRESULT NMEA0183_ProcessMSK(const char* pSentence, NMEA0183_MSKdata*
 static eERRORRESULT NMEA0183_ProcessMSS(const char* pSentence, NMEA0183_MSSdata* pData);
 #endif
 //-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_MTA
+/*! @brief Process the MTA (Air Temperature) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessMTA(const char* pSentence, NMEA0183_MTAdata* pData);
+#endif
+//-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_MTW
 /*! @brief Process the MTW (Water Temperature) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
@@ -966,6 +1095,24 @@ static eERRORRESULT NMEA0183_ProcessMTW(const char* pSentence, NMEA0183_MTWdata*
  * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
  */
 static eERRORRESULT NMEA0183_ProcessMWD(const char* pSentence, NMEA0183_MWDdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_MWH
+/*! @brief Process the MWH (Wave Height) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessMWH(const char* pSentence, NMEA0183_MWHdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_MWS
+/*! @brief Process the MWS (Wind and Sea State) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessMWS(const char* pSentence, NMEA0183_MWSdata* pData);
 #endif
 //-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_MWV
@@ -1085,6 +1232,15 @@ static eERRORRESULT NMEA0183_ProcessRMB(const char* pSentence, NMEA0183_RMBdata*
 static eERRORRESULT NMEA0183_ProcessRMC(const char* pSentence, NMEA0183_RMCdata* pData);
 #endif
 //-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_RNN
+/*! @brief Process the RNN (Routes) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessRNN(const char* pSentence, NMEA0183_RNNdata* pData);
+#endif
+//-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_ROT
 /*! @brief Process the ROT (Rate Of Turn) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
@@ -1148,7 +1304,7 @@ static eERRORRESULT NMEA0183_ProcessSBx(const char* pSentence, NMEA0183_SBxdata*
 static eERRORRESULT NMEA0183_ProcessSCD(const char* pSentence, NMEA0183_SCDdata* pData);
 #endif
 //-----------------------------------------------------------------------------
-#ifdef NMEA0183_DECODE_SDB
+#if defined(NMEA0183_DECODE_SDB) || defined(NMEA0183_DECODE_SPS)
 /*! @brief Process the SDB (Loran-C Signal Strength) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
  * @param[out] *pData Is the data extracted
@@ -1164,6 +1320,15 @@ static eERRORRESULT NMEA0183_ProcessSDB(const char* pSentence, NMEA0183_SDBdata*
  * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
  */
 static eERRORRESULT NMEA0183_ProcessSFI(const char* pSentence, NMEA0183_SFIdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_SGD
+/*! @brief Process the SGD (Position Accuracy Estimate) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessSGD(const char* pSentence, NMEA0183_SGDdata* pData);
 #endif
 //-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_SGR
@@ -1193,6 +1358,15 @@ static eERRORRESULT NMEA0183_ProcessSIU(const char* pSentence, NMEA0183_SIUdata*
 static eERRORRESULT NMEA0183_ProcessSLC(const char* pSentence, NMEA0183_SLCdata* pData);
 #endif
 //-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_SNC
+/*! @brief Process the SNC (Navigation Calculation Basis) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessSNC(const char* pSentence, NMEA0183_SNCdata* pData);
+#endif
+//-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_SSD
 /*! @brief Process the SSD (Ship Static Data) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
@@ -1202,6 +1376,24 @@ static eERRORRESULT NMEA0183_ProcessSLC(const char* pSentence, NMEA0183_SLCdata*
 static eERRORRESULT NMEA0183_ProcessSSD(const char* pSentence, NMEA0183_SSDdata* pData);
 #endif
 //-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_SSF
+/*! @brief Process the SSF (Position Correction Offset) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessSSF(const char* pSentence, NMEA0183_SSFdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_STC
+/*! @brief Process the STC (Time Constant) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessSTC(const char* pSentence, NMEA0183_STCdata* pData);
+#endif
+//-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_STN
 /*! @brief Process the STN (Multiple Data ID) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
@@ -1209,6 +1401,33 @@ static eERRORRESULT NMEA0183_ProcessSSD(const char* pSentence, NMEA0183_SSDdata*
  * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
  */
 static eERRORRESULT NMEA0183_ProcessSTN(const char* pSentence, NMEA0183_STNdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_STR
+/*! @brief Process the STR (Tracking Reference) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessSTR(const char* pSentence, NMEA0183_STRdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_SYS
+/*! @brief Process the SYS (Hybrid System Configuration) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessSYS(const char* pSentence, NMEA0183_SYSdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_TEC
+/*! @brief Process the TEC (TRANSIT Satellite Error Code and Doppler Count) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessTEC(const char* pSentence, NMEA0183_TECdata* pData);
 #endif
 //-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_TEP
@@ -1337,6 +1556,15 @@ static eERRORRESULT NMEA0183_ProcessTXT(const char* pSentence, NMEA0183_TXTdata*
 static eERRORRESULT NMEA0183_ProcessVBW(const char* pSentence, NMEA0183_VBWdata* pData);
 #endif
 //-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_VCD
+/*! @brief Process the VCD (Current at Selected Depth) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessVCD(const char* pSentence, NMEA0183_VCDdata* pData);
+#endif
+//-----------------------------------------------------------------------------
 #if defined(NMEA0183_DECODE_VDM) || defined(NMEA0183_DECODE_VDO)
 /*! @brief Process the VDM (AIS VHF Data-Link Message) or VDO (AIS VHF Data-Link Own-Vessel Report) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
@@ -1373,6 +1601,15 @@ static eERRORRESULT NMEA0183_ProcessVHW(const char* pSentence, NMEA0183_VHWdata*
 static eERRORRESULT NMEA0183_ProcessVLW(const char* pSentence, NMEA0183_VLWdata* pData);
 #endif
 //-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_VPE
+/*! @brief Process the VPE (Speed, Dead Reckoned Parallel to True Wind) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessVPE(const char* pSentence, NMEA0183_VPEdata* pData);
+#endif
+//-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_VPW
 /*! @brief Process the VPW (Speed - Measured Parallel to Wind) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
@@ -1400,7 +1637,25 @@ static eERRORRESULT NMEA0183_ProcessVSD(const char* pSentence, NMEA0183_VSDdata*
 static eERRORRESULT NMEA0183_ProcessVTG(const char* pSentence, NMEA0183_VTGdata* pData);
 #endif
 //-----------------------------------------------------------------------------
-#ifdef NMEA0183_DECODE_VWR
+#if defined(NMEA0183_DECODE_VTA) || defined(NMEA0183_DECODE_VTI)
+/*! @brief Process the VTA or VTI (Actual Track or Intended Track) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessVTx(const char* pSentence, NMEA0183_VTxdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_VWE
+/*! @brief Process the VWE (Wind Track Efficiency) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessVWE(const char* pSentence, NMEA0183_VWEdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#if defined(NMEA0183_DECODE_VWR) || defined(NMEA0183_DECODE_VWT)
 /*! @brief Process the VWR (Relative Wind Speed and Angle) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
  * @param[out] *pData Is the data extracted
@@ -1418,7 +1673,25 @@ static eERRORRESULT NMEA0183_ProcessVWR(const char* pSentence, NMEA0183_VWRdata*
 static eERRORRESULT NMEA0183_ProcessWCV(const char* pSentence, NMEA0183_WCVdata* pData);
 #endif
 //-----------------------------------------------------------------------------
-#ifdef NMEA0183_DECODE_WNC
+#if defined(NMEA0183_DECODE_WDC) || defined(NMEA0183_DECODE_WDR)
+/*! @brief Process the WDC or WDR (Distance to Waypoint) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessWDx(const char* pSentence, NMEA0183_WDxdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_WFM
+/*! @brief Process the WFM (Route Following Mode) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessWFM(const char* pSentence, NMEA0183_WFMdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#if defined(NMEA0183_DECODE_WNC) || defined(NMEA0183_DECODE_WNR)
 /*! @brief Process the WNC (Distance - Waypoint to Waypoint) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
  * @param[out] *pData Is the data extracted
@@ -1436,7 +1709,7 @@ static eERRORRESULT NMEA0183_ProcessWNC(const char* pSentence, NMEA0183_WNCdata*
 static eERRORRESULT NMEA0183_ProcessWPL(const char* pSentence, NMEA0183_WPLdata* pData);
 #endif
 //-----------------------------------------------------------------------------
-#if defined(NMEA0183_DECODE_GLA) || defined(NMEA0183_DECODE_GLF) || defined(NMEA0183_DECODE_GLP) || defined(NMEA0183_DECODE_GOA) || defined(NMEA0183_DECODE_GOF) || defined(NMEA0183_DECODE_GOP)
+#if defined(NMEA0183_DECODE_GLA) || defined(NMEA0183_DECODE_GLF) || defined(NMEA0183_DECODE_GLP) || defined(NMEA0183_DECODE_GOA) || defined(NMEA0183_DECODE_GOF) || defined(NMEA0183_DECODE_GOP) || defined(NMEA0183_DECODE_GDA) || defined(NMEA0183_DECODE_GDF) || defined(NMEA0183_DECODE_GDP)
 /*! @brief Process the GLA, GLF, GLP, GOA, GOF, GOP (Position Fix of a Loran-C or Omega Receiver) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
  * @param[out] *pData Is the data extracted
@@ -1472,6 +1745,33 @@ static eERRORRESULT NMEA0183_ProcessXTE(const char* pSentence, NMEA0183_XTEdata*
 static eERRORRESULT NMEA0183_ProcessXTR(const char* pSentence, NMEA0183_XTRdata* pData);
 #endif
 //-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_YWP
+/*! @brief Process the YWP (Water Propagation Speed) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessYWP(const char* pSentence, NMEA0183_YWPdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_YWS
+/*! @brief Process the YWS (Water Profile) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessYWS(const char* pSentence, NMEA0183_YWSdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_ZCD
+/*! @brief Process the ZCD (Timer) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessZCD(const char* pSentence, NMEA0183_ZCDdata* pData);
+#endif
+//-----------------------------------------------------------------------------
 #ifdef NMEA0183_DECODE_ZDA
 /*! @brief Process the ZDA (Time & Date) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
@@ -1490,13 +1790,40 @@ static eERRORRESULT NMEA0183_ProcessZDA(const char* pSentence, NMEA0183_ZDAdata*
 static eERRORRESULT NMEA0183_ProcessZDL(const char* pSentence, NMEA0183_ZDLdata* pData);
 #endif
 //-----------------------------------------------------------------------------
-#if defined(NMEA0183_DECODE_ZFO) || defined(NMEA0183_DECODE_ZTG)
+#ifdef NMEA0183_DECODE_ZEV
+/*! @brief Process the ZEV (Event Timer) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessZEV(const char* pSentence, NMEA0183_ZEVdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_ZLZ
+/*! @brief Process the ZLZ (Time of Day) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessZLZ(const char* pSentence, NMEA0183_ZLZdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#if defined(NMEA0183_DECODE_ZFO) || defined(NMEA0183_DECODE_ZTG) || defined(NMEA0183_DECODE_ZFI) || defined(NMEA0183_DECODE_ZPI) || defined(NMEA0183_DECODE_ZTA) || defined(NMEA0183_DECODE_ZTE) || defined(NMEA0183_DECODE_ZTI) || defined(NMEA0183_DECODE_ZWP)
 /*! @brief Process the ZFO (UTC & Time from Origin Waypoint) or ZTG (UTC & Time to Destination Waypoint) sentence
  * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
  * @param[out] *pData Is the data extracted
  * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
  */
 static eERRORRESULT NMEA0183_ProcessZTx(const char* pSentence, NMEA0183_ZTxdata* pData);
+#endif
+//-----------------------------------------------------------------------------
+#ifdef NMEA0183_DECODE_ZZU
+/*! @brief Process the ZZU (Time, UTC) sentence
+ * @param[in] *pSentence Is the sentence to process, from the first field after the sentence ID
+ * @param[out] *pData Is the data extracted
+ * @return Returns #ERR__PARSE_ERROR if the sentence has not the expected format, else #ERR_OK
+ */
+static eERRORRESULT NMEA0183_ProcessZZU(const char* pSentence, NMEA0183_ZZUdata* pData);
 #endif
 //-----------------------------------------------------------------------------
 #if defined(NMEA0183_DECODE_DSE) || defined(NMEA0183_DECODE_DSI) || defined(NMEA0183_DECODE_DSR)
@@ -1564,25 +1891,25 @@ eERRORRESULT NMEA0183_AddReceivedCharacter(NMEA0183_DecodeInput* pDecoder, char 
   eERRORRESULT Error = ERR_OK;
 
   //--- Checks ---
-  if (pDecoder->State == NMEA0183_IN_PROCESS) return ERR__BUSY; // The previous frame is being parced
+  if (pDecoder->State == NMEA0183_IN_PROCESS) return ERR__BUSY;                 // The previous frame is being parced
 
   //--- Process character ---
   char Character = data;                                                                                                                  // Character to process
   if ((data == NMEA0183_START_ENCAPSULATION_DELIMITER) && (pDecoder->State != NMEA0183_ACCUMULATE)) Character = NMEA0183_START_DELIMITER; // A '!' starts a frame (encapsulation sentence), but in a frame that is being received it is a character of the frame
   switch (Character)                                                                                                                      // Do something with the current character received
   {
-    case NMEA0183_START_DELIMITER:                      // Start a new frame
-      pDecoder->BufferPos = 0;                          // Initialize buffer position
-      pDecoder->PosCRC    = sizeof(pDecoder->CRCchars); // Initialize to current char is for frame input
-      pDecoder->CurrCalcCRC = 0;                        // Initialize the current CRC calculus
+    case NMEA0183_START_DELIMITER:                                              // Start a new frame
+      pDecoder->BufferPos = 0;                                                  // Initialize buffer position
+      pDecoder->PosCRC    = sizeof(pDecoder->CRCchars);                         // Initialize to current char is for frame input
+      pDecoder->CurrCalcCRC = 0;                                                // Initialize the current CRC calculus
       pDecoder->Overflow  = false;
       if (pDecoder->State == NMEA0183_TO_PROCESS) Error = ERR__BUFFER_OVERRIDE; // The previous buffer does not have been processed but new data available
       pDecoder->State = NMEA0183_ACCUMULATE;
       break;
 
-    case NMEA0183_CHECKSUM_DELIMITER:                    // Next characters will be for CRC
-      if (pDecoder->State == NMEA0183_TO_PROCESS) break; // A frame is waiting to be processed: it shall not be changed
-      pDecoder->PosCRC = 0;                              // Next will be the CRC value
+    case NMEA0183_CHECKSUM_DELIMITER:                                           // Next characters will be for CRC
+      if (pDecoder->State == NMEA0183_TO_PROCESS) break;                        // A frame is waiting to be processed: it shall not be changed
+      pDecoder->PosCRC = 0;                                                     // Next will be the CRC value
       break;
 
     case NMEA0183_END_CR_DELIMITER:
@@ -1590,30 +1917,30 @@ eERRORRESULT NMEA0183_AddReceivedCharacter(NMEA0183_DecodeInput* pDecoder, char 
       if (pDecoder->State == NMEA0183_ACCUMULATE)
       {
         if (pDecoder->BufferPos < NMEA0183_FRAME_BUFFER_SIZE)
-             pDecoder->RawFrame[pDecoder->BufferPos] = '\0'; // End of the frame string
-        else pDecoder->Overflow = true;                      // No room for the end of the string: the frame is too long
-        pDecoder->State = NMEA0183_TO_PROCESS;               // Frame have to be processed as soon as possible (in the main loop). Not now, in case we are in an interrupt...
+             pDecoder->RawFrame[pDecoder->BufferPos] = '\0';                    // End of the frame string
+        else pDecoder->Overflow = true;                                         // No room for the end of the string: the frame is too long
+        pDecoder->State = NMEA0183_TO_PROCESS;                                  // Frame have to be processed as soon as possible (in the main loop). Not now, in case we are in an interrupt...
       }
-      return Error;                                             // The terminator is not added to the frame
+      return Error;                                                             // The terminator is not added to the frame
 
     default:
-      if (pDecoder->State == NMEA0183_TO_PROCESS) return Error; // A frame is waiting to be processed: it shall not be changed
-      if (pDecoder->PosCRC < sizeof(pDecoder->CRCchars))        // In CRC?
+      if (pDecoder->State == NMEA0183_TO_PROCESS) return Error;                 // A frame is waiting to be processed: it shall not be changed
+      if (pDecoder->PosCRC < sizeof(pDecoder->CRCchars))                        // In CRC?
       {
-        pDecoder->CRCchars[pDecoder->PosCRC] = (char)data; // Set CRC char
-        ++pDecoder->PosCRC;                                // Select next char
+        pDecoder->CRCchars[pDecoder->PosCRC] = (char)data;                      // Set CRC char
+        ++pDecoder->PosCRC;                                                     // Select next char
       }
-      else pDecoder->CurrCalcCRC ^= (uint8_t)data;              // Else compute CRC
+      else pDecoder->CurrCalcCRC ^= (uint8_t)data;                              // Else compute CRC
       break;
   }
 
   //--- Add char to raw frame buffer ---
   if (pDecoder->BufferPos < NMEA0183_FRAME_BUFFER_SIZE)
   {
-    pDecoder->RawFrame[pDecoder->BufferPos] = (char)data; // Set Frame char
-    pDecoder->BufferPos++;                                // Select next char
+    pDecoder->RawFrame[pDecoder->BufferPos] = (char)data;                       // Set Frame char
+    pDecoder->BufferPos++;                                                      // Select next char
   }
-  else if (pDecoder->State != NMEA0183_WAIT_START) Error = ERR__BUFFER_FULL; // The frame is too long: it will be refused at its end (the buffer is full)
+  else if (pDecoder->State != NMEA0183_WAIT_START) Error = ERR__BUFFER_FULL;    // The frame is too long: it will be refused at its end (the buffer is full)
   return Error;
 }
 #endif
@@ -1642,23 +1969,23 @@ bool __NMEA0183_ParseInt(char** pStr, size_t max, size_t digits, int32_t* pValue
   bool PointFound = false;
   while (CharCount > 0)
   {
-    if (**pStr == (char)max) break;                // Stop char found
+    if (**pStr == (char)max) break;                                                                  // Stop char found
     if (**pStr != '.')
     {
-      if ((uint_fast8_t)(**pStr - '0') > 9) break; // If pStr[0] = '\0' or other char, the result should be > 9 then break the while...
-      if (PointFound)                              // Decrement digit only if the char '.' have been found
+      if ((uint_fast8_t)(**pStr - '0') > 9) break;                                                   // If pStr[0] = '\0' or other char, the result should be > 9 then break the while...
+      if (PointFound)                                                                                // Decrement digit only if the char '.' have been found
       {
         if (digits == 0) break;
         --digits;
       }
-      Result *= 10u;                      // Multiply the int part by 10
-      Result += (uint32_t)(**pStr - '0'); // Add the unit value
+      Result *= 10u;                                                                                 // Multiply the int part by 10
+      Result += (uint32_t)(**pStr - '0');                                                            // Add the unit value
     }
     else PointFound = true;
     --CharCount;
-    ++(*pStr);                                     // Next char
+    ++(*pStr);                                                                                       // Next char
   }
-  while (digits > 0) { Result *= 10u; --digits; }  // Force multiplier to digits
+  while (digits > 0) { Result *= 10u; --digits; }                                                    // Force multiplier to digits
   if (max == 0)
     while ((**pStr != NMEA0183_FIELD_DELIMITER) && (**pStr != NMEA0183_CHECKSUM_DELIMITER) && (**pStr != 0)) ++(*pStr); // Go to the end of the field or the end of the string
   if (Sign) Result = 0u - Result;                                                                                       // If negative value, then set negative IntPart as result
@@ -1716,8 +2043,8 @@ uint32_t __NMEA0183_HexStringToUint(char** pStr, size_t max)
     }
     else
     {
-      CurChar &= 0xDF;            // Transform 'a'..'f' into 'A'..'F'
-      if ((CurChar - 0x41) <= 5u) // Char in 'A'..'F' ?
+      CurChar &= 0xDF;                    // Transform 'a'..'f' into 'A'..'F'
+      if ((CurChar - 0x41) <= 5u)         // Char in 'A'..'F' ?
       {
         Result <<= 4;
         Result += (CurChar - 0x41) + 10u; // 0x41 for 'A' and add 10 to the value
@@ -1820,10 +2147,10 @@ bool __NMEA0183_ExtractCoordinateField(char** pStr, NMEA0183_Coordinate* pData)
     ++(*pStr);                                                                       // Parsing: Skip ','
   }
   //--- Get Direction ---
-  if ((**pStr != NMEA0183_FIELD_DELIMITER) && (**pStr != NMEA0183_CHECKSUM_DELIMITER) && (**pStr != '\0'))                         // Value found?
+  if ((**pStr != NMEA0183_FIELD_DELIMITER) && (**pStr != NMEA0183_CHECKSUM_DELIMITER) && (**pStr != '\0')) // Value found?
   {
-    pData->Direction = **pStr; //*** Get coordinate direction <N/S or E/W>
-    ++(*pStr);                 // Parsing: Skip <N/S or E/W>
+    pData->Direction = **pStr;                                                       //*** Get coordinate direction <N/S or E/W>
+    ++(*pStr);                                                                       // Parsing: Skip <N/S or E/W>
   }
   else pData->Direction = ' ';                                                       // Else no direction
   return true;
@@ -1847,9 +2174,9 @@ bool __NMEA0183_ExtractCoordinate(char** pStr, NMEA0183_Coordinate* pData)
 void __NMEA0183_ExtractTimeField(char** pStr, NMEA0183_Time* pData)
 {
   //--- Get Time ---
-  pData->Hour   = (uint8_t)__NMEA0183_StringToInt(pStr, 2, 0); //*** Get and save hour <hh>
-  pData->Minute = (uint8_t)__NMEA0183_StringToInt(pStr, 2, 0); //*** Get and save minute <mm>
-  pData->Second = (uint8_t)__NMEA0183_StringToInt(pStr, 2, 0); //*** Get and save second <ss>
+  pData->Hour   = (uint8_t)__NMEA0183_StringToInt(pStr, 2, 0);    //*** Get and save hour <hh>
+  pData->Minute = (uint8_t)__NMEA0183_StringToInt(pStr, 2, 0);    //*** Get and save minute <mm>
+  pData->Second = (uint8_t)__NMEA0183_StringToInt(pStr, 2, 0);    //*** Get and save second <ss>
   //--- Get milliseconds ---
   if (**pStr == '.')                                              // If the next char is '.' then there is a millisecond value to get
   {
@@ -1861,8 +2188,8 @@ void __NMEA0183_ExtractTimeField(char** pStr, NMEA0183_Time* pData)
 bool __NMEA0183_ExtractTime(char** pStr, NMEA0183_Time* pData)
 {
   __NMEA0183_ExtractTimeField(pStr, pData);
-  if (**pStr != NMEA0183_FIELD_DELIMITER) return false; // Parsing: Should be a ','
-  ++(*pStr);                                            // Parsing: Skip ','
+  if (**pStr != NMEA0183_FIELD_DELIMITER) return false;           // Parsing: Should be a ','
+  ++(*pStr);                                                      // Parsing: Skip ','
   return true;
 }
 #endif
@@ -1883,16 +2210,16 @@ static eERRORRESULT NMEA0183_ProcessAAM(const char* pSentence, NMEA0183_AAMdata*
   char* pStr = (char*)pSentence;
 
   //--- Get Status ---
-  pData->ArrivalStatus = __NMEA0183_GetChar(&pStr);                                        //*** Get status of arrival: 'A' = arrival circle entered ; 'V' = arrival circle not entered
+  pData->ArrivalStatus = __NMEA0183_GetChar(&pStr);                          //*** Get status of arrival: 'A' = arrival circle entered ; 'V' = arrival circle not entered
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->PassedWaypoint = __NMEA0183_GetChar(&pStr);                                       //*** Get status of the passed waypoint: 'A' = arrival circle entered ; 'V' = arrival circle not entered
+  pData->PassedWaypoint = __NMEA0183_GetChar(&pStr);                         //*** Get status of the passed waypoint: 'A' = arrival circle entered ; 'V' = arrival circle not entered
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Arrival circle radius ---
-  pData->CircleRadius = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 4); //*** Get and save Arrival circle radius <Circle:r.rr[r][r]> (divide by 10^4 to get the circle radius in nautical miles)
+  pData->CircleRadius = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 4);       //*** Get and save Arrival circle radius <Circle:r.rr[r][r]> (divide by 10^4 to get the circle radius in nautical miles)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  if (*pStr != 'N') return ERR__PARSE_ERROR; // Parsing: Should be 'N'
-  ++pStr;                                    // Parsing: Skip 'N'
+  if (*pStr != 'N') return ERR__PARSE_ERROR;                                 // Parsing: Should be 'N'
+  ++pStr;                                                                    // Parsing: Skip 'N'
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Waypoint ID ---
@@ -2269,13 +2596,13 @@ static eERRORRESULT NMEA0183_ProcessALC(const char* pSentence, NMEA0183_ALCdata*
 { // Format: $--ALC,<Total:xx>,<Number:xx>,<SeqID:xx>,<Entries:x.x>[,<Manufacturer:aaa>,<AlertID:x.x>,<Instance:x.x>,<Revision:x.x>]...*<CheckSum>
   char* pStr = (char*)pSentence;
 
-  pData->TotalSentences = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);   //*** total number of sentences of the message (1 to 99)
+  pData->TotalSentences = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);          //*** total number of sentences of the message (1 to 99)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->SentenceNumber = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);   //*** sentence number (1 to 99)
+  pData->SentenceNumber = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);          //*** sentence number (1 to 99)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->SequentialID = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);     //*** sequential message identifier (0 to 99)
+  pData->SequentialID = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);            //*** sequential message identifier (0 to 99)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->AnnouncedEntries = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** number of alert entries given by the sentence
+  pData->AnnouncedEntries = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);        //*** number of alert entries given by the sentence
   pData->EntryCount = 0;
   while (*pStr == NMEA0183_FIELD_DELIMITER)                                      // Alert entries of 4 fields
   {
@@ -2369,20 +2696,20 @@ static eERRORRESULT NMEA0183_ProcessALM(const char* pSentence, NMEA0183_ALMdata*
   NMEA0183_CHECK_FIELD_DELIMITER;
   pData->Root_A   = (uint32_t)__NMEA0183_HexStringToUint(&pStr, ',');        //*** Get and save root of semi-major axis <rrrrrr>
   NMEA0183_CHECK_FIELD_DELIMITER;
-  Value = (uint32_t)__NMEA0183_HexStringToUint(&pStr, ',');              //*** Get 24-bit signed longitude of ascension node <oooooo>
-  pData->OMEGA = NMEA0183_DATA_EXTRACT_TO_SIGNED(int32_t, Value, 0, 24); //*** Save 32-bit signed longitude of ascension node <oooooo>
+  Value = (uint32_t)__NMEA0183_HexStringToUint(&pStr, ',');                  //*** Get 24-bit signed longitude of ascension node <oooooo>
+  pData->OMEGA = NMEA0183_DATA_EXTRACT_TO_SIGNED(int32_t, Value, 0, 24);     //*** Save 32-bit signed longitude of ascension node <oooooo>
   NMEA0183_CHECK_FIELD_DELIMITER;
-  Value = (uint32_t)__NMEA0183_HexStringToUint(&pStr, ',');                //*** Get 24-bit signed argument of perigee <aaaaaa>
-  pData->OMEGA_0 = NMEA0183_DATA_EXTRACT_TO_SIGNED(int32_t, Value, 0, 24); //*** Save 32-bit signed argument of perigee <aaaaaa>
+  Value = (uint32_t)__NMEA0183_HexStringToUint(&pStr, ',');                  //*** Get 24-bit signed argument of perigee <aaaaaa>
+  pData->OMEGA_0 = NMEA0183_DATA_EXTRACT_TO_SIGNED(int32_t, Value, 0, 24);   //*** Save 32-bit signed argument of perigee <aaaaaa>
   NMEA0183_CHECK_FIELD_DELIMITER;
-  Value = (uint32_t)__NMEA0183_HexStringToUint(&pStr, ',');           //*** Get 24-bit signed mean anomaly <mmmmmm>
-  pData->Mo = NMEA0183_DATA_EXTRACT_TO_SIGNED(int32_t, Value, 0, 24); //*** Save 32-bit signed mean anomaly <mmmmmm>
+  Value = (uint32_t)__NMEA0183_HexStringToUint(&pStr, ',');                  //*** Get 24-bit signed mean anomaly <mmmmmm>
+  pData->Mo = NMEA0183_DATA_EXTRACT_TO_SIGNED(int32_t, Value, 0, 24);        //*** Save 32-bit signed mean anomaly <mmmmmm>
   NMEA0183_CHECK_FIELD_DELIMITER;
-  Value = (uint32_t)__NMEA0183_HexStringToUint(&pStr, ',');            //*** Get 11-bit clock parameter <aaa>
-  pData->af0 = NMEA0183_DATA_EXTRACT_TO_SIGNED(int16_t, Value, 0, 11); //*** Save 16-bit clock parameter <aaa>
+  Value = (uint32_t)__NMEA0183_HexStringToUint(&pStr, ',');                  //*** Get 11-bit clock parameter <aaa>
+  pData->af0 = NMEA0183_DATA_EXTRACT_TO_SIGNED(int16_t, Value, 0, 11);       //*** Save 16-bit clock parameter <aaa>
   NMEA0183_CHECK_FIELD_DELIMITER;
-  Value = (uint32_t)__NMEA0183_HexStringToUint(&pStr, ',');            //*** Get 11-bit clock parameter <bbb>
-  pData->af1 = NMEA0183_DATA_EXTRACT_TO_SIGNED(int16_t, Value, 0, 11); //*** Save 16-bit clock parameter <bbb>
+  Value = (uint32_t)__NMEA0183_HexStringToUint(&pStr, ',');                  //*** Get 11-bit clock parameter <bbb>
+  pData->af1 = NMEA0183_DATA_EXTRACT_TO_SIGNED(int16_t, Value, 0, 11);       //*** Save 16-bit clock parameter <bbb>
 
   NMEA0183_CHECK_END;
   return ERR_OK;
@@ -2414,6 +2741,40 @@ static eERRORRESULT NMEA0183_ProcessALR(const char* pSentence, NMEA0183_ALRdata*
 
 
 
+#ifdef NMEA0183_DECODE_APA
+//=============================================================================
+// [STATIC] Process the APA (Autopilot Sentence "A") sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessAPA(const char* pSentence, NMEA0183_APAdata* pData)
+{ // Format: $--APA,<Status:A/V>,<CycleLock:A/V>,<XTE:x.x>,<L/R>,N,<Arrival:A/V>,<Perpendicular:A/V>,<Bearing:x.x>,M,<DestID:c--c>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->Status = __NMEA0183_GetChar(&pStr);                                 //*** Loran-C blink and SNR warning flags: 'A' = data valid ; 'V' = warning
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->CycleLockStatus = __NMEA0183_GetChar(&pStr);                        //*** Loran-C cycle lock warning flag: 'A' = data valid ; 'V' = warning
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->MagnitudeXTE = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 3);       //*** magnitude of the cross-track error, nautical miles (divide by 10^3)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->DirectionSteer = __NMEA0183_GetChar(&pStr);                         //*** direction to steer: 'L' = left ; 'R' = right
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('N');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->ArrivalStatus = __NMEA0183_GetChar(&pStr);                          //*** 'A' = arrival circle entered
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->PerpendicularStatus = __NMEA0183_GetChar(&pStr);                    //*** 'A' = perpendicular passed at the waypoint
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->BearingMagnetic = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);    //*** bearing from the origin to the destination, degrees Magnetic (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('M');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  __NMEA0183_GetString(&pStr, pData->WaypointID, sizeof(pData->WaypointID)); //*** destination waypoint ID
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
 #ifdef NMEA0183_DECODE_APB
 //=============================================================================
 // [STATIC] Process the APB (Heading/Track Controller (Autopilot) Sentence "B") sentence
@@ -2423,47 +2784,47 @@ static eERRORRESULT NMEA0183_ProcessAPB(const char* pSentence, NMEA0183_APBdata*
   char* pStr = (char*)pSentence;
 
   //--- Get Status ---
-  pData->Status1 = __NMEA0183_GetChar(&pStr);                                                           //*** Get status1 <A/V>
+  pData->Status1 = __NMEA0183_GetChar(&pStr);                                       //*** Get status1 <A/V>
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->Status2 = __NMEA0183_GetChar(&pStr);                                                           //*** Get status2 <A/V>
+  pData->Status2 = __NMEA0183_GetChar(&pStr);                                       //*** Get status2 <A/V>
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get magnitude of XTE ---
   pData->MagnitudeXTE = __NMEA0183_StringToSigned(&pStr, 4, NMEA0183_NO_VALUE_S32); //*** Get magnitude of XTE (cross-track-error) <m.m[m][m][m]> (divide by 10^4 to get the real magnitude of XTE)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->DirectionSteer = __NMEA0183_GetChar(&pStr);                                                    //*** Get direction to steer <L/R>
+  pData->DirectionSteer = __NMEA0183_GetChar(&pStr);                                //*** Get direction to steer <L/R>
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->XTEunit = __NMEA0183_GetChar(&pStr);                                                           //*** Get XTE unit <N/K>
+  pData->XTEunit = __NMEA0183_GetChar(&pStr);                                       //*** Get XTE unit <N/K>
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Status ---
-  pData->ArrivalStatus = __NMEA0183_GetChar(&pStr);                                                     //*** Get status of arrival: 'A' = arrival circle entered ; 'V' = arrival circle not entered
+  pData->ArrivalStatus = __NMEA0183_GetChar(&pStr);                                 //*** Get status of arrival: 'A' = arrival circle entered ; 'V' = arrival circle not entered
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->PassedWaypoint = __NMEA0183_GetChar(&pStr);                                                    //*** Get status of the passed waypoint: 'A' = arrival circle entered ; 'V' = arrival circle not entered
+  pData->PassedWaypoint = __NMEA0183_GetChar(&pStr);                                //*** Get status of the passed waypoint: 'A' = arrival circle entered ; 'V' = arrival circle not entered
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Bearing origin ---
   pData->BearingOriginToDest = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);       //*** Get bearing origin to destination <b[.b][b]> (divide by 10^2 to get the real bearing origin to destination)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->BearingOtoDunit = __NMEA0183_GetChar(&pStr);                                                   //*** Get bearing origin to destination unit: 'M' = magnetic ; 'T' = true
+  pData->BearingOtoDunit = __NMEA0183_GetChar(&pStr);                               //*** Get bearing origin to destination unit: 'M' = magnetic ; 'T' = true
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Waypoint ID ---
-  __NMEA0183_GetString(&pStr, pData->WaypointID, sizeof(pData->WaypointID)); //*** Get the waypoint ID
+  __NMEA0183_GetString(&pStr, pData->WaypointID, sizeof(pData->WaypointID));        //*** Get the waypoint ID
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Bearing current position ---
   pData->BearingCurPosToDest = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);       //*** Get bearing present position to destination <c[.c][c]> (divide by 10^2 to get the real bearing origin to destination)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->BearingCPtoDunit = __NMEA0183_GetChar(&pStr);                                                  //*** Get bearing present position to destination unit: 'M' = magnetic ; 'T' = true
+  pData->BearingCPtoDunit = __NMEA0183_GetChar(&pStr);                              //*** Get bearing present position to destination unit: 'M' = magnetic ; 'T' = true
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Heading to steer ---
   pData->HeadingToSteerToDest = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);      //*** Get heading-to-steer to destination waypoint <h[.h][h]> (divide by 10^2 to get the real bearing origin to destination)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->H2StoDunit = __NMEA0183_GetChar(&pStr);                                                        //*** Get heading-to-steer to destination waypoint unit: 'M' = magnetic ; 'T' = true
+  pData->H2StoDunit = __NMEA0183_GetChar(&pStr);                                    //*** Get heading-to-steer to destination waypoint unit: 'M' = magnetic ; 'T' = true
 
-  NMEA0183_GET_OPTIONAL_CHAR(pData->FAAmode); //*** Get FAA mode (if available)
+  NMEA0183_GET_OPTIONAL_CHAR(pData->FAAmode);                                       //*** Get FAA mode (if available)
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -2592,7 +2953,7 @@ static eERRORRESULT NMEA0183_ProcessBEC(const char* pSentence, NMEA0183_BECdata*
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Waypoint ID ---
-  __NMEA0183_GetString(&pStr, pData->WaypointID, sizeof(pData->WaypointID)); //*** Get the waypoint ID
+  __NMEA0183_GetString(&pStr, pData->WaypointID, sizeof(pData->WaypointID));                       //*** Get the waypoint ID
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -2609,17 +2970,17 @@ static eERRORRESULT NMEA0183_ProcessBOD(const char* pSentence, NMEA0183_BODdata*
   char* pStr = (char*)pSentence;
 
   //--- Get Bearing True ---
-  pData->BearingTrue = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);     //*** Get bearing True <t[.t][t]> (divide by 10^2 to get the real bearing True)
+  pData->BearingTrue = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);                      //*** Get bearing True <t[.t][t]> (divide by 10^2 to get the real bearing True)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  if (*pStr != 'T') return ERR__PARSE_ERROR; // Parsing: Should be 'T'
-  ++pStr;                                    // Parsing: Skip 'T'
+  if (*pStr != 'T') return ERR__PARSE_ERROR;                                               // Parsing: Should be 'T'
+  ++pStr;                                                                                  // Parsing: Skip 'T'
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Bearing Magntic ---
-  pData->BearingMagnetic = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** Get bearing Magntic <m[.m][m]> (divide by 10^2 to get the real bearing Magntic)
+  pData->BearingMagnetic = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);                  //*** Get bearing Magntic <m[.m][m]> (divide by 10^2 to get the real bearing Magntic)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  if (*pStr != 'M') return ERR__PARSE_ERROR; // Parsing: Should be 'M'
-  ++pStr;                                    // Parsing: Skip 'M'
+  if (*pStr != 'M') return ERR__PARSE_ERROR;                                               // Parsing: Should be 'M'
+  ++pStr;                                                                                  // Parsing: Skip 'M'
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Destination Waypoint ID ---
@@ -2639,7 +3000,7 @@ static eERRORRESULT NMEA0183_ProcessBOD(const char* pSentence, NMEA0183_BODdata*
 
 
 
-#if defined(NMEA0183_DECODE_BWC) || defined(NMEA0183_DECODE_BWR)
+#if defined(NMEA0183_DECODE_BWC) || defined(NMEA0183_DECODE_BWR) || defined(NMEA0183_DECODE_BER) || defined(NMEA0183_DECODE_BPI)
 //=============================================================================
 // [STATIC] Process the BWC (Bearing and Distance to Waypoint - Great Circle) or BWR (Bearing and Distance to Waypoint - Rhumb Line) sentence
 //=============================================================================
@@ -2662,8 +3023,8 @@ static eERRORRESULT NMEA0183_ProcessBWx(const char* pSentence, NMEA0183_BWxdata*
   NMEA0183_CHECK_FIELD_DELIMITER;
   NMEA0183_CHECK_UNIT('N');
   NMEA0183_CHECK_FIELD_DELIMITER;
-  __NMEA0183_GetString(&pStr, pData->WaypointID, sizeof(pData->WaypointID)); //*** Get waypoint ID
-  NMEA0183_GET_OPTIONAL_CHAR(pData->FAAmode);                                //*** Get FAA mode (if available)
+  __NMEA0183_GetString(&pStr, pData->WaypointID, sizeof(pData->WaypointID));                       //*** Get waypoint ID
+  NMEA0183_GET_OPTIONAL_CHAR(pData->FAAmode);                                                      //*** Get FAA mode (if available)
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -2680,17 +3041,17 @@ static eERRORRESULT NMEA0183_ProcessBWW(const char* pSentence, NMEA0183_BWWdata*
   char* pStr = (char*)pSentence;
 
   //--- Get Bearing True ---
-  pData->BearingTrue = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);     //*** Get bearing True <t[.t][t]> (divide by 10^2 to get the real bearing True)
+  pData->BearingTrue = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);                //*** Get bearing True <t[.t][t]> (divide by 10^2 to get the real bearing True)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  if (*pStr != 'T') return ERR__PARSE_ERROR; // Parsing: Should be 'T'
-  ++pStr;                                    // Parsing: Skip 'T'
+  if (*pStr != 'T') return ERR__PARSE_ERROR;                                         // Parsing: Should be 'T'
+  ++pStr;                                                                            // Parsing: Skip 'T'
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Bearing Magntic ---
-  pData->BearingMagnetic = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** Get bearing Magntic <m[.m][m]> (divide by 10^2 to get the real bearing Magntic)
+  pData->BearingMagnetic = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);            //*** Get bearing Magntic <m[.m][m]> (divide by 10^2 to get the real bearing Magntic)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  if (*pStr != 'M') return ERR__PARSE_ERROR; // Parsing: Should be 'M'
-  ++pStr;                                    // Parsing: Skip 'M'
+  if (*pStr != 'M') return ERR__PARSE_ERROR;                                         // Parsing: Should be 'M'
+  ++pStr;                                                                            // Parsing: Skip 'M'
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get TO Waypoint ID ---
@@ -2774,8 +3135,8 @@ static eERRORRESULT NMEA0183_ProcessCUR(const char* pSentence, NMEA0183_CURdata*
   NMEA0183_CHECK_FIELD_DELIMITER;
   pData->HeadingReference = __NMEA0183_GetChar(&pStr);                        //*** Get heading reference in use: t = true, m = magnetic
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->SpeedReference = __NMEA0183_GetChar(&pStr); //*** Get speed reference: b = bottom track, w = water track, p = positioning system
-  if (*pStr == NMEA0183_FIELD_DELIMITER) ++pStr;     // Parsing: an empty field after the last one is accepted
+  pData->SpeedReference = __NMEA0183_GetChar(&pStr);                          //*** Get speed reference: b = bottom track, w = water track, p = positioning system
+  if (*pStr == NMEA0183_FIELD_DELIMITER) ++pStr;                              // Parsing: an empty field after the last one is accepted
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -2890,23 +3251,23 @@ static eERRORRESULT NMEA0183_ProcessDLM(const char* pSentence, NMEA0183_DLMdata*
 { // Format: $--DLM,<Record:x>,<Channel:A/B>[,<Ownership:L/R/C>,<StartSlot:x.x>,<Slots:x>,<Timeout:x>,<Increment:x.x>]x4*<CheckSum>
   char* pStr = (char*)pSentence;
 
-  pData->RecordNumber = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** sequence number (0 to 9)
+  pData->RecordNumber = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);        //*** sequence number (0 to 9)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->Channel = __NMEA0183_GetChar(&pStr);                         //*** AIS channel: 'A' or 'B'
+  pData->Channel = __NMEA0183_GetChar(&pStr);                                //*** AIS channel: 'A' or 'B'
   pData->ReservationCount = 0;
   while ((*pStr == NMEA0183_FIELD_DELIMITER) && (pData->ReservationCount < NMEA0183_DLM_RESERVATION_MAX_COUNT)) // Reservations of 5 fields
   {
     NMEA0183_DLMreservation* pReservation = &pData->Reservations[pData->ReservationCount];
     ++pStr;
-    pReservation->Ownership = __NMEA0183_GetChar(&pStr);                          //*** ownership
+    pReservation->Ownership = __NMEA0183_GetChar(&pStr);                     //*** ownership
     NMEA0183_CHECK_FIELD_DELIMITER;
-    pReservation->StartSlot = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0);      //*** start slot
+    pReservation->StartSlot = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** start slot
     NMEA0183_CHECK_FIELD_DELIMITER;
-    pReservation->SlotCount = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);       //*** count of slots
+    pReservation->SlotCount = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);  //*** count of slots
     NMEA0183_CHECK_FIELD_DELIMITER;
-    pReservation->Timeout = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);         //*** time out
+    pReservation->Timeout = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);    //*** time out
     NMEA0183_CHECK_FIELD_DELIMITER;
-    pReservation->Increment = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0);      //*** increment
+    pReservation->Increment = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** increment
     ++pData->ReservationCount;
   }
   NMEA0183_CHECK_END;
@@ -2965,8 +3326,8 @@ static eERRORRESULT NMEA0183_ProcessDPT(const char* pSentence, NMEA0183_DPTdata*
   {
     pData->OffsetTrans = (int16_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** Get and save offset from transducer <(-)o[.o][o]> (divide by 10^2 to get the real offset)
   }
-  else pData->OffsetTrans = 0;                   // If no offset, in this case, the depth offset will always be zero (see NMEA-0183-Information-sheet-issue-4-1-1)
-  if (*pStr == NMEA0183_FIELD_DELIMITER) ++pStr; // Parsing: Skip ','
+  else pData->OffsetTrans = 0;                                         // If no offset, in this case, the depth offset will always be zero (see NMEA-0183-Information-sheet-issue-4-1-1)
+  if (*pStr == NMEA0183_FIELD_DELIMITER) ++pStr;                       // Parsing: Skip ','
 
   if ((*pStr != NMEA0183_FIELD_DELIMITER) && (*pStr != NMEA0183_CHECKSUM_DELIMITER))
   {
@@ -2975,6 +3336,30 @@ static eERRORRESULT NMEA0183_ProcessDPT(const char* pSentence, NMEA0183_DPTdata*
   }
   else pData->RangeScale = NMEA0183_NO_VALUE;
 
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_DRU
+//=============================================================================
+// [STATIC] Process the DRU (Dual Doppler Auxiliary Data) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessDRU(const char* pSentence, NMEA0183_DRUdata* pData)
+{ // Format: $--DRU,<Depth:x.x>,<DepthStatus:A/V>,<TurnRate:x.x>,<TurnStatus:A/V>,<Shaft:x.x>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->Depth = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);                               //*** depth, meters (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->DepthStatus = __NMEA0183_GetChar(&pStr);                                             //*** status of the depth
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->TurnRate = (int32_t)__NMEA0183_StringToSigned(&pStr, 2, NMEA0183_NO_VALUE_S32);      //*** rate of turn, degrees per minute, negative = port (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->TurnStatus = __NMEA0183_GetChar(&pStr);                                              //*** status of the rate of turn
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->ShaftRotation = (int32_t)__NMEA0183_StringToSigned(&pStr, 2, NMEA0183_NO_VALUE_S32); //*** propeller shaft rotation, percent of the maximum, negative = astern (divide by 10^2)
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -3191,12 +3576,12 @@ static eERRORRESULT NMEA0183_ProcessFSI(const char* pSentence, NMEA0183_FSIdata*
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Mode of Operation ---
-  pData->Mode = __NMEA0183_GetChar(&pStr);                                                //*** Get mode of Operation
+  pData->Mode = __NMEA0183_GetChar(&pStr);                            //*** Get mode of Operation
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Power Level ---
-  pData->PowerLevel = __NMEA0183_GetChar(&pStr);                                          //*** Get power level: '0' = Standby ; '1' = Lowest ; ... ; '9' = Highest
-  NMEA0183_GET_OPTIONAL_CHAR(pData->Status);                                              //*** Get the sentence status flag <R/C> (IEC 61162-1 2010 and later, if available)
+  pData->PowerLevel = __NMEA0183_GetChar(&pStr);                      //*** Get power level: '0' = Standby ; '1' = Lowest ; ... ; '9' = Highest
+  NMEA0183_GET_OPTIONAL_CHAR(pData->Status);                          //*** Get the sentence status flag <R/C> (IEC 61162-1 2010 and later, if available)
 
   NMEA0183_CHECK_END;
   return ERR_OK;
@@ -3232,8 +3617,8 @@ static eERRORRESULT NMEA0183_ProcessGBS(const char* pSentence, NMEA0183_GBSdata*
   pData->SignalID = 0xFF;
   if (*pStr == NMEA0183_FIELD_DELIMITER)                                             // NMEA 4.10 and later
   {
-    ++pStr;                                                          // Parsing: Skip ','
-    pData->SystemID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1); //*** Get the GNSS system ID <h>
+    ++pStr;                                                                          // Parsing: Skip ','
+    pData->SystemID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1);                 //*** Get the GNSS system ID <h>
     NMEA0183_CHECK_FIELD_DELIMITER;
     pData->SignalID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1);                 //*** Get the GNSS signal ID <h>
   }
@@ -3292,7 +3677,7 @@ static eERRORRESULT NMEA0183_ProcessGGA(const char* pSentence, NMEA0183_GGAdata*
   if (__NMEA0183_ExtractCoordinate(&pStr, &pData->Longitude) == false) return ERR__PARSE_ERROR; //*** Get longitude
 
   //--- Get GPS Quality Indicator ---
-  pData->GPSquality = __NMEA0183_GetChar(&pStr);                                                                    //*** Get GPS quality indicator <0/1/2/3/4/5/6/7/8>
+  pData->GPSquality = __NMEA0183_GetChar(&pStr);                                                //*** Get GPS quality indicator <0/1/2/3/4/5/6/7/8>
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Satellite Used ---
@@ -3317,14 +3702,14 @@ static eERRORRESULT NMEA0183_ProcessGGA(const char* pSentence, NMEA0183_GGAdata*
   if (*pStr == NMEA0183_FIELD_DELIMITER)
   {
     //--- Get Age of differential GPS data (if available) ---
-    ++pStr;                                                               // Parsing: Skip ','
-    pData->AgeOfDiffCorr = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** Get age of differential GPS data <cc.c[c]> (divide by 10^2 to get the real age of differential GPS data)
+    ++pStr;                                                                                     // Parsing: Skip ','
+    pData->AgeOfDiffCorr = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);                       //*** Get age of differential GPS data <cc.c[c]> (divide by 10^2 to get the real age of differential GPS data)
 
     if (*pStr == NMEA0183_FIELD_DELIMITER)
     {
       //--- Get Differential reference station ID (if available) ---
-      ++pStr;                                                                  // Parsing: Skip ','
-      pData->DiffRefStationID = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** Get and save differential reference station ID <rrrr>
+      ++pStr;                                                                                   // Parsing: Skip ','
+      pData->DiffRefStationID = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0);                  //*** Get and save differential reference station ID <rrrr>
     }
     else pData->DiffRefStationID = (uint16_t)NMEA0183_NO_VALUE;                                 //*** Set age of differential GPS data not specified
   }
@@ -3397,7 +3782,7 @@ static eERRORRESULT NMEA0183_ProcessGLL(const char* pSentence, NMEA0183_GLLdata*
   if (__NMEA0183_ExtractTime(&pStr, &pData->Time) == false) return ERR__PARSE_ERROR;            //*** Get time
 
   //--- Get Status ---
-  pData->Status = __NMEA0183_GetChar(&pStr);                                                                        //*** Get status: A=Active=Good ; V=Void=NotGood
+  pData->Status = __NMEA0183_GetChar(&pStr);                                                    //*** Get status: A=Active=Good ; V=Void=NotGood
 
   NMEA0183_GET_OPTIONAL_CHAR(pData->FAAmode); //*** Get FAA mode (if available)
   NMEA0183_CHECK_END;
@@ -3468,8 +3853,8 @@ static eERRORRESULT NMEA0183_ProcessGNS(const char* pSentence, NMEA0183_GNSdata*
   NMEA0183_CHECK_FIELD_DELIMITER;
   pData->AgeOfDiffCorr = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);                         //*** Get age of differential data <cc.c> (divide by 10^2 to get the real age)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->DiffRefStationID = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** Get differential reference station ID <rrrr>
-  NMEA0183_GET_OPTIONAL_CHAR(pData->NavigationStatus);                     //*** Get navigational status (NMEA 4.1 and later, if available)
+  pData->DiffRefStationID = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0);                      //*** Get differential reference station ID <rrrr>
+  NMEA0183_GET_OPTIONAL_CHAR(pData->NavigationStatus);                                          //*** Get navigational status (NMEA 4.1 and later, if available)
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -3497,8 +3882,8 @@ static eERRORRESULT NMEA0183_ProcessGRS(const char* pSentence, NMEA0183_GRSdata*
   pData->SignalID = 0xFF;
   if (*pStr == NMEA0183_FIELD_DELIMITER)                                             // NMEA 4.10 and later
   {
-    ++pStr;                                                          // Parsing: Skip ','
-    pData->SystemID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1); //*** Get the GNSS system ID <h>
+    ++pStr;                                                                          // Parsing: Skip ','
+    pData->SystemID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1);                 //*** Get the GNSS system ID <h>
     NMEA0183_CHECK_FIELD_DELIMITER;
     pData->SignalID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1);                 //*** Get the GNSS signal ID <h>
   }
@@ -3518,11 +3903,11 @@ static eERRORRESULT NMEA0183_ProcessGSA(const char* pSentence, NMEA0183_GSAdata*
   char* pStr = (char*)pSentence;
 
   //--- Get Mode 1 ---
-  pData->Mode1 = __NMEA0183_GetChar(&pStr); //*** Get mode <A/M>
+  pData->Mode1 = __NMEA0183_GetChar(&pStr);                                   //*** Get mode <A/M>
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Mode 2 ---
-  pData->Mode2 = __NMEA0183_GetChar(&pStr); //*** Get mode <1/2/3>
+  pData->Mode2 = __NMEA0183_GetChar(&pStr);                                   //*** Get mode <1/2/3>
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Satellite IDs ---
@@ -3544,8 +3929,8 @@ static eERRORRESULT NMEA0183_ProcessGSA(const char* pSentence, NMEA0183_GSAdata*
   pData->SystemID = 0xFF;
   if (*pStr == NMEA0183_FIELD_DELIMITER)
   {
-    ++pStr;                                                          // Parsing: Skip ','
-    pData->SystemID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1); //*** Get and save the system ID <h>
+    ++pStr;                                                                   // Parsing: Skip ','
+    pData->SystemID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1);          //*** Get and save the system ID <h>
   }
 
   NMEA0183_CHECK_END;
@@ -3619,8 +4004,8 @@ static eERRORRESULT NMEA0183_ProcessGSV(const char* pSentence, NMEA0183_GSVdata*
       while ((*pNext != NMEA0183_FIELD_DELIMITER) && (*pNext != NMEA0183_CHECKSUM_DELIMITER) && (*pNext != '\0')) ++pNext;
       if (*pNext != NMEA0183_FIELD_DELIMITER)                                         // The next field is the last: it is the signal ID
       {
-        ++pStr;                                                          // Parsing: Skip ','
-        pData->SignalID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1); //*** Get and save the signal ID <h>
+        ++pStr;                                                                       // Parsing: Skip ','
+        pData->SignalID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1);              //*** Get and save the signal ID <h>
         break;
       }
     }
@@ -3703,6 +4088,48 @@ static eERRORRESULT NMEA0183_ProcessHBT(const char* pSentence, NMEA0183_HBTdata*
 
 
 
+#ifdef NMEA0183_DECODE_HCC
+//=============================================================================
+// [STATIC] Process the HCC (Compass Heading) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessHCC(const char* pSentence, NMEA0183_HCCdata* pData)
+{ // Format: $--HCC,<Heading:x.x>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->Heading = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** compass heading, degrees (divide by 10^2)
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_HCD
+//=============================================================================
+// [STATIC] Process the HCD (Heading and Deviation) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessHCD(const char* pSentence, NMEA0183_HCDdata* pData)
+{ // Format: $--HCD,<Magnetic:x.x>,M,<Compass:x.x>,H,<Deviation:x.x>,<E/W>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->HeadingMagnetic = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** magnetic heading, degrees (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('M');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->HeadingCompass = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);  //*** compass heading, degrees (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('H');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->Deviation.Value = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** magnetic variation (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->Deviation.Direction = __NMEA0183_GetChar(&pStr);                 //*** direction E/W
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
 #ifdef NMEA0183_DECODE_HDG
 //=============================================================================
 // [STATIC] Process the HDG (Heading - Deviation and Variation) sentence
@@ -3718,13 +4145,13 @@ static eERRORRESULT NMEA0183_ProcessHDG(const char* pSentence, NMEA0183_HDGdata*
   //--- Get Magnetic Deviation ---
   pData->Deviation.Value = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** Get track <dd.d[d]> (divide by 10^2 to get the real magnetic deviation)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->Deviation.Direction = __NMEA0183_GetChar(&pStr);                                   //*** Get magnetic deviation direction <E/W>
+  pData->Deviation.Direction = __NMEA0183_GetChar(&pStr);                 //*** Get magnetic deviation direction <E/W>
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Magnetic Variation ---
   pData->Variation.Value = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** Get track <vv.v[v]> (divide by 10^2 to get the real magnetic variation)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->Variation.Direction = __NMEA0183_GetChar(&pStr);                                   //*** Get magnetic variation direction <E/W>
+  pData->Variation.Direction = __NMEA0183_GetChar(&pStr);                 //*** Get magnetic variation direction <E/W>
 
   NMEA0183_CHECK_END;
   return ERR_OK;
@@ -3954,6 +4381,58 @@ static eERRORRESULT NMEA0183_ProcessHTD(const char* pSentence, NMEA0183_HTDdata*
 
 
 
+#if defined(NMEA0183_DECODE_HVD) || defined(NMEA0183_DECODE_HVM)
+//=============================================================================
+// [STATIC] Process the HVD or HVM (Magnetic Variation) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessHVx(const char* pSentence, NMEA0183_HVxdata* pData)
+{ // Format: $--HVx,<Variation:x.x>,<E/W>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->Variation.Value = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** magnetic variation (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->Variation.Direction = __NMEA0183_GetChar(&pStr);                 //*** direction E/W
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_IMA
+//=============================================================================
+// [STATIC] Process the IMA (Vessel Identification) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessIMA(const char* pSentence, NMEA0183_IMAdata* pData)
+{ // Format: $--IMA,<Name:c--c>,<CallSign:c--c>,<Latitude:llll.ll>,<N/S>,<Longitude:yyyyy.yy>,<E/W>,<HeadingTrue:x.x>,T,<HeadingMag:x.x>,M,<Speed:x.x>,N*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  __NMEA0183_GetString(&pStr, pData->VesselName, sizeof(pData->VesselName));                         //*** vessel name (12 characters)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  __NMEA0183_GetString(&pStr, pData->CallSign, sizeof(pData->CallSign));                             //*** radio call sign
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  if (__NMEA0183_ExtractCoordinateField(&pStr, &pData->Latitude) == false) return ERR__PARSE_ERROR;  //*** latitude
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  if (__NMEA0183_ExtractCoordinateField(&pStr, &pData->Longitude) == false) return ERR__PARSE_ERROR; //*** longitude
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->HeadingTrue = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);                                //*** heading, degrees True (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('T');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->HeadingMagnetic = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);                            //*** heading, degrees Magnetic (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('M');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->Speed = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);                                      //*** speed, knots (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('N');
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
 #ifdef NMEA0183_DECODE_LCD
 //=============================================================================
 // [STATIC] Process the LCD (Loran-C Signal Data) sentence
@@ -3962,12 +4441,12 @@ static eERRORRESULT NMEA0183_ProcessLCD(const char* pSentence, NMEA0183_LCDdata*
 { // Format: $--LCD,<GRI:xxxx>[,<SNR:xxx>,<ECD:xxx>]x6*<CheckSum>
   char* pStr = (char*)pSentence;
 
-  pData->GRI = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** group repetition interval, tens of microseconds
+  pData->GRI = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0);                            //*** group repetition interval, tens of microseconds
   NMEA0183_CHECK_FIELD_DELIMITER;
-  for (size_t z = 0; z < NMEA0183_LORAN_STATIONS; ++z)                           // Master then secondaries 1 to 5
+  for (size_t z = 0; z < NMEA0183_LORAN_STATIONS; ++z)                                   // Master then secondaries 1 to 5
   {
     if (z > 0) NMEA0183_CHECK_FIELD_DELIMITER;
-    pData->SNR[z] = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0);              //*** signal to noise ratio
+    pData->SNR[z] = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0);                       //*** signal to noise ratio
     NMEA0183_CHECK_FIELD_DELIMITER;
     pData->ECD[z] = (int16_t)__NMEA0183_StringToSigned(&pStr, 0, NMEA0183_NO_VALUE_S16); //*** relative ECD
   }
@@ -4222,6 +4701,28 @@ static eERRORRESULT NMEA0183_ProcessMEB(const char* pSentence, NMEA0183_MEBdata*
 
 
 
+#ifdef NMEA0183_DECODE_MHU
+//=============================================================================
+// [STATIC] Process the MHU (Humidity) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessMHU(const char* pSentence, NMEA0183_MHUdata* pData)
+{ // Format: $--MHU,<Relative:x.x>,<Absolute:x.x>,<DewPoint:x.x>,C*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->RelativeHumidity = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);               //*** relative humidity, percent (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->AbsoluteHumidity = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);               //*** absolute humidity, percent (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->DewPoint = (int32_t)__NMEA0183_StringToSigned(&pStr, 2, NMEA0183_NO_VALUE_S32); //*** dew point, degrees Celsius (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('C');
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
 #ifdef NMEA0183_DECODE_MLA
 //=============================================================================
 // [STATIC] Process the MLA (GLONASS Almanac Data) sentence
@@ -4259,6 +4760,28 @@ static eERRORRESULT NMEA0183_ProcessMLA(const char* pSentence, NMEA0183_MLAdata*
   pData->TimeScaleCorrectionLSB = (uint16_t)__NMEA0183_HexStringToUint(&pStr, 0); //*** 12 LSB of the system time scale correction
   NMEA0183_CHECK_FIELD_DELIMITER;
   pData->TimeScaleShift = (uint16_t)__NMEA0183_HexStringToUint(&pStr, 0);         //*** course value of the time scale shift
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_MMB
+//=============================================================================
+// [STATIC] Process the MMB (Barometer) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessMMB(const char* pSentence, NMEA0183_MMBdata* pData)
+{ // Format: $--MMB,<Inches:x.x>,I,<Bars:x.x>,B*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->PressureInches = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 4); //*** barometric pressure, inches of mercury (divide by 10^4)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('I');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->PressureBars = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 4);   //*** barometric pressure, bars (divide by 10^4)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('B');
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -4309,6 +4832,24 @@ static eERRORRESULT NMEA0183_ProcessMSS(const char* pSentence, NMEA0183_MSSdata*
   pData->BitRate = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0);        //*** Get beacon bit rate in bits per second
   NMEA0183_CHECK_FIELD_DELIMITER;
   pData->Channel = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);         //*** Get channel number
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_MTA
+//=============================================================================
+// [STATIC] Process the MTA (Air Temperature) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessMTA(const char* pSentence, NMEA0183_MTAdata* pData)
+{ // Format: $--MTA,<Temperature:x.x>,C*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->AirTemperature = (int32_t)__NMEA0183_StringToSigned(&pStr, 2, NMEA0183_NO_VALUE_S32); //*** air temperature, degrees Celsius (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('C');
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -4367,6 +4908,46 @@ static eERRORRESULT NMEA0183_ProcessMWD(const char* pSentence, NMEA0183_MWDdata*
 
 
 
+#ifdef NMEA0183_DECODE_MWH
+//=============================================================================
+// [STATIC] Process the MWH (Wave Height) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessMWH(const char* pSentence, NMEA0183_MWHdata* pData)
+{ // Format: $--MWH,<Feet:x.x>,f,<Meters:x.x>,M*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->HeightFeet = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);   //*** wave height, feet (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('f');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->HeightMeters = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** wave height, meters (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('M');
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_MWS
+//=============================================================================
+// [STATIC] Process the MWS (Wind and Sea State) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessMWS(const char* pSentence, NMEA0183_MWSdata* pData)
+{ // Format: $--MWS,<WindForce:xx>,<SeaState:xx>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->WindForce = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** Beaufort wind force code
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->SeaState = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);  //*** Beaufort sea state code
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
 #ifdef NMEA0183_DECODE_MWV
 //=============================================================================
 // [STATIC] Process the MWV (Wind Speed and Angle) sentence
@@ -4378,17 +4959,17 @@ static eERRORRESULT NMEA0183_ProcessMWV(const char* pSentence, NMEA0183_MWVdata*
   //--- Get Wind Angle ---
   pData->WindAngle = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** Get and save wind angle <www[.w][w]> (divide by 10^2 to get the real angle)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->Reference = __NMEA0183_GetChar(&pStr);                                         //*** Get reference: 'R' = relative ; 'T' = true
+  pData->Reference = __NMEA0183_GetChar(&pStr);                     //*** Get reference: 'R' = relative ; 'T' = true
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Wind Speed ---
   pData->WindSpeed = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** Get and save wind speed <ss[.s][s]> (divide by 10^2 to get the real angle)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->WindSpeedUnit = __NMEA0183_GetChar(&pStr);                                     //*** Get wind speed unit: 'K' = Kilometres per hour ; 'M' = Meter per second ; 'N' = Knots ; 'S' = ?
+  pData->WindSpeedUnit = __NMEA0183_GetChar(&pStr);                 //*** Get wind speed unit: 'K' = Kilometres per hour ; 'M' = Meter per second ; 'N' = Knots ; 'S' = ?
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Status ---
-  pData->Status = __NMEA0183_GetChar(&pStr);                                            //*** Get status: A=Active=Good ; V=Void=NotGood
+  pData->Status = __NMEA0183_GetChar(&pStr);                        //*** Get status: A=Active=Good ; V=Void=NotGood
 
   NMEA0183_CHECK_END;
   return ERR_OK;
@@ -4703,8 +5284,8 @@ static eERRORRESULT NMEA0183_ProcessRMB(const char* pSentence, NMEA0183_RMBdata*
   NMEA0183_CHECK_FIELD_DELIMITER;
   pData->ClosingVelocity = __NMEA0183_StringToSigned(&pStr, 2, NMEA0183_NO_VALUE_S32);              //*** Get the destination closing velocity (divide by 10^2 to get the real velocity)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->ArrivalStatus = __NMEA0183_GetChar(&pStr); //*** Get the arrival status <A/V>
-  NMEA0183_GET_OPTIONAL_CHAR(pData->FAAmode);       //*** Get FAA mode (if available)
+  pData->ArrivalStatus = __NMEA0183_GetChar(&pStr);                                                 //*** Get the arrival status <A/V>
+  NMEA0183_GET_OPTIONAL_CHAR(pData->FAAmode);                                                       //*** Get FAA mode (if available)
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -4726,7 +5307,7 @@ static eERRORRESULT NMEA0183_ProcessRMC(const char* pSentence, NMEA0183_RMCdata*
   if (__NMEA0183_ExtractTime(&pStr, &pData->Time) == false) return ERR__PARSE_ERROR;            //*** Get time
 
   //--- Get Status ---
-  pData->Status = __NMEA0183_GetChar(&pStr); //*** Get status: A=Active=Good ; V=Void=NotGood
+  pData->Status = __NMEA0183_GetChar(&pStr);                                                    //*** Get status: A=Active=Good ; V=Void=NotGood
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Latitude and Longitude ---
@@ -4742,18 +5323,47 @@ static eERRORRESULT NMEA0183_ProcessRMC(const char* pSentence, NMEA0183_RMCdata*
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Date ---
-  pData->Date.Day   =  (uint8_t)__NMEA0183_StringToInt(&pStr, 2, 0); //*** Get and save day <dd>
-  pData->Date.Month =  (uint8_t)__NMEA0183_StringToInt(&pStr, 2, 0); //*** Get and save month <mm>
-  pData->Date.Year  = (uint16_t)__NMEA0183_StringToInt(&pStr, 2, 0); //*** Get and save year <yy>
+  pData->Date.Day   =  (uint8_t)__NMEA0183_StringToInt(&pStr, 2, 0);                            //*** Get and save day <dd>
+  pData->Date.Month =  (uint8_t)__NMEA0183_StringToInt(&pStr, 2, 0);                            //*** Get and save month <mm>
+  pData->Date.Year  = (uint16_t)__NMEA0183_StringToInt(&pStr, 2, 0);                            //*** Get and save year <yy>
   NMEA0183_CHECK_FIELD_DELIMITER;
 
   //--- Get Magnetic Variation ---
   pData->Variation.Value = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);                       //*** Get track <vv.v[v]> (divide by 10^2 to get the real magnetic variation)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->Variation.Direction = __NMEA0183_GetChar(&pStr);                                                         //*** Get magnetic variation direction <E/W>
+  pData->Variation.Direction = __NMEA0183_GetChar(&pStr);                                       //*** Get magnetic variation direction <E/W>
 
-  NMEA0183_GET_OPTIONAL_CHAR(pData->FAAmode);          //*** Get FAA mode (if available)
-  NMEA0183_GET_OPTIONAL_CHAR(pData->NavigationStatus); //*** Get Navigation Status <S/C/U/V> (NMEA 4.1 and later, if available)
+  NMEA0183_GET_OPTIONAL_CHAR(pData->FAAmode);                                                   //*** Get FAA mode (if available)
+  NMEA0183_GET_OPTIONAL_CHAR(pData->NavigationStatus);                                          //*** Get Navigation Status <S/C/U/V> (NMEA 4.1 and later, if available)
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_RNN
+//=============================================================================
+// [STATIC] Process the RNN (Routes) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessRNN(const char* pSentence, NMEA0183_RNNdata* pData)
+{ // Format: $--Rnn,<ID:c--c>,...,<ID:c--c>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  for (size_t z = 0; z < NMEA0183_RNN_WAYPOINT_COUNT; ++z) pData->Waypoints[z][0] = '\0';
+  size_t Count = 0;
+  while (Count < NMEA0183_RNN_WAYPOINT_COUNT)                                              // Waypoint fields
+  {
+    if (Count > 0)
+    {
+      if (*pStr != NMEA0183_FIELD_DELIMITER) break;
+      ++pStr;
+    }
+    __NMEA0183_GetString(&pStr, pData->Waypoints[Count], sizeof(pData->Waypoints[Count])); //*** waypoint identifier
+    ++Count;
+  }
+  pData->WaypointsCount = (uint8_t)Count;
+  pData->RouteNumber = 0;                                                                  // Set by the caller from the address of the sentence
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -4813,13 +5423,13 @@ static eERRORRESULT NMEA0183_ProcessRSA(const char* pSentence, NMEA0183_RSAdata*
 
   pData->StarboardRudder = __NMEA0183_StringToSigned(&pStr, 2, NMEA0183_NO_VALUE_S32); //*** Get the starboard (or single) rudder angle (divide by 10^2 to get the real angle)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->StarboardStatus = __NMEA0183_GetChar(&pStr); //*** Get the status <A/V>
-  pData->PortRudder  = NMEA0183_NO_VALUE_S32;         // No port rudder for now
+  pData->StarboardStatus = __NMEA0183_GetChar(&pStr);                                  //*** Get the status <A/V>
+  pData->PortRudder  = NMEA0183_NO_VALUE_S32;                                          // No port rudder for now
   pData->PortStatus  = ' ';
   if (*pStr == NMEA0183_FIELD_DELIMITER)
   {
-    ++pStr;                                                                         // Parsing: Skip ','
-    pData->PortRudder = __NMEA0183_StringToSigned(&pStr, 2, NMEA0183_NO_VALUE_S32); //*** Get the port rudder angle
+    ++pStr;                                                                            // Parsing: Skip ','
+    pData->PortRudder = __NMEA0183_StringToSigned(&pStr, 2, NMEA0183_NO_VALUE_S32);    //*** Get the port rudder angle
     NMEA0183_CHECK_FIELD_DELIMITER;
     pData->PortStatus = __NMEA0183_GetChar(&pStr);                                     //*** Get the status <A/V>
   }
@@ -4878,13 +5488,13 @@ static eERRORRESULT NMEA0183_ProcessRTE(const char* pSentence, NMEA0183_RTEdata*
 { // Format: $--RTE,<TotalSentences>,<SentenceNumber>,<Mode>,<RouteID>,<ID>[,...]*<CheckSum>
   char* pStr = (char*)pSentence;
 
-  pData->TotalSentences = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** Get total number of sentences being transmitted
+  pData->TotalSentences = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);                                  //*** Get total number of sentences being transmitted
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->SentenceNumber = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** Get sentence number
+  pData->SentenceNumber = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0);                                  //*** Get sentence number
   NMEA0183_CHECK_FIELD_DELIMITER;
-  pData->Mode = __NMEA0183_GetChar(&pStr);                              //*** Get sentence mode: c = complete route, all waypoints; w = working route, the first waypoint is from, the second is to, then the rest of the route
+  pData->Mode = __NMEA0183_GetChar(&pStr);                                                               //*** Get sentence mode: c = complete route, all waypoints; w = working route, the first waypoint is from, the second is to, then the rest of the route
   NMEA0183_CHECK_FIELD_DELIMITER;
-  __NMEA0183_GetString(&pStr, pData->RouteID, sizeof(pData->RouteID));  //*** Get route identifier
+  __NMEA0183_GetString(&pStr, pData->RouteID, sizeof(pData->RouteID));                                   //*** Get route identifier
   pData->WaypointsCount = 0;
   if (*pStr == NMEA0183_FIELD_DELIMITER)
   {
@@ -4928,7 +5538,7 @@ static eERRORRESULT NMEA0183_ProcessSCD(const char* pSentence, NMEA0183_SCDdata*
 { // Format: $--SCD,0,<ECD:xxx>,1,<ECD:xxx>,2,<ECD:xxx>,3,<ECD:xxx>,4,<ECD:xxx>,5,<ECD:xxx>*<CheckSum>
   char* pStr = (char*)pSentence;
 
-  for (size_t z = 0; z < NMEA0183_LORAN_STATIONS; ++z)                           // Master (0) then secondaries 1 to 5
+  for (size_t z = 0; z < NMEA0183_LORAN_STATIONS; ++z)                                   // Master (0) then secondaries 1 to 5
   {
     if (z > 0) NMEA0183_CHECK_FIELD_DELIMITER;
     if (*pStr == (char)('0' + z)) ++pStr; else if (*pStr != NMEA0183_FIELD_DELIMITER) return ERR__PARSE_ERROR; // The number of the station
@@ -4942,7 +5552,7 @@ static eERRORRESULT NMEA0183_ProcessSCD(const char* pSentence, NMEA0183_SCDdata*
 
 
 
-#ifdef NMEA0183_DECODE_SDB
+#if defined(NMEA0183_DECODE_SDB) || defined(NMEA0183_DECODE_SPS)
 //=============================================================================
 // [STATIC] Process the SDB (Loran-C Signal Strength) sentence
 //=============================================================================
@@ -4984,6 +5594,28 @@ static eERRORRESULT NMEA0183_ProcessSFI(const char* pSentence, NMEA0183_SFIdata*
     }
     while ((*pStr != NMEA0183_CHECKSUM_DELIMITER) && (*pStr != '\0')) ++pStr;         // The items after the maximum count are ignored
   }
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_SGD
+//=============================================================================
+// [STATIC] Process the SGD (Position Accuracy Estimate) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessSGD(const char* pSentence, NMEA0183_SGDdata* pData)
+{ // Format: $--SGD,<NM:x.x>,N,<Feet:x.x>,f*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->AccuracyNM = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 4);   //*** accuracy, nautical miles (divide by 10^4)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('N');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->AccuracyFeet = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** accuracy, feet (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('f');
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -5035,24 +5667,40 @@ static eERRORRESULT NMEA0183_ProcessSLC(const char* pSentence, NMEA0183_SLCdata*
 { // Format: $--SLC,<M blink:A>,<M cycle:A>,<M SNR:A>,<M SNR value:xxx>[,<Used:A>,<Blink:A>,<Cycle:A>,<SNR:A>,<SNR value:xxx>]x5*<CheckSum>
   char* pStr = (char*)pSentence;
 
-  for (size_t z = 0; z < NMEA0183_LORAN_STATIONS; ++z)                           // Master then secondaries 1 to 5
+  for (size_t z = 0; z < NMEA0183_LORAN_STATIONS; ++z)             // Master then secondaries 1 to 5
   {
     NMEA0183_SLCstation* pStation = &pData->Stations[z];
     pStation->Used = ' ';
-    if (z > 0)                                                                   // The master has no "used" flag
+    if (z > 0)                                                     // The master has no "used" flag
     {
       NMEA0183_CHECK_FIELD_DELIMITER;
-      pStation->Used = __NMEA0183_GetChar(&pStr);                                //*** used in the calculation
+      pStation->Used = __NMEA0183_GetChar(&pStr);                  //*** used in the calculation
       NMEA0183_CHECK_FIELD_DELIMITER;
     }
-    pStation->Blink = __NMEA0183_GetChar(&pStr);                                 //*** blink warning
+    pStation->Blink = __NMEA0183_GetChar(&pStr);                   //*** blink warning
     NMEA0183_CHECK_FIELD_DELIMITER;
-    pStation->CycleLock = __NMEA0183_GetChar(&pStr);                             //*** cycle lock warning
+    pStation->CycleLock = __NMEA0183_GetChar(&pStr);               //*** cycle lock warning
     NMEA0183_CHECK_FIELD_DELIMITER;
-    pStation->SNRwarning = __NMEA0183_GetChar(&pStr);                            //*** SNR warning
+    pStation->SNRwarning = __NMEA0183_GetChar(&pStr);              //*** SNR warning
     NMEA0183_CHECK_FIELD_DELIMITER;
-    pStation->SNR = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0);              //*** SNR value
+    pStation->SNR = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** SNR value
   }
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_SNC
+//=============================================================================
+// [STATIC] Process the SNC (Navigation Calculation Basis) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessSNC(const char* pSentence, NMEA0183_SNCdata* pData)
+{ // Format: $--SNC,<Basis:G/R>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->Basis = __NMEA0183_GetChar(&pStr); //*** 'G' = great circle ; 'R' = rhumb line
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -5090,6 +5738,44 @@ static eERRORRESULT NMEA0183_ProcessSSD(const char* pSentence, NMEA0183_SSDdata*
 
 
 
+#ifdef NMEA0183_DECODE_SSF
+//=============================================================================
+// [STATIC] Process the SSF (Position Correction Offset) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessSSF(const char* pSentence, NMEA0183_SSFdata* pData)
+{ // Format: $--SSF,<LatOffset:x.x>,<N/S>,<LonOffset:x.x>,<E/W>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->LatitudeOffset = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 4);  //*** latitude offset, minutes (divide by 10^4)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->LatitudeDirection = __NMEA0183_GetChar(&pStr);                   //*** 'N' or 'S'
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->LongitudeOffset = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 4); //*** longitude offset, minutes (divide by 10^4)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->LongitudeDirection = __NMEA0183_GetChar(&pStr);                  //*** 'E' or 'W'
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_STC
+//=============================================================================
+// [STATIC] Process the STC (Time Constant) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessSTC(const char* pSentence, NMEA0183_STCdata* pData)
+{ // Format: $--STC,<Seconds:xxx>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->TimeConstant = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** time constant, seconds (0 to 999)
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
 #ifdef NMEA0183_DECODE_STN
 //=============================================================================
 // [STATIC] Process the STN (Multiple Data ID) sentence
@@ -5099,6 +5785,66 @@ static eERRORRESULT NMEA0183_ProcessSTN(const char* pSentence, NMEA0183_STNdata*
   char* pStr = (char*)pSentence;
 
   pData->TalkerNumber = (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** Get talker id number
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_STR
+//=============================================================================
+// [STATIC] Process the STR (Tracking Reference) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessSTR(const char* pSentence, NMEA0183_STRdata* pData)
+{ // Format: $--STR,<Reference:A/V>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->Reference = __NMEA0183_GetChar(&pStr); //*** 'A' = ground reference ; 'V' = water reference
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_SYS
+//=============================================================================
+// [STATIC] Process the SYS (Hybrid System Configuration) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessSYS(const char* pSentence, NMEA0183_SYSdata* pData)
+{ // Format: $--SYS,<L>,<O>,<T>,<G>,<D>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->LoranC = __NMEA0183_GetChar(&pStr);  //*** 'L' if Loran-C is in use, ' ' else
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->Omega = __NMEA0183_GetChar(&pStr);   //*** 'O' if Omega is in use, ' ' else
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->Transit = __NMEA0183_GetChar(&pStr); //*** 'T' if Transit is in use, ' ' else
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->GPS = __NMEA0183_GetChar(&pStr);     //*** 'G' if GPS is in use, ' ' else
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->Decca = __NMEA0183_GetChar(&pStr);   //*** 'D' if Decca is in use, ' ' else
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_TEC
+//=============================================================================
+// [STATIC] Process the TEC (TRANSIT Satellite Error Code and Doppler Count) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessTEC(const char* pSentence, NMEA0183_TECdata* pData)
+{ // Format: $--TEC,<MaxAngle:A/V>,<DopplerCount:A/V>,<Iterations:A/V>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->MaximumAngleStatus = __NMEA0183_GetChar(&pStr); //*** status of the maximum angle
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->DopplerCountStatus = __NMEA0183_GetChar(&pStr); //*** status of the Doppler count
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->IterationStatus = __NMEA0183_GetChar(&pStr);    //*** status of the iteration number
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -5478,8 +6224,8 @@ static eERRORRESULT NMEA0183_ProcessVBW(const char* pSentence, NMEA0183_VBWdata*
   pData->SternGroundSpeedStatus = ' ';
   if (*pStr == NMEA0183_FIELD_DELIMITER)
   {
-    ++pStr;                                                                              // Parsing: Skip ','
-    pData->SternWaterSpeed = __NMEA0183_StringToSigned(&pStr, 2, NMEA0183_NO_VALUE_S32); //*** Get the stern traverse water speed
+    ++pStr;                                                                                    // Parsing: Skip ','
+    pData->SternWaterSpeed = __NMEA0183_StringToSigned(&pStr, 2, NMEA0183_NO_VALUE_S32);       //*** Get the stern traverse water speed
     NMEA0183_CHECK_FIELD_DELIMITER;
     pData->SternWaterSpeedStatus = __NMEA0183_GetChar(&pStr);                                  //*** Get the stern traverse water speed status <A/V>
     NMEA0183_CHECK_FIELD_DELIMITER;
@@ -5487,6 +6233,36 @@ static eERRORRESULT NMEA0183_ProcessVBW(const char* pSentence, NMEA0183_VBWdata*
     NMEA0183_CHECK_FIELD_DELIMITER;
     pData->SternGroundSpeedStatus = __NMEA0183_GetChar(&pStr);                                 //*** Get the stern traverse ground speed status <A/V>
   }
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_VCD
+//=============================================================================
+// [STATIC] Process the VCD (Current at Selected Depth) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessVCD(const char* pSentence, NMEA0183_VCDdata* pData)
+{ // Format: $--VCD,<Feet:x.x>,f,<Meters:x.x>,M,<Knots:x.x>,N,<MS:x.x>,M*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->DepthFeet = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);    //*** depth, feet (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('f');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->DepthMeters = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);  //*** depth, meters (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('M');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->CurrentKnots = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** current, knots (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('N');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->CurrentMS = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);    //*** current, meters per second (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('M');
   NMEA0183_CHECK_END;
   return ERR_OK;
 }
@@ -5620,6 +6396,28 @@ static eERRORRESULT NMEA0183_ProcessVLW(const char* pSentence, NMEA0183_VLWdata*
 
 
 
+#ifdef NMEA0183_DECODE_VPE
+//=============================================================================
+// [STATIC] Process the VPE (Speed, Dead Reckoned Parallel to True Wind) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessVPE(const char* pSentence, NMEA0183_VPEdata* pData)
+{ // Format: $--VPE,<Knots:x.x>,N,<MS:x.x>,M*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->SpeedKnots = (int32_t)__NMEA0183_StringToSigned(&pStr, 2, NMEA0183_NO_VALUE_S32); //*** speed, knots (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('N');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->SpeedMS = (int32_t)__NMEA0183_StringToSigned(&pStr, 2, NMEA0183_NO_VALUE_S32);    //*** speed, meters per second (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('M');
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
 #ifdef NMEA0183_DECODE_VPW
 //=============================================================================
 // [STATIC] Process the VPW (Speed - Measured Parallel to Wind) sentence
@@ -5694,8 +6492,8 @@ static eERRORRESULT NMEA0183_ProcessVTG(const char* pSentence, NMEA0183_VTGdata*
   //--- Get Speed ---
   pData->SpeedKnots = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 4);     //*** Get speed over the ground in knots <kkk.k[k][k][k]> (divide by 10^4 to get the real track)
   NMEA0183_CHECK_FIELD_DELIMITER;
-  if (*pStr == 'N') { ++pStr; NMEA0183_CHECK_FIELD_DELIMITER; }     // Parsing: Can be 'N' in new frame so, skip 'N'
-  pData->SpeedKmHr = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 4); //*** Get speed over the ground in km/hr <hhh.h[h][h][h]> (divide by 10^4 to get the real track)
+  if (*pStr == 'N') { ++pStr; NMEA0183_CHECK_FIELD_DELIMITER; }          // Parsing: Can be 'N' in new frame so, skip 'N'
+  pData->SpeedKmHr = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 4);      //*** Get speed over the ground in km/hr <hhh.h[h][h][h]> (divide by 10^4 to get the real track)
   if (*pStr != NMEA0183_CHECKSUM_DELIMITER)
   {
     NMEA0183_CHECK_FIELD_DELIMITER;
@@ -5705,7 +6503,7 @@ static eERRORRESULT NMEA0183_ProcessVTG(const char* pSentence, NMEA0183_VTGdata*
     {
       NMEA0183_CHECK_FIELD_DELIMITER;
       //--- Get FAA mode ---
-      pData->FAAmode = __NMEA0183_GetChar(&pStr);                                            //*** Get FAA mode <A/D/E/M/S/N>
+      pData->FAAmode = __NMEA0183_GetChar(&pStr);                        //*** Get FAA mode <A/D/E/M/S/N>
     }
   }
 
@@ -5716,7 +6514,53 @@ static eERRORRESULT NMEA0183_ProcessVTG(const char* pSentence, NMEA0183_VTGdata*
 
 
 
-#ifdef NMEA0183_DECODE_VWR
+#if defined(NMEA0183_DECODE_VTA) || defined(NMEA0183_DECODE_VTI)
+//=============================================================================
+// [STATIC] Process the VTA or VTI (Actual Track or Intended Track) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessVTx(const char* pSentence, NMEA0183_VTxdata* pData)
+{ // Format: $--VTx,<TrackTrue:x.x>,T,<TrackMag:x.x>,M,<Knots:x.x>,N,<Distance:x.x>,N*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->TrackTrue = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2);     //*** track, degrees True (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('T');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->TrackMagnetic = (uint16_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** track, degrees Magnetic (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('M');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->SpeedKnots = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);    //*** speed made good, knots (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('N');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->Distance = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);      //*** distance made good, nautical miles (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('N');
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_VWE
+//=============================================================================
+// [STATIC] Process the VWE (Wind Track Efficiency) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessVWE(const char* pSentence, NMEA0183_VWEdata* pData)
+{ // Format: $--VWE,<Efficiency:x.x>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->Efficiency = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** efficiency, percent (divide by 10^2)
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#if defined(NMEA0183_DECODE_VWR) || defined(NMEA0183_DECODE_VWT)
 //=============================================================================
 // [STATIC] Process the VWR (Relative Wind Speed and Angle) sentence
 //=============================================================================
@@ -5767,7 +6611,43 @@ static eERRORRESULT NMEA0183_ProcessWCV(const char* pSentence, NMEA0183_WCVdata*
 
 
 
-#ifdef NMEA0183_DECODE_WNC
+#if defined(NMEA0183_DECODE_WDC) || defined(NMEA0183_DECODE_WDR)
+//=============================================================================
+// [STATIC] Process the WDC or WDR (Distance to Waypoint) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessWDx(const char* pSentence, NMEA0183_WDxdata* pData)
+{ // Format: $--WDx,<Distance:x.x>,N,<WaypointID:c--c>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->Distance = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);           //*** distance, nautical miles (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('N');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  __NMEA0183_GetString(&pStr, pData->WaypointID, sizeof(pData->WaypointID)); //*** waypoint ID
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_WFM
+//=============================================================================
+// [STATIC] Process the WFM (Route Following Mode) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessWFM(const char* pSentence, NMEA0183_WFMdata* pData)
+{ // Format: $--WFM,<Mode:A/V>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->Mode = __NMEA0183_GetChar(&pStr); //*** 'A' = automatic ; 'V' = manual
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#if defined(NMEA0183_DECODE_WNC) || defined(NMEA0183_DECODE_WNR)
 //=============================================================================
 // [STATIC] Process the WNC (Distance - Waypoint to Waypoint) sentence
 //=============================================================================
@@ -5811,7 +6691,7 @@ static eERRORRESULT NMEA0183_ProcessWPL(const char* pSentence, NMEA0183_WPLdata*
 
 
 
-#if defined(NMEA0183_DECODE_GLA) || defined(NMEA0183_DECODE_GLF) || defined(NMEA0183_DECODE_GLP) || defined(NMEA0183_DECODE_GOA) || defined(NMEA0183_DECODE_GOF) || defined(NMEA0183_DECODE_GOP)
+#if defined(NMEA0183_DECODE_GLA) || defined(NMEA0183_DECODE_GLF) || defined(NMEA0183_DECODE_GLP) || defined(NMEA0183_DECODE_GOA) || defined(NMEA0183_DECODE_GOF) || defined(NMEA0183_DECODE_GOP) || defined(NMEA0183_DECODE_GDA) || defined(NMEA0183_DECODE_GDF) || defined(NMEA0183_DECODE_GDP)
 //=============================================================================
 // [STATIC] Process the GLA, GLF, GLP, GOA, GOF, GOP (Position Fix of a Loran-C or Omega Receiver) sentence
 //=============================================================================
@@ -5908,6 +6788,76 @@ static eERRORRESULT NMEA0183_ProcessXTR(const char* pSentence, NMEA0183_XTRdata*
 
 
 
+#ifdef NMEA0183_DECODE_YWP
+//=============================================================================
+// [STATIC] Process the YWP (Water Propagation Speed) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessYWP(const char* pSentence, NMEA0183_YWPdata* pData)
+{ // Format: $--YWP,<Feet:x.x>,f,<Meters:x.x>,M*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->SpeedFeet = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);   //*** speed, feet per second (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('f');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->SpeedMeters = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2); //*** speed, meters per second (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('M');
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_YWS
+//=============================================================================
+// [STATIC] Process the YWS (Water Profile) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessYWS(const char* pSentence, NMEA0183_YWSdata* pData)
+{ // Format: $--YWS,<Salinity:x.x>,<Chlorinity:x.x>,<Temperature:x.x>,C,<Feet:x.x>,f,<Meters:x.x>,M*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->Salinity = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);                          //*** salinity, parts per thousand (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->Chlorinity = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);                        //*** chlorinity, parts per thousand (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->Temperature = (int32_t)__NMEA0183_StringToSigned(&pStr, 2, NMEA0183_NO_VALUE_S32); //*** temperature at the depth, degrees Celsius (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('C');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->DepthFeet = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);                         //*** depth, feet (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('f');
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->DepthMeters = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 2);                       //*** depth, meters (divide by 10^2)
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  NMEA0183_CHECK_UNIT('M');
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_ZCD
+//=============================================================================
+// [STATIC] Process the ZCD (Timer) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessZCD(const char* pSentence, NMEA0183_ZCDdata* pData)
+{ // Format: $--ZCD,<InitialValue:xxxxxx>,<Control:+/-/V>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  pData->InitialValue = (uint32_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** initial value of the timer, seconds
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->Control = __NMEA0183_GetChar(&pStr);                          //*** '+' = count up ; '-' = count down ; 'V' = stop count
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
 #ifdef NMEA0183_DECODE_ZDA
 //=============================================================================
 // [STATIC] Process the ZDA (Time & Date) sentence
@@ -5962,7 +6912,49 @@ static eERRORRESULT NMEA0183_ProcessZDL(const char* pSentence, NMEA0183_ZDLdata*
 
 
 
-#if defined(NMEA0183_DECODE_ZFO) || defined(NMEA0183_DECODE_ZTG)
+#ifdef NMEA0183_DECODE_ZEV
+//=============================================================================
+// [STATIC] Process the ZEV (Event Timer) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessZEV(const char* pSentence, NMEA0183_ZEVdata* pData)
+{ // Format: $--ZEV,<hhmmss.ss>,<InitialValue:hhmmss.ss>,<Control:+/-/V>,<WaypointID:c--c>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  __NMEA0183_ExtractTimeField(&pStr, &pData->Time);                          //*** UTC of the observation
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  __NMEA0183_ExtractTimeField(&pStr, &pData->InitialValue);                  //*** initial value of the timer
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->Control = __NMEA0183_GetChar(&pStr);                                //*** '+' = count up ; '-' = count down ; 'V' = stop count
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  __NMEA0183_GetString(&pStr, pData->WaypointID, sizeof(pData->WaypointID)); //*** waypoint ID
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#ifdef NMEA0183_DECODE_ZLZ
+//=============================================================================
+// [STATIC] Process the ZLZ (Time of Day) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessZLZ(const char* pSentence, NMEA0183_ZLZdata* pData)
+{ // Format: $--ZLZ,<UTC:hhmmss.ss>,<LocalTime:hhmmss.ss>,<Zone:xx>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  __NMEA0183_ExtractTimeField(&pStr, &pData->Time);                                           //*** UTC
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  __NMEA0183_ExtractTimeField(&pStr, &pData->LocalTime);                                      //*** local time
+  NMEA0183_CHECK_FIELD_DELIMITER;
+  pData->ZoneDescription = (int8_t)__NMEA0183_StringToSigned(&pStr, 0, NMEA0183_NO_VALUE_S8); //*** whole hours added to the local time to give GMT (negative for East longitudes), NMEA0183_NO_VALUE_S8 if empty
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
+#if defined(NMEA0183_DECODE_ZFO) || defined(NMEA0183_DECODE_ZTG) || defined(NMEA0183_DECODE_ZFI) || defined(NMEA0183_DECODE_ZPI) || defined(NMEA0183_DECODE_ZTA) || defined(NMEA0183_DECODE_ZTE) || defined(NMEA0183_DECODE_ZTI) || defined(NMEA0183_DECODE_ZWP)
 //=============================================================================
 // [STATIC] Process the ZFO (UTC & Time from Origin Waypoint) or ZTG (UTC & Time to Destination Waypoint) sentence
 //=============================================================================
@@ -5980,6 +6972,22 @@ static eERRORRESULT NMEA0183_ProcessZTx(const char* pSentence, NMEA0183_ZTxdata*
 
 
 
+#ifdef NMEA0183_DECODE_ZZU
+//=============================================================================
+// [STATIC] Process the ZZU (Time, UTC) sentence
+//=============================================================================
+static eERRORRESULT NMEA0183_ProcessZZU(const char* pSentence, NMEA0183_ZZUdata* pData)
+{ // Format: $--ZZU,<hhmmss.ss>*<CheckSum>
+  char* pStr = (char*)pSentence;
+
+  __NMEA0183_ExtractTimeField(&pStr, &pData->Time); //*** UTC
+  NMEA0183_CHECK_END;
+  return ERR_OK;
+}
+#endif
+
+
+
 #if defined(NMEA0183_DECODE_DSE) || defined(NMEA0183_DECODE_DSI) || defined(NMEA0183_DECODE_DSR)
 //=============================================================================
 // [STATIC] Get the data sets of a DSC expansion sentence
@@ -5988,24 +6996,24 @@ eERRORRESULT __NMEA0183_GetDSCdataSets(char** pStr, NMEA0183_DSCdataSet* pSets, 
 {
   *pCount = 0;
   if (pExpansion != NULL) *pExpansion = ' ';
-  if (**pStr != NMEA0183_FIELD_DELIMITER) return ERR_OK;                      // No data set
-  size_t Fields = 0;                                                          // Count of fields after the position
+  if (**pStr != NMEA0183_FIELD_DELIMITER) return ERR_OK;                             // No data set
+  size_t Fields = 0;                                                                 // Count of fields after the position
   for (const char* p = *pStr; (*p != NMEA0183_CHECKSUM_DELIMITER) && (*p != '\0'); ++p) if (*p == NMEA0183_FIELD_DELIMITER) ++Fields;
-  const size_t Extra = (pExpansion != NULL ? 1u : 0u);                        // The expansion indicator is the last field
-  if ((Fields < Extra) || (((Fields - Extra) & 1u) != 0)) return ERR__PARSE_ERROR; // The data sets are pairs of fields
+  const size_t Extra = (pExpansion != NULL ? 1u : 0u);                               // The expansion indicator is the last field
+  if ((Fields < Extra) || (((Fields - Extra) & 1u) != 0)) return ERR__PARSE_ERROR;   // The data sets are pairs of fields
   for (size_t z = 0; z < ((Fields - Extra) / 2u); ++z)
   {
     NMEA0183_DSCdataSet Set;
     NMEA0183_CHECK_FIELD_DELIMITER_AT(*pStr);
-    __NMEA0183_GetString(pStr, Set.Code, sizeof(Set.Code));                   //*** Get the code
+    __NMEA0183_GetString(pStr, Set.Code, sizeof(Set.Code));                          //*** Get the code
     NMEA0183_CHECK_FIELD_DELIMITER_AT(*pStr);
-    __NMEA0183_GetString(pStr, Set.Data, sizeof(Set.Data));                   //*** Get the data
+    __NMEA0183_GetString(pStr, Set.Data, sizeof(Set.Data));                          //*** Get the data
     if (*pCount < NMEA0183_DSC_SET_MAX_COUNT) { pSets[*pCount] = Set; ++(*pCount); } // The sets after the maximum count are ignored
   }
   if (pExpansion != NULL)
   {
     NMEA0183_CHECK_FIELD_DELIMITER_AT(*pStr);
-    *pExpansion = __NMEA0183_GetChar(pStr);                                    //*** Get the expansion indicator
+    *pExpansion = __NMEA0183_GetChar(pStr);                                          //*** Get the expansion indicator
   }
   return ERR_OK;
 }
@@ -6058,14 +7066,17 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
   size_t AddressLength = 0;                                                                                                                                           // Length of the address field (talker ID + sentence ID)
   while ((pStr[AddressLength] != NMEA0183_FIELD_DELIMITER) && (pStr[AddressLength] != NMEA0183_CHECKSUM_DELIMITER) && (pStr[AddressLength] != '\0')) ++AddressLength; // Never read after the end of the string
   uint32_t SentenceID = (AddressLength == 5 ? NMEA0183_SENTENCE_ID(pStr[2], pStr[3], pStr[4]) : (uint32_t)NMEA0183_UNKNOWN);                                          // Extract sentence ID (if not 3 characters, it is unknown by this library. User needs to parce externaly)
+#ifdef NMEA0183_DECODE_RNN
+  if ((AddressLength == 5) && (pStr[2] == 'R') && (pStr[3] >= '0') && (pStr[3] <= '9') && (pStr[4] >= '0') && (pStr[4] <= '9')) SentenceID = (uint32_t)NMEA0183_RNN;  // Rnn: the two last characters are the number of the route
+#endif
   const bool IsEncapsulationSentence = (SentenceID == NMEA0183_SENTENCE_ID('V', 'D', 'M')) || (SentenceID == NMEA0183_SENTENCE_ID('V', 'D', 'O'))
                                     || (SentenceID == NMEA0183_SENTENCE_ID('A', 'B', 'M')) || (SentenceID == NMEA0183_SENTENCE_ID('B', 'B', 'M'))
-                                    || (SentenceID == NMEA0183_SENTENCE_ID('M', 'E', 'B')) || (SentenceID == NMEA0183_SENTENCE_ID('T', 'T', 'D')); // The encapsulation sentences ('!') known, all the other sentences start with '$'
+                                    || (SentenceID == NMEA0183_SENTENCE_ID('M', 'E', 'B')) || (SentenceID == NMEA0183_SENTENCE_ID('T', 'T', 'D'));                    // The encapsulation sentences ('!') known, all the other sentences start with '$'
   if ((pRaw[0] == NMEA0183_START_ENCAPSULATION_DELIMITER) != IsEncapsulationSentence) SentenceID = (uint32_t)NMEA0183_UNKNOWN;
-  pData->TalkerID   = (eNMEA0183_TalkerID)(AddressLength >= 2 ? NMEA0183_TALKER_ID(pStr[0], pStr[1]) : 0); // Extract talker ID
+  pData->TalkerID   = (eNMEA0183_TalkerID)(AddressLength >= 2 ? NMEA0183_TALKER_ID(pStr[0], pStr[1]) : 0);                                                            // Extract talker ID
   pData->SentenceID = (eNMEA0183_SentencesID)SentenceID;
-  pStr += AddressLength;                                          // Skip Talker and Sentence IDs
-  if (*pStr != NMEA0183_FIELD_DELIMITER) return ERR__PARSE_ERROR; // Check field delimiter
+  pStr += AddressLength;                                                                                                                                              // Skip Talker and Sentence IDs
+  if (*pStr != NMEA0183_FIELD_DELIMITER) return ERR__PARSE_ERROR;                                                                                                     // Check field delimiter
   ++pStr;
 
   //--- Parse sentence ---
@@ -6122,6 +7133,9 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #ifdef NMEA0183_DECODE_ALR
     case NMEA0183_ALR: Error = NMEA0183_ProcessALR(pStr, &pData->ALR); break;
 #endif
+#ifdef NMEA0183_DECODE_APA
+    case NMEA0183_APA: Error = NMEA0183_ProcessAPA(pStr, &pData->APA); break;
+#endif
 #ifdef NMEA0183_DECODE_APB
     case NMEA0183_APB: Error = NMEA0183_ProcessAPB(pStr, &pData->APB); break;
 #endif
@@ -6137,8 +7151,14 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #ifdef NMEA0183_DECODE_BEC
     case NMEA0183_BEC: Error = NMEA0183_ProcessBEC(pStr, &pData->BEC); break;
 #endif
+#ifdef NMEA0183_DECODE_BER
+    case NMEA0183_BER: Error = NMEA0183_ProcessBWx(pStr, &pData->BER); break;
+#endif
 #ifdef NMEA0183_DECODE_BOD
     case NMEA0183_BOD: Error = NMEA0183_ProcessBOD(pStr, &pData->BOD); break;
+#endif
+#ifdef NMEA0183_DECODE_BPI
+    case NMEA0183_BPI: Error = NMEA0183_ProcessBWx(pStr, &pData->BPI); break;
 #endif
 #ifdef NMEA0183_DECODE_BWC
     case NMEA0183_BWC: Error = NMEA0183_ProcessBWx(pStr, &pData->BWC); break;
@@ -6179,6 +7199,9 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #ifdef NMEA0183_DECODE_DPT
     case NMEA0183_DPT: Error = NMEA0183_ProcessDPT(pStr, &pData->DPT); break;
 #endif
+#ifdef NMEA0183_DECODE_DRU
+    case NMEA0183_DRU: Error = NMEA0183_ProcessDRU(pStr, &pData->DRU); break;
+#endif
 #ifdef NMEA0183_DECODE_DSC
     case NMEA0183_DSC: Error = NMEA0183_ProcessDSC(pStr, &pData->DSC); break;
 #endif
@@ -6205,6 +7228,15 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #endif
 #ifdef NMEA0183_DECODE_GBS
     case NMEA0183_GBS: Error = NMEA0183_ProcessGBS(pStr, &pData->GBS); break;
+#endif
+#ifdef NMEA0183_DECODE_GDA
+    case NMEA0183_GDA: Error = NMEA0183_ProcessWPP(pStr, &pData->GDA); break;
+#endif
+#ifdef NMEA0183_DECODE_GDF
+    case NMEA0183_GDF: Error = NMEA0183_ProcessWPP(pStr, &pData->GDF); break;
+#endif
+#ifdef NMEA0183_DECODE_GDP
+    case NMEA0183_GDP: Error = NMEA0183_ProcessWPP(pStr, &pData->GDP); break;
 #endif
 #ifdef NMEA0183_DECODE_GFA
     case NMEA0183_GFA: Error = NMEA0183_ProcessGFA(pStr, &pData->GFA); break;
@@ -6269,6 +7301,12 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #ifdef NMEA0183_DECODE_HBT
     case NMEA0183_HBT: Error = NMEA0183_ProcessHBT(pStr, &pData->HBT); break;
 #endif
+#ifdef NMEA0183_DECODE_HCC
+    case NMEA0183_HCC: Error = NMEA0183_ProcessHCC(pStr, &pData->HCC); break;
+#endif
+#ifdef NMEA0183_DECODE_HCD
+    case NMEA0183_HCD: Error = NMEA0183_ProcessHCD(pStr, &pData->HCD); break;
+#endif
 #ifdef NMEA0183_DECODE_HDG
     case NMEA0183_HDG: Error = NMEA0183_ProcessHDG(pStr, &pData->HDG); break;
 #endif
@@ -6292,6 +7330,15 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #endif
 #ifdef NMEA0183_DECODE_HTD
     case NMEA0183_HTD: Error = NMEA0183_ProcessHTD(pStr, &pData->HTD); break;
+#endif
+#ifdef NMEA0183_DECODE_HVD
+    case NMEA0183_HVD: Error = NMEA0183_ProcessHVx(pStr, &pData->HVD); break;
+#endif
+#ifdef NMEA0183_DECODE_HVM
+    case NMEA0183_HVM: Error = NMEA0183_ProcessHVx(pStr, &pData->HVM); break;
+#endif
+#ifdef NMEA0183_DECODE_IMA
+    case NMEA0183_IMA: Error = NMEA0183_ProcessIMA(pStr, &pData->IMA); break;
 #endif
 #ifdef NMEA0183_DECODE_LCD
     case NMEA0183_LCD: Error = NMEA0183_ProcessLCD(pStr, &pData->LoranLCD); break;
@@ -6317,8 +7364,14 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #ifdef NMEA0183_DECODE_MEB
     case NMEA0183_MEB: Error = NMEA0183_ProcessMEB(pStr, &pData->MEB); break;
 #endif
+#ifdef NMEA0183_DECODE_MHU
+    case NMEA0183_MHU: Error = NMEA0183_ProcessMHU(pStr, &pData->MHU); break;
+#endif
 #ifdef NMEA0183_DECODE_MLA
     case NMEA0183_MLA: Error = NMEA0183_ProcessMLA(pStr, &pData->MLA); break;
+#endif
+#ifdef NMEA0183_DECODE_MMB
+    case NMEA0183_MMB: Error = NMEA0183_ProcessMMB(pStr, &pData->MMB); break;
 #endif
 #ifdef NMEA0183_DECODE_MSK
     case NMEA0183_MSK: Error = NMEA0183_ProcessMSK(pStr, &pData->MSK); break;
@@ -6326,11 +7379,20 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #ifdef NMEA0183_DECODE_MSS
     case NMEA0183_MSS: Error = NMEA0183_ProcessMSS(pStr, &pData->MSS); break;
 #endif
+#ifdef NMEA0183_DECODE_MTA
+    case NMEA0183_MTA: Error = NMEA0183_ProcessMTA(pStr, &pData->MTA); break;
+#endif
 #ifdef NMEA0183_DECODE_MTW
     case NMEA0183_MTW: Error = NMEA0183_ProcessMTW(pStr, &pData->MTW); break;
 #endif
 #ifdef NMEA0183_DECODE_MWD
     case NMEA0183_MWD: Error = NMEA0183_ProcessMWD(pStr, &pData->MWD); break;
+#endif
+#ifdef NMEA0183_DECODE_MWH
+    case NMEA0183_MWH: Error = NMEA0183_ProcessMWH(pStr, &pData->MWH); break;
+#endif
+#ifdef NMEA0183_DECODE_MWS
+    case NMEA0183_MWS: Error = NMEA0183_ProcessMWS(pStr, &pData->MWS); break;
 #endif
 #ifdef NMEA0183_DECODE_MWV
     case NMEA0183_MWV: Error = NMEA0183_ProcessMWV(pStr, &pData->MWV); break;
@@ -6371,6 +7433,12 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #ifdef NMEA0183_DECODE_RMC
     case NMEA0183_RMC: Error = NMEA0183_ProcessRMC(pStr, &pData->RMC); break;
 #endif
+#ifdef NMEA0183_DECODE_RNN
+    case NMEA0183_RNN:
+      Error = NMEA0183_ProcessRNN(pStr, &pData->RNN);
+      pData->RNN.RouteNumber = (uint8_t)(((pRaw[4] - '0') * 10) + (pRaw[5] - '0')); // The two last characters of the address (checked above)
+      break;
+#endif
 #ifdef NMEA0183_DECODE_ROT
     case NMEA0183_ROT: Error = NMEA0183_ProcessROT(pStr, &pData->ROT); break;
 #endif
@@ -6401,6 +7469,9 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #ifdef NMEA0183_DECODE_SFI
     case NMEA0183_SFI: Error = NMEA0183_ProcessSFI(pStr, &pData->SFI); break;
 #endif
+#ifdef NMEA0183_DECODE_SGD
+    case NMEA0183_SGD: Error = NMEA0183_ProcessSGD(pStr, &pData->SGD); break;
+#endif
 #ifdef NMEA0183_DECODE_SGR
     case NMEA0183_SGR: Error = NMEA0183_ProcessSGR(pStr, &pData->SGR); break;
 #endif
@@ -6410,14 +7481,35 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #ifdef NMEA0183_DECODE_SLC
     case NMEA0183_SLC: Error = NMEA0183_ProcessSLC(pStr, &pData->SLC); break;
 #endif
+#ifdef NMEA0183_DECODE_SNC
+    case NMEA0183_SNC: Error = NMEA0183_ProcessSNC(pStr, &pData->SNC); break;
+#endif
 #ifdef NMEA0183_DECODE_SNU
     case NMEA0183_SNU: Error = NMEA0183_ProcessSBx(pStr, &pData->SNU); break;
+#endif
+#ifdef NMEA0183_DECODE_SPS
+    case NMEA0183_SPS: Error = NMEA0183_ProcessSDB(pStr, &pData->SPS); break;
 #endif
 #ifdef NMEA0183_DECODE_SSD
     case NMEA0183_SSD: Error = NMEA0183_ProcessSSD(pStr, &pData->SSD); break;
 #endif
+#ifdef NMEA0183_DECODE_SSF
+    case NMEA0183_SSF: Error = NMEA0183_ProcessSSF(pStr, &pData->SSF); break;
+#endif
+#ifdef NMEA0183_DECODE_STC
+    case NMEA0183_STC: Error = NMEA0183_ProcessSTC(pStr, &pData->STC); break;
+#endif
 #ifdef NMEA0183_DECODE_STN
     case NMEA0183_STN: Error = NMEA0183_ProcessSTN(pStr, &pData->STN); break;
+#endif
+#ifdef NMEA0183_DECODE_STR
+    case NMEA0183_STR: Error = NMEA0183_ProcessSTR(pStr, &pData->STR); break;
+#endif
+#ifdef NMEA0183_DECODE_SYS
+    case NMEA0183_SYS: Error = NMEA0183_ProcessSYS(pStr, &pData->SYS); break;
+#endif
+#ifdef NMEA0183_DECODE_TEC
+    case NMEA0183_TEC: Error = NMEA0183_ProcessTEC(pStr, &pData->TEC); break;
 #endif
 #ifdef NMEA0183_DECODE_TEP
     case NMEA0183_TEP: Error = NMEA0183_ProcessTEP(pStr, &pData->TEP); break;
@@ -6461,6 +7553,9 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #ifdef NMEA0183_DECODE_VBW
     case NMEA0183_VBW: Error = NMEA0183_ProcessVBW(pStr, &pData->VBW); break;
 #endif
+#ifdef NMEA0183_DECODE_VCD
+    case NMEA0183_VCD: Error = NMEA0183_ProcessVCD(pStr, &pData->VCD); break;
+#endif
 #ifdef NMEA0183_DECODE_VDM
     case NMEA0183_VDM: Error = NMEA0183_ProcessVDx(pStr, &pData->VDM); break;
 #endif
@@ -6476,23 +7571,50 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #ifdef NMEA0183_DECODE_VLW
     case NMEA0183_VLW: Error = NMEA0183_ProcessVLW(pStr, &pData->VLW); break;
 #endif
+#ifdef NMEA0183_DECODE_VPE
+    case NMEA0183_VPE: Error = NMEA0183_ProcessVPE(pStr, &pData->VPE); break;
+#endif
 #ifdef NMEA0183_DECODE_VPW
     case NMEA0183_VPW: Error = NMEA0183_ProcessVPW(pStr, &pData->VPW); break;
 #endif
 #ifdef NMEA0183_DECODE_VSD
     case NMEA0183_VSD: Error = NMEA0183_ProcessVSD(pStr, &pData->VSD); break;
 #endif
+#ifdef NMEA0183_DECODE_VTA
+    case NMEA0183_VTA: Error = NMEA0183_ProcessVTx(pStr, &pData->VTA); break;
+#endif
 #ifdef NMEA0183_DECODE_VTG
     case NMEA0183_VTG: Error = NMEA0183_ProcessVTG(pStr, &pData->VTG); break;
+#endif
+#ifdef NMEA0183_DECODE_VTI
+    case NMEA0183_VTI: Error = NMEA0183_ProcessVTx(pStr, &pData->VTI); break;
+#endif
+#ifdef NMEA0183_DECODE_VWE
+    case NMEA0183_VWE: Error = NMEA0183_ProcessVWE(pStr, &pData->VWE); break;
 #endif
 #ifdef NMEA0183_DECODE_VWR
     case NMEA0183_VWR: Error = NMEA0183_ProcessVWR(pStr, &pData->VWR); break;
 #endif
+#ifdef NMEA0183_DECODE_VWT
+    case NMEA0183_VWT: Error = NMEA0183_ProcessVWR(pStr, &pData->VWT); break;
+#endif
 #ifdef NMEA0183_DECODE_WCV
     case NMEA0183_WCV: Error = NMEA0183_ProcessWCV(pStr, &pData->WCV); break;
 #endif
+#ifdef NMEA0183_DECODE_WDC
+    case NMEA0183_WDC: Error = NMEA0183_ProcessWDx(pStr, &pData->WDC); break;
+#endif
+#ifdef NMEA0183_DECODE_WDR
+    case NMEA0183_WDR: Error = NMEA0183_ProcessWDx(pStr, &pData->WDR); break;
+#endif
+#ifdef NMEA0183_DECODE_WFM
+    case NMEA0183_WFM: Error = NMEA0183_ProcessWFM(pStr, &pData->WFM); break;
+#endif
 #ifdef NMEA0183_DECODE_WNC
     case NMEA0183_WNC: Error = NMEA0183_ProcessWNC(pStr, &pData->WNC); break;
+#endif
+#ifdef NMEA0183_DECODE_WNR
+    case NMEA0183_WNR: Error = NMEA0183_ProcessWNC(pStr, &pData->WNR); break;
 #endif
 #ifdef NMEA0183_DECODE_WPL
     case NMEA0183_WPL: Error = NMEA0183_ProcessWPL(pStr, &pData->WPL); break;
@@ -6506,17 +7628,53 @@ static eERRORRESULT __NMEA0183_DecodeSentence(const char* pRaw, NMEA0183_Decoded
 #ifdef NMEA0183_DECODE_XTR
     case NMEA0183_XTR: Error = NMEA0183_ProcessXTR(pStr, &pData->XTR); break;
 #endif
+#ifdef NMEA0183_DECODE_YWP
+    case NMEA0183_YWP: Error = NMEA0183_ProcessYWP(pStr, &pData->YWP); break;
+#endif
+#ifdef NMEA0183_DECODE_YWS
+    case NMEA0183_YWS: Error = NMEA0183_ProcessYWS(pStr, &pData->YWS); break;
+#endif
+#ifdef NMEA0183_DECODE_ZCD
+    case NMEA0183_ZCD: Error = NMEA0183_ProcessZCD(pStr, &pData->ZCD); break;
+#endif
 #ifdef NMEA0183_DECODE_ZDA
     case NMEA0183_ZDA: Error = NMEA0183_ProcessZDA(pStr, &pData->ZDA); break;
 #endif
 #ifdef NMEA0183_DECODE_ZDL
     case NMEA0183_ZDL: Error = NMEA0183_ProcessZDL(pStr, &pData->ZDL); break;
 #endif
+#ifdef NMEA0183_DECODE_ZEV
+    case NMEA0183_ZEV: Error = NMEA0183_ProcessZEV(pStr, &pData->ZEV); break;
+#endif
+#ifdef NMEA0183_DECODE_ZFI
+    case NMEA0183_ZFI: Error = NMEA0183_ProcessZTx(pStr, &pData->ZFI); break;
+#endif
 #ifdef NMEA0183_DECODE_ZFO
     case NMEA0183_ZFO: Error = NMEA0183_ProcessZTx(pStr, &pData->ZFO); break;
 #endif
+#ifdef NMEA0183_DECODE_ZLZ
+    case NMEA0183_ZLZ: Error = NMEA0183_ProcessZLZ(pStr, &pData->ZLZ); break;
+#endif
+#ifdef NMEA0183_DECODE_ZPI
+    case NMEA0183_ZPI: Error = NMEA0183_ProcessZTx(pStr, &pData->ZPI); break;
+#endif
+#ifdef NMEA0183_DECODE_ZTA
+    case NMEA0183_ZTA: Error = NMEA0183_ProcessZTx(pStr, &pData->ZTA); break;
+#endif
+#ifdef NMEA0183_DECODE_ZTE
+    case NMEA0183_ZTE: Error = NMEA0183_ProcessZTx(pStr, &pData->ZTE); break;
+#endif
 #ifdef NMEA0183_DECODE_ZTG
     case NMEA0183_ZTG: Error = NMEA0183_ProcessZTx(pStr, &pData->ZTG); break;
+#endif
+#ifdef NMEA0183_DECODE_ZTI
+    case NMEA0183_ZTI: Error = NMEA0183_ProcessZTx(pStr, &pData->ZTI); break;
+#endif
+#ifdef NMEA0183_DECODE_ZWP
+    case NMEA0183_ZWP: Error = NMEA0183_ProcessZTx(pStr, &pData->ZWP); break;
+#endif
+#ifdef NMEA0183_DECODE_ZZU
+    case NMEA0183_ZZU: Error = NMEA0183_ProcessZZU(pStr, &pData->ZZU); break;
 #endif
 
     default:
@@ -6552,7 +7710,7 @@ eERRORRESULT NMEA0183_ProcessFrame(NMEA0183_DecodeInput* pDecoder, NMEA0183_Deco
     pDecoder->State = NMEA0183_WAIT_START;                                // Frame is Processed, wait for a new frame
     return ERR__BUFFER_FULL;
   }
-  if ((pDecoder->RawFrame[0] != NMEA0183_START_DELIMITER) && (pDecoder->RawFrame[0] != NMEA0183_START_ENCAPSULATION_DELIMITER))                  // The frame shall start with '$' or '!'
+  if ((pDecoder->RawFrame[0] != NMEA0183_START_DELIMITER) && (pDecoder->RawFrame[0] != NMEA0183_START_ENCAPSULATION_DELIMITER)) // The frame shall start with '$' or '!'
   {
     pDecoder->State = NMEA0183_WAIT_START;                                // Frame is Processed, wait for a new frame
     return ERR__BAD_FRAME_TYPE;
@@ -6565,8 +7723,8 @@ eERRORRESULT NMEA0183_ProcessFrame(NMEA0183_DecodeInput* pDecoder, NMEA0183_Deco
   }
 
   //--- Parse data ---
-  Error = __NMEA0183_DecodeSentence(&pDecoder->RawFrame[0], pData); // Process string sentence
-  pDecoder->State = NMEA0183_WAIT_START;                            // Frame is Processed, wait for a new frame
+  Error = __NMEA0183_DecodeSentence(&pDecoder->RawFrame[0], pData);       // Process string sentence
+  pDecoder->State = NMEA0183_WAIT_START;                                  // Frame is Processed, wait for a new frame
   return Error;
 }
 #endif
@@ -6589,12 +7747,12 @@ eERRORRESULT NMEA0183_ProcessLine(const char* string, NMEA0183_DecodedData* pDat
   if ((*pStr != NMEA0183_START_DELIMITER) && (*pStr != NMEA0183_START_ENCAPSULATION_DELIMITER)) return ERR__BAD_FRAME_TYPE; // The frame shall start with '$' or '!'
   ++pStr;                                                                                                                   // Parsing: Skip the '$' or '!' (start delimiter)
   uint8_t CurrCalcCRC = 0;
-  while ((*pStr != NMEA0183_CHECKSUM_DELIMITER) && (*pStr != '\0')) { CurrCalcCRC ^= (uint8_t)*pStr; ++pStr; } // Calculate CRC of the frame
-  if (*pStr == '\0') return ERR__CRC_ERROR;                                                                    // The frame shall contain a '*' (checksum delimiter)
-  ++pStr;                                                                                                      // Parsing: Skip the '*' (checksum delimiter)
+  while ((*pStr != NMEA0183_CHECKSUM_DELIMITER) && (*pStr != '\0')) { CurrCalcCRC ^= (uint8_t)*pStr; ++pStr; }              // Calculate CRC of the frame
+  if (*pStr == '\0') return ERR__CRC_ERROR;                                                                                 // The frame shall contain a '*' (checksum delimiter)
+  ++pStr;                                                                                                                   // Parsing: Skip the '*' (checksum delimiter)
   uint8_t FrameCRC = 0;
-  if (__NMEA0183_ChecksumToValue(pStr, &FrameCRC) == false) return ERR__CRC_ERROR; // The frame shall have two hexadecimal digits for the CRC
-  if (FrameCRC != CurrCalcCRC) return ERR__CRC_ERROR;                              // The frame CRC shall correspond to the one calculated
+  if (__NMEA0183_ChecksumToValue(pStr, &FrameCRC) == false) return ERR__CRC_ERROR;                                          // The frame shall have two hexadecimal digits for the CRC
+  if (FrameCRC != CurrCalcCRC) return ERR__CRC_ERROR;                                                                       // The frame CRC shall correspond to the one calculated
 
   //--- Parse data ---
   return __NMEA0183_DecodeSentence(string, pData);                                                                          // Process string sentence
@@ -6635,8 +7793,8 @@ uint32_t NMEA0183_VDMgetBits(const NMEA0183_VDxdata* pVDx, uint16_t bitOffset, u
   for (uint32_t z = 0; z < bitCount; ++z)
   {
     const uint32_t BitPos  = (uint32_t)bitOffset + z;
-    const uint32_t CharPos = BitPos / 6u; // Each character of the payload gives 6 bits
-    uint32_t Bit = 0;                     // After the end of the payload: 0
+    const uint32_t CharPos = BitPos / 6u;                               // Each character of the payload gives 6 bits
+    uint32_t Bit = 0;                                                   // After the end of the payload: 0
     if (CharPos < Length)
     {
       uint32_t Value = (uint32_t)(uint8_t)pVDx->Payload[CharPos] - 48u; // 6-bit ASCII armoring: '0'..'W' = 0..39, '`'..'w' = 40..63
@@ -6845,6 +8003,730 @@ eERRORRESULT NMEA0183_DegreeMinuteSecondsToDegreeMinute(NMEA0183_DegreeMinuteSec
 
 //-----------------------------------------------------------------------------
 #endif // NMEA0183_FLOAT_BASED_TOOLS
+//-----------------------------------------------------------------------------
+
+
+
+
+
+//**********************************************************************************************************************************************************
+#ifdef NMEA0183_USE_AIS
+//********************************************************************************************************************
+// AIS messages (option NMEA0183_USE_AIS)
+//********************************************************************************************************************
+#define NMEA0183_AIS_NA_LONGITUDE        ( 108600000 ) // 181 degrees in 1/10000 minute
+#define NMEA0183_AIS_NA_LATITUDE         (  54600000 ) // 91 degrees in 1/10000 minute
+#define NMEA0183_AIS_NA_LONGITUDE_TENTH  (    108600 ) // 181 degrees in 1/10 minute
+#define NMEA0183_AIS_NA_LATITUDE_TENTH   (     54600 ) // 91 degrees in 1/10 minute
+
+//-----------------------------------------------------------------------------
+
+
+
+//=============================================================================
+// Prototypes for private functions
+//=============================================================================
+/*! @brief Value of a character of the 6-bit ASCII armoring
+ * @param[in] character Is the character of the payload
+ * @return Returns 0 to 63, or 0xFF if the character is not part of the armoring
+ */
+static uint8_t __NMEA0183_AISarmorValue(char character);
+/*! @brief Get a value that can be 'not available'
+ * @param[in] *pPayload Is the message
+ * @param[in] bitOffset Is the position of the first bit
+ * @param[in] bitCount Is the count of bits
+ * @param[in] notAvailable Is the value of the message that means 'not available'
+ * @return Returns the value, or NMEA0183_NO_VALUE if not available
+ */
+static uint32_t __NMEA0183_AISgetValue(const NMEA0183_AISpayload* const pPayload, uint16_t bitOffset, uint8_t bitCount, uint32_t notAvailable);
+/*! @brief Get a coordinate that can be 'not available'
+ * @param[in] *pPayload Is the message
+ * @param[in] bitOffset Is the position of the first bit
+ * @param[in] bitCount Is the count of bits
+ * @param[in] notAvailable Is the value of the message that means 'not available'
+ * @return Returns the value, or NMEA0183_NO_VALUE_S32 if not available
+ */
+static int32_t __NMEA0183_AISgetCoordinate(const NMEA0183_AISpayload* const pPayload, uint16_t bitOffset, uint8_t bitCount, int32_t notAvailable);
+/*! @brief Decode the position, the course and the heading common to the position reports of the class B (messages 18 and 19)
+ * @param[in] *pPayload Is the message
+ * @param[out] *pPosition Is the structure of the message 18 to fill
+ */
+static void __NMEA0183_AISclassBposition(const NMEA0183_AISpayload* const pPayload, NMEA0183_AISpositionB* const pPosition);
+/*! @brief Decode the messages 25 and 26
+ * @param[in] *pPayload Is the message
+ * @param[in] type Is 25 or 26
+ * @param[out] *pData Is the structure to fill
+ * @return Returns #ERR_OK or #ERR__BAD_DATA_SIZE
+ */
+static eERRORRESULT __NMEA0183_AISslotBinary(const NMEA0183_AISpayload* const pPayload, uint8_t type, NMEA0183_AISslotBinary* const pData);
+//-----------------------------------------------------------------------------
+
+
+
+
+
+//**********************************************************************************************************************************************************
+//=============================================================================
+// Initialize an assembler of AIS messages
+//=============================================================================
+void NMEA0183_AISinit(NMEA0183_AISassembler* const pAssembler)
+{
+#ifdef CHECK_NULL_PARAM
+  if (pAssembler == NULL) return;
+#endif
+  (void)memset(pAssembler, 0, sizeof(*pAssembler));
+}
+
+
+//=============================================================================
+// [STATIC] Value of a character of the 6-bit ASCII armoring
+//=============================================================================
+uint8_t __NMEA0183_AISarmorValue(char character)
+{
+  const uint8_t Code = (uint8_t)character;
+  if ((Code >= '0') && (Code <= 'W')) return (uint8_t)(Code - '0');      // 0 to 39
+  if ((Code >= '`') && (Code <= 'w')) return (uint8_t)(Code - '0' - 8u); // 40 to 63
+  return 0xFFu;
+}
+
+
+//=============================================================================
+// Add the sentence VDM or VDO to the message being received
+//=============================================================================
+eERRORRESULT NMEA0183_AISaddSentence(NMEA0183_AISassembler* const pAssembler, const NMEA0183_VDxdata* const pSentence, bool ownVessel, NMEA0183_AISpayload* const pPayload)
+{
+#ifdef CHECK_NULL_PARAM
+  if ((pAssembler == NULL) || (pSentence == NULL) || (pPayload == NULL)) return ERR__PARAMETER_ERROR;
+#endif
+  const uint8_t Total = pSentence->TotalFragments;
+  const uint8_t Number = pSentence->FragmentNumber;
+  if ((Total == 0) || (Total > 9u) || (Number == 0) || (Number > Total)) return ERR__BAD_DATA;
+  size_t Length = 0;
+  while ((Length < sizeof(pSentence->Payload)) && (pSentence->Payload[Length] != '\0'))
+  {
+    if (__NMEA0183_AISarmorValue(pSentence->Payload[Length]) == 0xFFu) return ERR__BAD_DATA; // Not a character of the armoring
+    ++Length;
+  }
+  if (Length == 0) return ERR__BAD_DATA;
+  const uint8_t FillBits = (Number == Total ? pSentence->FillBits : 0u);                     // The fill bits are only at the end of the message
+  if (FillBits > 5u) return ERR__BAD_DATA;
+
+  //--- Search the message being received ---
+  NMEA0183_AISassembly* pSlot = NULL;
+  for (size_t z = 0; (z < NMEA0183_AIS_ASSEMBLY_COUNT) && (pSlot == NULL); ++z)
+  {
+    NMEA0183_AISassembly* p = &pAssembler->Slots[z];
+    if ((p->TotalFragments != 0) && (p->SequentialID == pSentence->SequentialID) && (p->Channel == pSentence->Channel) && (p->OwnVessel == ownVessel)) pSlot = p;
+  }
+  if (Total == 1u) pSlot = NULL;                                                             // A complete message does not use the slots
+
+  const char* pData = pSentence->Payload;
+  size_t DataLength = Length;
+  if (Total > 1u)
+  {
+    if (Number == 1u)                                                                        // Start of a message: free slot, else the oldest one
+    {
+      for (size_t z = 0; (z < NMEA0183_AIS_ASSEMBLY_COUNT) && (pSlot == NULL); ++z)
+        if (pAssembler->Slots[z].TotalFragments == 0) pSlot = &pAssembler->Slots[z];
+      if (pSlot == NULL)
+      {
+        pSlot = &pAssembler->Slots[0];
+        for (size_t z = 1; z < NMEA0183_AIS_ASSEMBLY_COUNT; ++z)
+          if ((uint8_t)(pAssembler->Count - pAssembler->Slots[z].Age) > (uint8_t)(pAssembler->Count - pSlot->Age)) pSlot = &pAssembler->Slots[z];
+      }
+      pSlot->TotalFragments = Total;
+      pSlot->NextFragment   = 1u;
+      pSlot->SequentialID   = pSentence->SequentialID;
+      pSlot->Channel        = pSentence->Channel;
+      pSlot->OwnVessel      = ownVessel;
+      pSlot->Length         = 0;
+      pSlot->Age            = ++pAssembler->Count;
+    }
+    if (pSlot == NULL) return ERR__BAD_DATA;                                                 // The first sentence of the message has not been received
+    if ((pSlot->TotalFragments != Total) || (pSlot->NextFragment != Number))
+    {
+      pSlot->TotalFragments = 0;                                                             // A sentence is missing: the message is lost
+      return ERR__BAD_DATA;
+    }
+    if (((size_t)pSlot->Length + Length) >= NMEA0183_AIS_PAYLOAD_MAX_SIZE)
+    {
+      pSlot->TotalFragments = 0;
+      return ERR__BAD_DATA_SIZE;
+    }
+    (void)memcpy(&pSlot->Data[pSlot->Length], pSentence->Payload, Length);
+    pSlot->Length = (uint8_t)(pSlot->Length + Length);
+    ++pSlot->NextFragment;
+    if (Number < Total) return ERR__NOT_READY;                                               // Wait the other sentences
+    pData = pSlot->Data;
+    DataLength = pSlot->Length;
+    pSlot->TotalFragments = 0;                                                               // The slot is free
+  }
+
+  //--- Give the complete message ---
+  if (((DataLength * 6u) <= FillBits) || (DataLength >= sizeof(pPayload->Data))) return ERR__BAD_DATA_SIZE;
+  (void)memmove(pPayload->Data, pData, DataLength);
+  pPayload->Data[DataLength] = '\0';
+  pPayload->BitCount  = (uint16_t)((DataLength * 6u) - FillBits);
+  pPayload->Channel   = pSentence->Channel;
+  pPayload->OwnVessel = ownVessel;
+  return ERR_OK;
+}
+
+
+//=============================================================================
+// Get bits of a message as an unsigned value
+//=============================================================================
+uint32_t NMEA0183_AISgetBits(const NMEA0183_AISpayload* const pPayload, uint16_t bitOffset, uint8_t bitCount)
+{
+#ifdef CHECK_NULL_PARAM
+  if (pPayload == NULL) return 0;
+#endif
+  if (bitCount > 32u) bitCount = 32u;
+  uint32_t Result = 0;
+  for (uint32_t z = 0; z < bitCount; ++z)
+  {
+    const uint32_t BitPos = (uint32_t)bitOffset + z;
+    uint32_t Bit = 0;                                          // After the end of the message: 0
+    if ((BitPos < pPayload->BitCount) && ((BitPos / 6u) < (NMEA0183_AIS_PAYLOAD_MAX_SIZE - 1)))
+    {
+      const uint32_t Value = __NMEA0183_AISarmorValue(pPayload->Data[BitPos / 6u]);
+      Bit = (Value >> (5u - (BitPos % 6u))) & 1u;
+    }
+    Result = (Result << 1) | Bit;
+  }
+  return Result;
+}
+
+
+//=============================================================================
+// Get bits of a message as a signed value
+//=============================================================================
+int32_t NMEA0183_AISgetSigned(const NMEA0183_AISpayload* const pPayload, uint16_t bitOffset, uint8_t bitCount)
+{
+  if (bitCount > 32u) bitCount = 32u;
+  uint32_t Value = NMEA0183_AISgetBits(pPayload, bitOffset, bitCount);
+  if ((bitCount < 32u) && (bitCount > 0u) && (((Value >> (bitCount - 1u)) & 1u) > 0u)) Value |= 0xFFFFFFFFu << bitCount; // Sign extension
+  return (int32_t)Value;
+}
+
+
+//=============================================================================
+// Get a text of a message
+//=============================================================================
+void NMEA0183_AISgetText(const NMEA0183_AISpayload* const pPayload, uint16_t bitOffset, uint16_t charCount, char* const pText, size_t size)
+{
+#ifdef CHECK_NULL_PARAM
+  if ((pPayload == NULL) || (pText == NULL)) return;
+#endif
+  if (size == 0) return;
+  size_t Length = 0;
+  for (uint32_t z = 0; (z < charCount) && (Length < (size - 1u)); ++z)
+  {
+    const uint32_t Offset = (uint32_t)bitOffset + (z * 6u);
+    if ((Offset + 6u) > pPayload->BitCount) break;              // No more complete character
+    const uint32_t Code = NMEA0183_AISgetBits(pPayload, (uint16_t)Offset, 6);
+    if (Code == 0u) break;                                      // '@' ends the text
+    pText[Length++] = (char)(Code < 32u ? Code + 64u : Code);   // 0..31 = '@'..'_', 32..63 = ' '..'?'
+  }
+  while ((Length > 0) && (pText[Length - 1u] == ' ')) --Length; // Remove the spaces at the end
+  pText[Length] = '\0';
+}
+
+
+//=============================================================================
+// [STATIC] Get a value that can be 'not available'
+//=============================================================================
+uint32_t __NMEA0183_AISgetValue(const NMEA0183_AISpayload* const pPayload, uint16_t bitOffset, uint8_t bitCount, uint32_t notAvailable)
+{
+  const uint32_t Value = NMEA0183_AISgetBits(pPayload, bitOffset, bitCount);
+  return (Value == notAvailable ? (uint32_t)NMEA0183_NO_VALUE : Value);
+}
+
+
+//=============================================================================
+// [STATIC] Get a coordinate that can be 'not available'
+//=============================================================================
+int32_t __NMEA0183_AISgetCoordinate(const NMEA0183_AISpayload* const pPayload, uint16_t bitOffset, uint8_t bitCount, int32_t notAvailable)
+{
+  const int32_t Value = NMEA0183_AISgetSigned(pPayload, bitOffset, bitCount);
+  return (Value == notAvailable ? (int32_t)NMEA0183_NO_VALUE_S32 : Value);
+}
+
+
+//=============================================================================
+// [STATIC] Position, course and heading of the class B position reports
+//=============================================================================
+void __NMEA0183_AISclassBposition(const NMEA0183_AISpayload* const pPayload, NMEA0183_AISpositionB* const pPosition)
+{
+  pPosition->SpeedOverGround  = (uint16_t)__NMEA0183_AISgetValue(pPayload, 46, 10, 1023);
+  pPosition->PositionAccuracy = (NMEA0183_AISgetBits(pPayload, 56, 1) > 0);
+  pPosition->Longitude        = __NMEA0183_AISgetCoordinate(pPayload, 57, 28, NMEA0183_AIS_NA_LONGITUDE);
+  pPosition->Latitude         = __NMEA0183_AISgetCoordinate(pPayload, 85, 27, NMEA0183_AIS_NA_LATITUDE);
+  pPosition->CourseOverGround = (uint16_t)__NMEA0183_AISgetValue(pPayload, 112, 12, 3600);
+  pPosition->TrueHeading      = (uint16_t)__NMEA0183_AISgetValue(pPayload, 124, 9, 511);
+  pPosition->TimeStamp        = (uint8_t)NMEA0183_AISgetBits(pPayload, 133, 6);
+  pPosition->LowPower         = (NMEA0183_AISgetBits(pPayload, 139, 1) > 0);
+}
+
+
+//=============================================================================
+// [STATIC] Decode the messages 25 and 26
+//=============================================================================
+eERRORRESULT __NMEA0183_AISslotBinary(const NMEA0183_AISpayload* const pPayload, uint8_t type, NMEA0183_AISslotBinary* const pData)
+{
+  const uint16_t Radio = (type == 26u ? 20u : 0u);                      // The message 26 ends with the communication state
+  if (pPayload->BitCount < (40u + Radio)) return ERR__BAD_DATA_SIZE;
+  pData->Addressed  = (NMEA0183_AISgetBits(pPayload, 38, 1) > 0);
+  pData->Structured = (NMEA0183_AISgetBits(pPayload, 39, 1) > 0);
+  uint16_t Offset = 40;
+  pData->DestinationMMSI = (uint32_t)NMEA0183_NO_VALUE;
+  if (pData->Addressed)
+  {
+    pData->DestinationMMSI = NMEA0183_AISgetBits(pPayload, Offset, 30);
+    Offset = (uint16_t)(Offset + 30u);
+  }
+  pData->AreaCode = (uint16_t)NMEA0183_NO_VALUE;
+  pData->FunctionID = (uint8_t)NMEA0183_NO_VALUE;
+  if (pData->Structured)
+  {
+    pData->AreaCode = (uint16_t)NMEA0183_AISgetBits(pPayload, Offset, 10);
+    pData->FunctionID = (uint8_t)NMEA0183_AISgetBits(pPayload, (uint16_t)(Offset + 10u), 6);
+    Offset = (uint16_t)(Offset + 16u);
+  }
+  if (pPayload->BitCount < (Offset + Radio)) return ERR__BAD_DATA_SIZE;
+  pData->DataBitOffset = Offset;
+  pData->DataBitCount  = (uint16_t)(pPayload->BitCount - Offset - Radio);
+  if ((Radio > 0) && (pData->DataBitCount >= 4u)) pData->DataBitCount = (uint16_t)(pData->DataBitCount - 4u); // 4 spare bits before the communication state
+  pData->RadioStatus   = (Radio > 0 ? NMEA0183_AISgetBits(pPayload, (uint16_t)(pPayload->BitCount - Radio), 20) : (uint32_t)NMEA0183_NO_VALUE);
+  return ERR_OK;
+}
+
+
+//=============================================================================
+// Decode an AIS message
+//=============================================================================
+eERRORRESULT NMEA0183_AISdecode(const NMEA0183_AISpayload* const pPayload, NMEA0183_AISmessage* const pMessage)
+{
+#ifdef CHECK_NULL_PARAM
+  if ((pPayload == NULL) || (pMessage == NULL)) return ERR__PARAMETER_ERROR;
+#endif
+  // Minimum count of bits of each message type (index = type)
+  static const uint16_t MinimumBits[29] = { 0, 149, 149, 149, 149, 420, 88, 72, 56, 148, 72, 149, 72, 72, 40, 88, 92, 80, 148, 306, 70, 270, 145, 154, 40, 40, 60, 95, 168 };
+  (void)memset(pMessage, 0, sizeof(*pMessage));
+  if (pPayload->BitCount < 38u) return ERR__BAD_DATA_SIZE;
+  const uint8_t Type = (uint8_t)NMEA0183_AISgetBits(pPayload, 0, 6);
+  pMessage->Type   = Type;
+  pMessage->Repeat = (uint8_t)NMEA0183_AISgetBits(pPayload, 6, 2);
+  pMessage->MMSI   = NMEA0183_AISgetBits(pPayload, 8, 30);
+  if ((Type == 0u) || (Type > 28u)) return ERR__UNKNOWN_ELEMENT;
+  if (pPayload->BitCount < MinimumBits[Type]) return ERR__BAD_DATA_SIZE;
+  const uint16_t Bits = pPayload->BitCount;
+
+  switch (Type)
+  {
+    case 1: case 2: case 3:
+    {
+      NMEA0183_AISpositionA* p = &pMessage->PositionA;
+      p->NavigationStatus = (uint8_t)NMEA0183_AISgetBits(pPayload, 38, 4);
+      p->RateOfTurn       = (int8_t)NMEA0183_AISgetSigned(pPayload, 42, 8);
+      p->SpeedOverGround  = (uint16_t)__NMEA0183_AISgetValue(pPayload, 50, 10, 1023);
+      p->PositionAccuracy = (NMEA0183_AISgetBits(pPayload, 60, 1) > 0);
+      p->Longitude        = __NMEA0183_AISgetCoordinate(pPayload, 61, 28, NMEA0183_AIS_NA_LONGITUDE);
+      p->Latitude         = __NMEA0183_AISgetCoordinate(pPayload, 89, 27, NMEA0183_AIS_NA_LATITUDE);
+      p->CourseOverGround = (uint16_t)__NMEA0183_AISgetValue(pPayload, 116, 12, 3600);
+      p->TrueHeading      = (uint16_t)__NMEA0183_AISgetValue(pPayload, 128, 9, 511);
+      p->TimeStamp        = (uint8_t)NMEA0183_AISgetBits(pPayload, 137, 6);
+      p->Maneuver         = (uint8_t)NMEA0183_AISgetBits(pPayload, 143, 2);
+      p->LowPower         = (NMEA0183_AISgetBits(pPayload, 147, 1) > 0);
+      p->RAIM             = (NMEA0183_AISgetBits(pPayload, 148, 1) > 0);
+      p->RadioStatus      = NMEA0183_AISgetBits(pPayload, 149, 19);
+      break;
+    }
+    case 4: case 11:
+    {
+      NMEA0183_AISbaseStation* p = &pMessage->BaseStation;
+      p->Year             = (uint16_t)__NMEA0183_AISgetValue(pPayload, 38, 14, 0);
+      p->Month            = (uint8_t)__NMEA0183_AISgetValue(pPayload, 52, 4, 0);
+      p->Day              = (uint8_t)__NMEA0183_AISgetValue(pPayload, 56, 5, 0);
+      p->Hour             = (uint8_t)__NMEA0183_AISgetValue(pPayload, 61, 5, 24);
+      p->Minute           = (uint8_t)__NMEA0183_AISgetValue(pPayload, 66, 6, 60);
+      p->Second           = (uint8_t)__NMEA0183_AISgetValue(pPayload, 72, 6, 60);
+      p->PositionAccuracy = (NMEA0183_AISgetBits(pPayload, 78, 1) > 0);
+      p->Longitude        = __NMEA0183_AISgetCoordinate(pPayload, 79, 28, NMEA0183_AIS_NA_LONGITUDE);
+      p->Latitude         = __NMEA0183_AISgetCoordinate(pPayload, 107, 27, NMEA0183_AIS_NA_LATITUDE);
+      p->EPFD             = (uint8_t)NMEA0183_AISgetBits(pPayload, 134, 4);
+      p->LongRangeControl = (NMEA0183_AISgetBits(pPayload, 138, 1) > 0);
+      p->RAIM             = (NMEA0183_AISgetBits(pPayload, 148, 1) > 0);
+      p->RadioStatus      = NMEA0183_AISgetBits(pPayload, 149, 19);
+      break;
+    }
+    case 5:
+    {
+      NMEA0183_AISstatic* p = &pMessage->Static;
+      p->AISversion  = (uint8_t)NMEA0183_AISgetBits(pPayload, 38, 2);
+      p->IMOnumber   = NMEA0183_AISgetBits(pPayload, 40, 30);
+      NMEA0183_AISgetText(pPayload, 70, 7, p->CallSign, sizeof(p->CallSign));
+      NMEA0183_AISgetText(pPayload, 112, 20, p->ShipName, sizeof(p->ShipName));
+      p->ShipType    = (uint8_t)NMEA0183_AISgetBits(pPayload, 232, 8);
+      p->ToBow       = (uint16_t)NMEA0183_AISgetBits(pPayload, 240, 9);
+      p->ToStern     = (uint16_t)NMEA0183_AISgetBits(pPayload, 249, 9);
+      p->ToPort      = (uint8_t)NMEA0183_AISgetBits(pPayload, 258, 6);
+      p->ToStarboard = (uint8_t)NMEA0183_AISgetBits(pPayload, 264, 6);
+      p->EPFD        = (uint8_t)NMEA0183_AISgetBits(pPayload, 270, 4);
+      p->ETAmonth    = (uint8_t)__NMEA0183_AISgetValue(pPayload, 274, 4, 0);
+      p->ETAday      = (uint8_t)__NMEA0183_AISgetValue(pPayload, 278, 5, 0);
+      p->ETAhour     = (uint8_t)__NMEA0183_AISgetValue(pPayload, 283, 5, 24);
+      p->ETAminute   = (uint8_t)__NMEA0183_AISgetValue(pPayload, 288, 6, 60);
+      p->Draught     = (uint8_t)NMEA0183_AISgetBits(pPayload, 294, 8);
+      NMEA0183_AISgetText(pPayload, 302, 20, p->Destination, sizeof(p->Destination));
+      p->DTE         = (NMEA0183_AISgetBits(pPayload, 422, 1) > 0);
+      break;
+    }
+    case 6:
+    {
+      NMEA0183_AISbinary* p = &pMessage->Binary;
+      p->SequenceNumber  = (uint8_t)NMEA0183_AISgetBits(pPayload, 38, 2);
+      p->DestinationMMSI = NMEA0183_AISgetBits(pPayload, 40, 30);
+      p->Retransmit      = (NMEA0183_AISgetBits(pPayload, 70, 1) > 0);
+      p->AreaCode        = (uint16_t)NMEA0183_AISgetBits(pPayload, 72, 10);
+      p->FunctionID      = (uint8_t)NMEA0183_AISgetBits(pPayload, 82, 6);
+      p->DataBitOffset   = 88;
+      p->DataBitCount    = (uint16_t)(Bits - 88u);
+      break;
+    }
+    case 8:
+    {
+      NMEA0183_AISbinary* p = &pMessage->Binary;
+      p->DestinationMMSI = (uint32_t)NMEA0183_NO_VALUE;
+      p->AreaCode        = (uint16_t)NMEA0183_AISgetBits(pPayload, 40, 10);
+      p->FunctionID      = (uint8_t)NMEA0183_AISgetBits(pPayload, 50, 6);
+      p->DataBitOffset   = 56;
+      p->DataBitCount    = (uint16_t)(Bits - 56u);
+      break;
+    }
+    case 7: case 13:
+    {
+      NMEA0183_AISacknowledge* p = &pMessage->Acknowledge;
+      for (uint32_t z = 0; (z < 4u) && ((72u + (z * 32u)) <= Bits); ++z) // MMSI (30 bits) and sequence (2 bits) from the bit 40
+      {
+        p->MMSI[z]     = NMEA0183_AISgetBits(pPayload, (uint16_t)(40u + (z * 32u)), 30);
+        p->Sequence[z] = (uint8_t)NMEA0183_AISgetBits(pPayload, (uint16_t)(70u + (z * 32u)), 2);
+        p->Count       = (uint8_t)(z + 1u);
+      }
+      break;
+    }
+    case 9:
+    {
+      NMEA0183_AISaircraft* p = &pMessage->Aircraft;
+      p->Altitude         = (uint16_t)__NMEA0183_AISgetValue(pPayload, 38, 12, 4095);
+      p->SpeedOverGround  = (uint16_t)__NMEA0183_AISgetValue(pPayload, 50, 10, 1023);
+      p->PositionAccuracy = (NMEA0183_AISgetBits(pPayload, 60, 1) > 0);
+      p->Longitude        = __NMEA0183_AISgetCoordinate(pPayload, 61, 28, NMEA0183_AIS_NA_LONGITUDE);
+      p->Latitude         = __NMEA0183_AISgetCoordinate(pPayload, 89, 27, NMEA0183_AIS_NA_LATITUDE);
+      p->CourseOverGround = (uint16_t)__NMEA0183_AISgetValue(pPayload, 116, 12, 3600);
+      p->TimeStamp        = (uint8_t)NMEA0183_AISgetBits(pPayload, 128, 6);
+      p->AltitudeBarometric = (NMEA0183_AISgetBits(pPayload, 134, 1) > 0);
+      p->DTE              = (NMEA0183_AISgetBits(pPayload, 142, 1) > 0);
+      p->Assigned         = (NMEA0183_AISgetBits(pPayload, 146, 1) > 0);
+      p->RAIM             = (NMEA0183_AISgetBits(pPayload, 147, 1) > 0);
+      p->RadioStatus      = NMEA0183_AISgetBits(pPayload, 148, 20);
+      break;
+    }
+    case 10:
+      pMessage->Inquiry.DestinationMMSI = NMEA0183_AISgetBits(pPayload, 40, 30);
+      break;
+    case 12:
+    {
+      NMEA0183_AISsafety* p = &pMessage->Safety;
+      p->SequenceNumber  = (uint8_t)NMEA0183_AISgetBits(pPayload, 38, 2);
+      p->DestinationMMSI = NMEA0183_AISgetBits(pPayload, 40, 30);
+      p->Retransmit      = (NMEA0183_AISgetBits(pPayload, 70, 1) > 0);
+      NMEA0183_AISgetText(pPayload, 72, (uint16_t)((Bits - 72u) / 6u), p->Text, sizeof(p->Text));
+      break;
+    }
+    case 14:
+    {
+      NMEA0183_AISsafety* p = &pMessage->Safety;
+      p->DestinationMMSI = (uint32_t)NMEA0183_NO_VALUE;
+      NMEA0183_AISgetText(pPayload, 40, (uint16_t)((Bits - 40u) / 6u), p->Text, sizeof(p->Text));
+      break;
+    }
+    case 15:
+    {
+      NMEA0183_AISinterrogation* p = &pMessage->Interrogation;
+      p->MMSI1     = NMEA0183_AISgetBits(pPayload, 40, 30);
+      p->Type1_1   = (uint8_t)NMEA0183_AISgetBits(pPayload, 70, 6);
+      p->Offset1_1 = (uint16_t)NMEA0183_AISgetBits(pPayload, 76, 12);
+      if (Bits >= 108u)
+      {
+        p->Type1_2   = (uint8_t)NMEA0183_AISgetBits(pPayload, 90, 6);
+        p->Offset1_2 = (uint16_t)NMEA0183_AISgetBits(pPayload, 96, 12);
+      }
+      p->MMSI2 = (uint32_t)NMEA0183_NO_VALUE;
+      if (Bits >= 158u)
+      {
+        p->MMSI2     = NMEA0183_AISgetBits(pPayload, 110, 30);
+        p->Type2_1   = (uint8_t)NMEA0183_AISgetBits(pPayload, 140, 6);
+        p->Offset2_1 = (uint16_t)NMEA0183_AISgetBits(pPayload, 146, 12);
+      }
+      break;
+    }
+    case 16:
+    {
+      NMEA0183_AISassignment* p = &pMessage->Assignment;
+      p->Count        = 1;
+      p->MMSI[0]      = NMEA0183_AISgetBits(pPayload, 40, 30);
+      p->Offset[0]    = (uint16_t)NMEA0183_AISgetBits(pPayload, 70, 12);
+      p->Increment[0] = (uint16_t)NMEA0183_AISgetBits(pPayload, 82, 10);
+      p->MMSI[1]      = (uint32_t)NMEA0183_NO_VALUE;
+      if (Bits >= 144u)
+      {
+        p->Count        = 2;
+        p->MMSI[1]      = NMEA0183_AISgetBits(pPayload, 92, 30);
+        p->Offset[1]    = (uint16_t)NMEA0183_AISgetBits(pPayload, 122, 12);
+        p->Increment[1] = (uint16_t)NMEA0183_AISgetBits(pPayload, 134, 10);
+      }
+      break;
+    }
+    case 17:
+    {
+      NMEA0183_AISdgnss* p = &pMessage->DGNSS;
+      p->Longitude     = __NMEA0183_AISgetCoordinate(pPayload, 40, 18, NMEA0183_AIS_NA_LONGITUDE_TENTH);
+      p->Latitude      = __NMEA0183_AISgetCoordinate(pPayload, 58, 17, NMEA0183_AIS_NA_LATITUDE_TENTH);
+      p->DataBitOffset = 80;
+      p->DataBitCount  = (uint16_t)(Bits - 80u);
+      break;
+    }
+    case 18:
+    {
+      NMEA0183_AISpositionB* p = &pMessage->PositionB;
+      __NMEA0183_AISclassBposition(pPayload, p);
+      p->CarrierSenseUnit = (NMEA0183_AISgetBits(pPayload, 141, 1) > 0);
+      p->Display          = (NMEA0183_AISgetBits(pPayload, 142, 1) > 0);
+      p->DSC              = (NMEA0183_AISgetBits(pPayload, 143, 1) > 0);
+      p->Band             = (NMEA0183_AISgetBits(pPayload, 144, 1) > 0);
+      p->AcceptsMessage22 = (NMEA0183_AISgetBits(pPayload, 145, 1) > 0);
+      p->Assigned         = (NMEA0183_AISgetBits(pPayload, 146, 1) > 0);
+      p->RAIM             = (NMEA0183_AISgetBits(pPayload, 147, 1) > 0);
+      p->RadioStatus      = NMEA0183_AISgetBits(pPayload, 148, 20);
+      break;
+    }
+    case 19:
+    {
+      NMEA0183_AISextendedB* p = &pMessage->ExtendedB;
+      NMEA0183_AISpositionB Position;
+      __NMEA0183_AISclassBposition(pPayload, &Position);
+      p->SpeedOverGround  = Position.SpeedOverGround;
+      p->PositionAccuracy = Position.PositionAccuracy;
+      p->Longitude        = Position.Longitude;
+      p->Latitude         = Position.Latitude;
+      p->CourseOverGround = Position.CourseOverGround;
+      p->TrueHeading      = Position.TrueHeading;
+      p->TimeStamp        = Position.TimeStamp;
+      NMEA0183_AISgetText(pPayload, 143, 20, p->ShipName, sizeof(p->ShipName));
+      p->ShipType    = (uint8_t)NMEA0183_AISgetBits(pPayload, 263, 8);
+      p->ToBow       = (uint16_t)NMEA0183_AISgetBits(pPayload, 271, 9);
+      p->ToStern     = (uint16_t)NMEA0183_AISgetBits(pPayload, 280, 9);
+      p->ToPort      = (uint8_t)NMEA0183_AISgetBits(pPayload, 289, 6);
+      p->ToStarboard = (uint8_t)NMEA0183_AISgetBits(pPayload, 295, 6);
+      p->EPFD        = (uint8_t)NMEA0183_AISgetBits(pPayload, 301, 4);
+      p->RAIM        = (NMEA0183_AISgetBits(pPayload, 305, 1) > 0);
+      p->DTE         = (NMEA0183_AISgetBits(pPayload, 306, 1) > 0);
+      p->Assigned    = (NMEA0183_AISgetBits(pPayload, 307, 1) > 0);
+      break;
+    }
+    case 20:
+    {
+      NMEA0183_AISdataLink* p = &pMessage->DataLink;
+      for (uint32_t z = 0; (z < 4u) && ((70u + (z * 30u)) <= Bits); ++z) // Reservations of 30 bits from the bit 40
+      {
+        const uint16_t Offset = (uint16_t)(40u + (z * 30u));
+        p->Offset[z]    = (uint16_t)NMEA0183_AISgetBits(pPayload, Offset, 12);
+        p->Slots[z]     = (uint8_t)NMEA0183_AISgetBits(pPayload, (uint16_t)(Offset + 12u), 4);
+        p->Timeout[z]   = (uint8_t)NMEA0183_AISgetBits(pPayload, (uint16_t)(Offset + 16u), 3);
+        p->Increment[z] = (uint16_t)NMEA0183_AISgetBits(pPayload, (uint16_t)(Offset + 19u), 11);
+        p->Count        = (uint8_t)(z + 1u);
+      }
+      break;
+    }
+    case 21:
+    {
+      NMEA0183_AISaidToNavigation* p = &pMessage->AidToNavigation;
+      p->AidType = (uint8_t)NMEA0183_AISgetBits(pPayload, 38, 5);
+      NMEA0183_AISgetText(pPayload, 43, 20, p->Name, sizeof(p->Name));
+      p->PositionAccuracy = (NMEA0183_AISgetBits(pPayload, 163, 1) > 0);
+      p->Longitude        = __NMEA0183_AISgetCoordinate(pPayload, 164, 28, NMEA0183_AIS_NA_LONGITUDE);
+      p->Latitude         = __NMEA0183_AISgetCoordinate(pPayload, 192, 27, NMEA0183_AIS_NA_LATITUDE);
+      p->ToBow            = (uint16_t)NMEA0183_AISgetBits(pPayload, 219, 9);
+      p->ToStern          = (uint16_t)NMEA0183_AISgetBits(pPayload, 228, 9);
+      p->ToPort           = (uint8_t)NMEA0183_AISgetBits(pPayload, 237, 6);
+      p->ToStarboard      = (uint8_t)NMEA0183_AISgetBits(pPayload, 243, 6);
+      p->EPFD             = (uint8_t)NMEA0183_AISgetBits(pPayload, 249, 4);
+      p->TimeStamp        = (uint8_t)NMEA0183_AISgetBits(pPayload, 253, 6);
+      p->OffPosition      = (NMEA0183_AISgetBits(pPayload, 259, 1) > 0);
+      p->AtoNstatus       = (uint8_t)NMEA0183_AISgetBits(pPayload, 260, 8);
+      p->RAIM             = (NMEA0183_AISgetBits(pPayload, 268, 1) > 0);
+      p->Virtual          = (NMEA0183_AISgetBits(pPayload, 269, 1) > 0);
+      p->Assigned         = (NMEA0183_AISgetBits(pPayload, 270, 1) > 0);
+      const size_t NameLength = strlen(p->Name);
+      if (Bits > 272u)                                                      // Name extension (14 characters at most)
+      {
+        uint16_t Chars = (uint16_t)((Bits - 272u) / 6u);
+        if (Chars > 14u) Chars = 14u;
+        if ((Chars > 3u) && (NMEA0183_AISgetBits(pPayload, 272, 18) == 0u)) // Preceded by '@@@': a label (M.1371-6)
+          NMEA0183_AISgetText(pPayload, 290, (uint16_t)(Chars - 3u), p->Label, sizeof(p->Label));
+        else if (NameLength == 20u)                                         // End of a name of more than 20 characters
+          NMEA0183_AISgetText(pPayload, 272, Chars, &p->Name[NameLength], sizeof(p->Name) - NameLength);
+        else                                                                // Designator after a shorter name
+          NMEA0183_AISgetText(pPayload, 272, Chars, p->Label, sizeof(p->Label));
+      }
+      break;
+    }
+    case 22:
+    {
+      NMEA0183_AISchannelManagement* p = &pMessage->ChannelManagement;
+      p->ChannelA   = (uint16_t)NMEA0183_AISgetBits(pPayload, 40, 12);
+      p->ChannelB   = (uint16_t)NMEA0183_AISgetBits(pPayload, 52, 12);
+      p->TxRxMode   = (uint8_t)NMEA0183_AISgetBits(pPayload, 64, 4);
+      p->HighPower  = (NMEA0183_AISgetBits(pPayload, 68, 1) > 0);
+      p->Addressed  = (NMEA0183_AISgetBits(pPayload, 139, 1) > 0);
+      p->NElongitude = p->NElatitude = p->SWlongitude = p->SWlatitude = NMEA0183_NO_VALUE_S32;
+      p->MMSI[0] = p->MMSI[1] = (uint32_t)NMEA0183_NO_VALUE;
+      if (p->Addressed)
+      {
+        p->MMSI[0] = NMEA0183_AISgetBits(pPayload, 69, 30);
+        p->MMSI[1] = NMEA0183_AISgetBits(pPayload, 104, 30);
+      }
+      else
+      {
+        p->NElongitude = __NMEA0183_AISgetCoordinate(pPayload, 69, 18, NMEA0183_AIS_NA_LONGITUDE_TENTH);
+        p->NElatitude  = __NMEA0183_AISgetCoordinate(pPayload, 87, 17, NMEA0183_AIS_NA_LATITUDE_TENTH);
+        p->SWlongitude = __NMEA0183_AISgetCoordinate(pPayload, 104, 18, NMEA0183_AIS_NA_LONGITUDE_TENTH);
+        p->SWlatitude  = __NMEA0183_AISgetCoordinate(pPayload, 122, 17, NMEA0183_AIS_NA_LATITUDE_TENTH);
+      }
+      p->NarrowBandA = (NMEA0183_AISgetBits(pPayload, 140, 1) > 0);
+      p->NarrowBandB = (NMEA0183_AISgetBits(pPayload, 141, 1) > 0);
+      p->ZoneSize    = (uint8_t)NMEA0183_AISgetBits(pPayload, 142, 3);
+      break;
+    }
+    case 23:
+    {
+      NMEA0183_AISgroupAssignment* p = &pMessage->GroupAssignment;
+      p->NElongitude    = __NMEA0183_AISgetCoordinate(pPayload, 40, 18, NMEA0183_AIS_NA_LONGITUDE_TENTH);
+      p->NElatitude     = __NMEA0183_AISgetCoordinate(pPayload, 58, 17, NMEA0183_AIS_NA_LATITUDE_TENTH);
+      p->SWlongitude    = __NMEA0183_AISgetCoordinate(pPayload, 75, 18, NMEA0183_AIS_NA_LONGITUDE_TENTH);
+      p->SWlatitude     = __NMEA0183_AISgetCoordinate(pPayload, 93, 17, NMEA0183_AIS_NA_LATITUDE_TENTH);
+      p->StationType    = (uint8_t)NMEA0183_AISgetBits(pPayload, 110, 4);
+      p->ShipType       = (uint8_t)NMEA0183_AISgetBits(pPayload, 114, 8);
+      p->TxRxMode       = (uint8_t)NMEA0183_AISgetBits(pPayload, 144, 2);
+      p->ReportInterval = (uint8_t)NMEA0183_AISgetBits(pPayload, 146, 4);
+      p->QuietTime      = (uint8_t)NMEA0183_AISgetBits(pPayload, 150, 4);
+      break;
+    }
+    case 24:
+    {
+      NMEA0183_AISstaticReport* p = &pMessage->StaticReport;
+      p->PartNumber = (uint8_t)NMEA0183_AISgetBits(pPayload, 38, 2);
+      p->MothershipMMSI = (uint32_t)NMEA0183_NO_VALUE;
+      if (p->PartNumber == 0u)
+      {
+        if (Bits < 160u) return ERR__BAD_DATA_SIZE;
+        NMEA0183_AISgetText(pPayload, 40, 20, p->ShipName, sizeof(p->ShipName));
+        break;
+      }
+      if (p->PartNumber != 1u) return ERR__UNKNOWN_ELEMENT;
+      if (Bits < 162u) return ERR__BAD_DATA_SIZE;
+      p->ShipType     = (uint8_t)NMEA0183_AISgetBits(pPayload, 40, 8);
+      NMEA0183_AISgetText(pPayload, 48, 3, p->VendorID, sizeof(p->VendorID));
+      p->UnitModel    = (uint8_t)NMEA0183_AISgetBits(pPayload, 66, 4);
+      p->SerialNumber = NMEA0183_AISgetBits(pPayload, 70, 20);
+      NMEA0183_AISgetText(pPayload, 90, 7, p->CallSign, sizeof(p->CallSign));
+      p->ToBow       = (uint16_t)NMEA0183_AISgetBits(pPayload, 132, 9);
+      p->ToStern     = (uint16_t)NMEA0183_AISgetBits(pPayload, 141, 9);
+      p->ToPort      = (uint8_t)NMEA0183_AISgetBits(pPayload, 150, 6);
+      p->ToStarboard = (uint8_t)NMEA0183_AISgetBits(pPayload, 156, 6);
+      if ((pMessage->MMSI / 10000000u) == 98u) p->MothershipMMSI = NMEA0183_AISgetBits(pPayload, 132, 30); // Auxiliary craft before M.1371-5: same bits as the dimensions
+      p->EPFD             = (uint8_t)NMEA0183_AISgetBits(pPayload, 162, 4);
+      p->VDEScapabilities = (uint8_t)NMEA0183_AISgetBits(pPayload, 166, 2);
+      break;
+    }
+    case 25: case 26:
+      return __NMEA0183_AISslotBinary(pPayload, Type, &pMessage->SlotBinary);
+    case 27:
+    {
+      NMEA0183_AISlongRange* p = &pMessage->LongRange;
+      p->PositionAccuracy = (NMEA0183_AISgetBits(pPayload, 38, 1) > 0);
+      p->RAIM             = (NMEA0183_AISgetBits(pPayload, 39, 1) > 0);
+      p->NavigationStatus = (uint8_t)NMEA0183_AISgetBits(pPayload, 40, 4);
+      p->Longitude        = __NMEA0183_AISgetCoordinate(pPayload, 44, 18, NMEA0183_AIS_NA_LONGITUDE_TENTH);
+      p->Latitude         = __NMEA0183_AISgetCoordinate(pPayload, 62, 17, NMEA0183_AIS_NA_LATITUDE_TENTH);
+      p->SpeedOverGround  = (uint8_t)__NMEA0183_AISgetValue(pPayload, 79, 6, 63);
+      p->CourseOverGround = (uint16_t)__NMEA0183_AISgetValue(pPayload, 85, 9, 511);
+      p->PositionLatency  = (NMEA0183_AISgetBits(pPayload, 94, 1) > 0);
+      break;
+    }
+    case 28:
+    {
+      NMEA0183_AISaidSingleSlot* p = &pMessage->AidSingleSlot;
+      p->TimeStamp          = (uint8_t)NMEA0183_AISgetBits(pPayload, 38, 6);
+      p->Longitude          = __NMEA0183_AISgetCoordinate(pPayload, 44, 28, NMEA0183_AIS_NA_LONGITUDE);
+      p->Latitude           = __NMEA0183_AISgetCoordinate(pPayload, 72, 27, NMEA0183_AIS_NA_LATITUDE);
+      p->RestrictedUse      = (uint8_t)NMEA0183_AISgetBits(pPayload, 99, 2);
+      p->StationType        = (uint8_t)NMEA0183_AISgetBits(pPayload, 101, 3);
+      p->AidType            = (uint8_t)NMEA0183_AISgetBits(pPayload, 104, 7);
+      p->MRN                = __NMEA0183_AISgetValue(pPayload, 111, 17, 0);
+      p->DimensionType      = (uint8_t)NMEA0183_AISgetBits(pPayload, 128, 4);
+      p->DimensionA         = (uint16_t)NMEA0183_AISgetBits(pPayload, 132, 9);
+      p->DimensionB         = (uint16_t)NMEA0183_AISgetBits(pPayload, 141, 11);
+      p->MultipleDimensions = (NMEA0183_AISgetBits(pPayload, 152, 1) > 0);
+      p->Charted            = (NMEA0183_AISgetBits(pPayload, 153, 1) > 0);
+      p->OnStationStatus    = (uint8_t)NMEA0183_AISgetBits(pPayload, 154, 4);
+      p->AtoNstatus         = (uint8_t)NMEA0183_AISgetBits(pPayload, 158, 8);
+      p->Authenticated      = (NMEA0183_AISgetBits(pPayload, 167, 1) > 0);
+      break;
+    }
+    default:
+      return ERR__UNKNOWN_ELEMENT;
+  }
+  return ERR_OK;
+}
+
+
+#ifdef NMEA0183_FLOAT_BASED_TOOLS
+//=============================================================================
+// Convert a coordinate in 1/10000 minute in degrees
+//=============================================================================
+double NMEA0183_AISdegrees(int32_t coordinate)
+{
+  if (coordinate == NMEA0183_NO_VALUE_S32) return NAN;
+  return (double)coordinate / 600000.0;
+}
+
+
+//=============================================================================
+// Convert a coordinate in 1/10 minute in degrees
+//=============================================================================
+double NMEA0183_AISdegreesFromTenthMinute(int32_t coordinate)
+{
+  if (coordinate == NMEA0183_NO_VALUE_S32) return NAN;
+  return (double)coordinate / 600.0;
+}
+
+
+//=============================================================================
+// Convert the rate of turn of a position report in degrees per minute
+//=============================================================================
+float NMEA0183_AISrateOfTurn(int8_t rateOfTurn)
+{
+  if (rateOfTurn == NMEA0183_NO_VALUE_S8) return NAN;
+  if (rateOfTurn >= 127) return 10.0f;                      // Turning right more than 5 degrees in 30 s, no turn indicator
+  if (rateOfTurn <= -127) return -10.0f;                    // Turning left
+  const float Root = (float)rateOfTurn / 4.733f;
+  return (rateOfTurn < 0 ? -(Root * Root) : (Root * Root));
+}
+#endif
+//-----------------------------------------------------------------------------
+#endif // NMEA0183_USE_AIS
 //-----------------------------------------------------------------------------
 #ifdef __cplusplus
 }

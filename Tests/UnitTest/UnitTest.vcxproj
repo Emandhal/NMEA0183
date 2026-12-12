@@ -179,6 +179,13 @@
     <ClCompile Include="UnitTest_HeadingSentences.cpp" />
     <ClCompile Include="UnitTest_OtherSentences.cpp" />
     <ClCompile Include="UnitTest_WeatherInstrumentsSentences.cpp" />
+    <ClCompile Include="UnitTest_StandardSentences.cpp" />
+    <ClCompile Include="UnitTest_MoreSentences.cpp" />
+    <ClCompile Include="UnitTest_ReviewSentences.cpp" />
+    <ClCompile Include="UnitTest_ExtraSentences.cpp" />
+    <ClCompile Include="UnitTest_AISmessages.cpp" />
+    <ClCompile Include="UnitTest_ManufacturerSentences.cpp" />
+    <ClCompile Include="UnitTest_DeprecatedSentences.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\ErrorsDef.h" />

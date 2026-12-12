@@ -46,6 +46,11 @@
 
 //-----------------------------------------------------------------------------
 
+//! Uncomment the following line if you want the AIS messages (assembly of the VDM and VDO sentences, decoding of the messages 1 to 28). Needs the VDM or the VDO sentence
+#define NMEA0183_USE_AIS // This will add NMEA0183_AISinit(), NMEA0183_AISaddSentence(), NMEA0183_AISdecode(), NMEA0183_AISgetBits() and the NMEA0183_AIS... structures
+
+//-----------------------------------------------------------------------------
+
 
 
 /******************************************************************************
@@ -80,23 +85,37 @@
 //=============================================================================
 // Autopilot
 //=============================================================================
+#define NMEA0183_DECODE_APA //!< NOT RECOMMENDED for new designs: use APB
 #define NMEA0183_DECODE_APB
 #define NMEA0183_DECODE_BEC
+#define NMEA0183_DECODE_BER //!< NOT RECOMMENDED for new designs: use BEC
+#define NMEA0183_DECODE_BPI //!< NOT RECOMMENDED for new designs: use BWC
 #define NMEA0183_DECODE_BWC
 #define NMEA0183_DECODE_BWR
 #define NMEA0183_DECODE_HSC
 #define NMEA0183_DECODE_HTC
 #define NMEA0183_DECODE_HTD
 #define NMEA0183_DECODE_RMB
+#define NMEA0183_DECODE_RNN //!< NOT RECOMMENDED for new designs: use RTE (sentences R00 to R99)
 #define NMEA0183_DECODE_RTE
 #define NMEA0183_DECODE_WCV
+#define NMEA0183_DECODE_WDC //!< NOT RECOMMENDED for new designs: use BWC
+#define NMEA0183_DECODE_WDR //!< NOT RECOMMENDED for new designs: use WDC
+#define NMEA0183_DECODE_WFM //!< NOT RECOMMENDED for new designs
 #define NMEA0183_DECODE_WNC
+#define NMEA0183_DECODE_WNR //!< NOT RECOMMENDED for new designs: use WNC
 #define NMEA0183_DECODE_WPL
 #define NMEA0183_DECODE_XTE
 #define NMEA0183_DECODE_XTR
 #define NMEA0183_DECODE_ZDL
+#define NMEA0183_DECODE_ZFI //!< NOT RECOMMENDED for new designs: use ZFO
 #define NMEA0183_DECODE_ZFO
+#define NMEA0183_DECODE_ZPI //!< NOT RECOMMENDED for new designs: use ZTG
+#define NMEA0183_DECODE_ZTA //!< NOT RECOMMENDED for new designs: use ZTG
+#define NMEA0183_DECODE_ZTE //!< NOT RECOMMENDED for new designs: use ZTG
 #define NMEA0183_DECODE_ZTG
+#define NMEA0183_DECODE_ZTI //!< NOT RECOMMENDED for new designs: use ZTG
+#define NMEA0183_DECODE_ZWP //!< NOT RECOMMENDED for new designs: use ZTG
 
 
 //=============================================================================
@@ -149,7 +168,10 @@
 #define NMEA0183_DECODE_DBS //!< NOT RECOMMENDED for new designs: use DPT
 #define NMEA0183_DECODE_DBT
 #define NMEA0183_DECODE_DPT
+#define NMEA0183_DECODE_DRU //!< NOT RECOMMENDED for new designs: use DPT, RPM and ROT
 #define NMEA0183_DECODE_MTW
+#define NMEA0183_DECODE_YWP //!< NOT RECOMMENDED for new designs
+#define NMEA0183_DECODE_YWS //!< NOT RECOMMENDED for new designs
 
 
 //=============================================================================
@@ -161,6 +183,9 @@
 #define NMEA0183_DECODE_BWW
 #define NMEA0183_DECODE_DTM
 #define NMEA0183_DECODE_GBS
+#define NMEA0183_DECODE_GDA //!< NOT RECOMMENDED for new designs: use WPL or GLL with ZDA
+#define NMEA0183_DECODE_GDF //!< NOT RECOMMENDED for new designs: use WPL with ZTG
+#define NMEA0183_DECODE_GDP //!< NOT RECOMMENDED for new designs: use WPL or GLL with ZDA
 #define NMEA0183_DECODE_GFA
 #define NMEA0183_DECODE_GGA
 #define NMEA0183_DECODE_GLL
@@ -173,14 +198,20 @@
 #define NMEA0183_DECODE_MLA
 #define NMEA0183_DECODE_RLM
 #define NMEA0183_DECODE_RMC
+#define NMEA0183_DECODE_SGD //!< NOT RECOMMENDED for new designs
+#define NMEA0183_DECODE_SSF //!< NOT RECOMMENDED for new designs
 
 
 //=============================================================================
 // Heading
 //=============================================================================
+#define NMEA0183_DECODE_HCC //!< NOT RECOMMENDED for new designs: use HDG
+#define NMEA0183_DECODE_HCD //!< NOT RECOMMENDED for new designs: use HDG
 #define NMEA0183_DECODE_HDG
 #define NMEA0183_DECODE_HDM //!< NOT RECOMMENDED for new designs: use HDG
 #define NMEA0183_DECODE_HDT //!< NOT RECOMMENDED for new designs: THS gives the true heading with a status
+#define NMEA0183_DECODE_HVD //!< NOT RECOMMENDED for new designs: use HDG
+#define NMEA0183_DECODE_HVM //!< NOT RECOMMENDED for new designs: use HDG
 
 
 //=============================================================================
@@ -220,6 +251,8 @@
 #define NMEA0183_DECODE_SIU //!< OBSOLETE (Loran-C): stations in use
 #define NMEA0183_DECODE_SLC //!< OBSOLETE (Loran-C): status
 #define NMEA0183_DECODE_SNU //!< OBSOLETE (Loran-C): SNR status
+#define NMEA0183_DECODE_SPS //!< OBSOLETE (Loran-C): predicted signal strength
+#define NMEA0183_DECODE_TEC //!< OBSOLETE (Transit): error code and Doppler count
 #define NMEA0183_DECODE_TEP //!< OBSOLETE (Transit): satellite predicted elevation
 #define NMEA0183_DECODE_TGA //!< OBSOLETE (Transit): satellite antenna and geoidal heights
 #define NMEA0183_DECODE_TIF //!< OBSOLETE (Transit): satellite initial flag
@@ -236,12 +269,17 @@
 #define NMEA0183_DECODE_CUR
 #define NMEA0183_DECODE_DDC
 #define NMEA0183_DECODE_HBT
+#define NMEA0183_DECODE_IMA //!< NOT RECOMMENDED for new designs
 #define NMEA0183_DECODE_OSD
 #define NMEA0183_DECODE_POS
 #define NMEA0183_DECODE_RPM
 #define NMEA0183_DECODE_RSA
 #define NMEA0183_DECODE_RSD
+#define NMEA0183_DECODE_SNC //!< NOT RECOMMENDED for new designs
+#define NMEA0183_DECODE_STC //!< NOT RECOMMENDED for new designs
 #define NMEA0183_DECODE_STN
+#define NMEA0183_DECODE_STR //!< NOT RECOMMENDED for new designs: use VBW, VHW or VTG
+#define NMEA0183_DECODE_SYS //!< NOT RECOMMENDED for new designs
 #define NMEA0183_DECODE_TLB
 #define NMEA0183_DECODE_TLL
 #define NMEA0183_DECODE_TTD
@@ -249,11 +287,19 @@
 #define NMEA0183_DECODE_TUT
 #define NMEA0183_DECODE_TXT
 #define NMEA0183_DECODE_VBW
+#define NMEA0183_DECODE_VCD //!< NOT RECOMMENDED for new designs
 #define NMEA0183_DECODE_VDR
 #define NMEA0183_DECODE_VHW
 #define NMEA0183_DECODE_VLW
+#define NMEA0183_DECODE_VPE //!< NOT RECOMMENDED for new designs
+#define NMEA0183_DECODE_VTA //!< NOT RECOMMENDED for new designs: see VTG
+#define NMEA0183_DECODE_VTI //!< NOT RECOMMENDED for new designs
 #define NMEA0183_DECODE_XDR
+#define NMEA0183_DECODE_ZCD //!< NOT RECOMMENDED for new designs
 #define NMEA0183_DECODE_ZDA
+#define NMEA0183_DECODE_ZEV //!< NOT RECOMMENDED for new designs
+#define NMEA0183_DECODE_ZLZ //!< NOT RECOMMENDED for new designs: use ZDA
+#define NMEA0183_DECODE_ZZU //!< NOT RECOMMENDED for new designs: use ZDA
 
 
 
@@ -269,10 +315,17 @@
 // Weather Instruments
 //=============================================================================
 #define NMEA0183_DECODE_MDA //!< NOT RECOMMENDED for new designs: use MTW, MWV and XDR
+#define NMEA0183_DECODE_MHU //!< NOT RECOMMENDED for new designs: use XDR
+#define NMEA0183_DECODE_MMB //!< NOT RECOMMENDED for new designs: use XDR
+#define NMEA0183_DECODE_MTA //!< NOT RECOMMENDED for new designs: use XDR
 #define NMEA0183_DECODE_MWD
+#define NMEA0183_DECODE_MWH //!< NOT RECOMMENDED for new designs
+#define NMEA0183_DECODE_MWS //!< NOT RECOMMENDED for new designs
 #define NMEA0183_DECODE_MWV
 #define NMEA0183_DECODE_VPW
+#define NMEA0183_DECODE_VWE //!< NOT RECOMMENDED for new designs
 #define NMEA0183_DECODE_VWR //!< NOT RECOMMENDED for new designs: use MWV
+#define NMEA0183_DECODE_VWT //!< NOT RECOMMENDED for new designs: use MWV
 
 
 //-----------------------------------------------------------------------------
