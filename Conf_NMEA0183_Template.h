@@ -59,6 +59,15 @@
 //=============================================================================
 #define NMEA0183_DECODE_APB
 #define NMEA0183_DECODE_BEC
+#define NMEA0183_DECODE_BWC
+#define NMEA0183_DECODE_BWR
+#define NMEA0183_DECODE_HSC
+#define NMEA0183_DECODE_RMB
+#define NMEA0183_DECODE_WPL
+#define NMEA0183_DECODE_XTE
+#define NMEA0183_DECODE_XTR
+#define NMEA0183_DECODE_ZFO
+#define NMEA0183_DECODE_ZTG
 
 
 //=============================================================================
@@ -70,6 +79,8 @@
 //=============================================================================
 // Compass
 //=============================================================================
+#define NMEA0183_DECODE_ROT
+#define NMEA0183_DECODE_THS
 #define NMEA0183_DECODE_VTG
 
 
@@ -95,6 +106,11 @@
 #define NMEA0183_DECODE_GSV
 #define NMEA0183_DECODE_GLL
 #define NMEA0183_DECODE_RMC
+#define NMEA0183_DECODE_DTM
+#define NMEA0183_DECODE_GBS
+#define NMEA0183_DECODE_GNS
+#define NMEA0183_DECODE_GRS
+#define NMEA0183_DECODE_GST
 
 
 //=============================================================================
@@ -108,15 +124,39 @@
 //=============================================================================
 // Others sentences
 //=============================================================================
+#define NMEA0183_DECODE_ACK
+#define NMEA0183_DECODE_ALR
+#define NMEA0183_DECODE_RPM
+#define NMEA0183_DECODE_RSA
 #define NMEA0183_DECODE_TXT
 #define NMEA0183_DECODE_VHW
+#define NMEA0183_DECODE_XDR
 #define NMEA0183_DECODE_ZDA
+
+
+//=============================================================================
+// AIS encapsulation sentences ('!')
+//=============================================================================
+#define NMEA0183_DECODE_VDM
+#define NMEA0183_DECODE_VDO
+
+
+//=============================================================================
+// Speed log
+//=============================================================================
+#define NMEA0183_DECODE_VBW
+#define NMEA0183_DECODE_VDR
+#define NMEA0183_DECODE_VLW
 
 
 //=============================================================================
 // Weather Instruments
 //=============================================================================
+#define NMEA0183_DECODE_MDA
+#define NMEA0183_DECODE_MWD
 #define NMEA0183_DECODE_MWV
+#define NMEA0183_DECODE_VPW
+#define NMEA0183_DECODE_VWR
 //-----------------------------------------------------------------------------
 
 

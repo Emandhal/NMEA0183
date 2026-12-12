@@ -30,6 +30,7 @@
  *****************************************************************************/
 
 /* Revision history:
+ * 1.2.0    GPSdecoder: the date has a 4 digits year, the GNS sentence is used, the altitude of an empty field is NMEA0183_NO_VALUE_S32 (see NMEA0183.h)
  * 1.1.0    IsFrameReadyToProcess() returns the state, ProcessLine() does not use the frame in progress, GPSdecoder gives the time and the date and the longitude getters use the longitude (see NMEA0183.h)
  * 1.0.2    Correct old RMC frames bad decoding (Thanks to Yaumen)
  * 1.0.1    Correct ZDA decoding in case of -00:30 local time zone (Thanks to Yaumen)
@@ -206,7 +207,7 @@ public:
     inline bool IsNewDateAvailable(void) const { return _NewDateAvailable; };
 
     /*! @brief Get date
-     * @return Returns the last decoded date
+     * @return Returns the last decoded date (the year has 4 digits: 2 digits years of the RMC sentence are 1980 to 2079)
      */
     inline NMEA0183_Date GetDate(void) const { return _Date; };
 
@@ -284,7 +285,7 @@ public:
     /*! @brief Get altitude mean-sea-level (geoid) in meters
      * @return Returns the last decoded altitude mean-sea-level (geoid) in meters
      */
-    inline double GetAltitudeInMeter(void) const { return (_Altitude != (int32_t)NMEA0183_NO_VALUE ? (double)_Altitude / 100.0 : NAN); };
+    inline double GetAltitudeInMeter(void) const { return (_Altitude != (int32_t)NMEA0183_NO_VALUE_S32 ? (double)_Altitude / 100.0 : NAN); };
 
     //-----------------------------------------------------------------------------
 

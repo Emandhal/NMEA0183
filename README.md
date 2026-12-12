@@ -11,7 +11,8 @@ This driver has been designed to:
 * A separated GPS class can be used to decode easily GPS frames received (only C++)
 * By default, does not use float/double
 * Can use multiples decoders to decode multiples sources
-* Decode the frames sent without fix (empty fields give 'no value': `NMEA0183_NO_VALUE`) and the NMEA 4.10 fields (signal ID of GSV, system ID of GSA)
+* Decode the frames sent without fix (empty fields give 'no value': `NMEA0183_NO_VALUE`, or `NMEA0183_NO_VALUE_S32`, `_S16`, `_S8` for the signed values) and the NMEA 4.10 fields (signal ID of GSV, system ID of GSA)
+* Decode 55 sentences (list below), with the AIS sentences `!AIVDM` and `!AIVDO` (`NMEA0183_VDMgetBits()` extracts the fields of the AIS message)
 
 # Usage
 
@@ -36,6 +37,34 @@ For a C project, `NMEA0183_USE_INPUT_BUFFER` shall be defined in `Conf_NMEA0183.
 ### Tests\ directory
 _The **Tests** folder contains the unit tests of the bench (`test_NMEA0183_*.cpp` and `test_NMEA0183_C.c`, with `UnitTest.h`): `python run_test.py` builds and runs them with the host compiler, `Tests/Drivers/build_tests.py` on all the targets._
 _The **Tests\UnitTest** folder contains the original unit tests for Visual Studio 2017 (the same tests are ported in the bench). They are not required._
+
+# Decoded sentences
+Each sentence is enabled in `Conf_NMEA0183.h` with `#define NMEA0183_DECODE_xxx`. The talker can be any (`GP`, `GN`, `GL`, `GA`, `GB`, `BD`, `II`, `WI`, `HC`, `SD`...): it is in `NMEA0183_DecodedData.TalkerID`.
+
+| Family | Sentences |
+|---|---|
+| GNSS receivers | GGA GLL GNS GSA GSV RMC VTG ZDA GBS GRS GST DTM ALM TXT |
+| Navigation, waypoints, route | AAM APB BEC BOD BWC BWR BWW HSC RMB WPL XTE XTR ZFO ZTG |
+| Heading, rate of turn | HDG HDM HDT THS ROT |
+| Depth, speed log | DBK DBS DBT DPT VBW VDR VHW VLW |
+| Weather | MDA MTW MWD MWV VPW VWR |
+| Engine, rudder | RPM RSA |
+| Alarms, transducers, radio | ACK ALR XDR FSI |
+| AIS ('!' sentences) | VDM VDO |
+
+The values are integers: the description of each field gives its scale (for example `Altitude` is in 1/100 m). A field that is empty in the frame is `NMEA0183_NO_VALUE` (cast to the type of the field) for the unsigned values, `NMEA0183_NO_VALUE_S32`, `NMEA0183_NO_VALUE_S16` or `NMEA0183_NO_VALUE_S8` for the signed values (so that a value of -1 is not mistaken for 'no value'), and `' '` for a character.
+A sentence that is not decoded (not in the list, not enabled, or proprietary like `$PUBX` and `$PSRF`) gives `SentenceID = NMEA0183_UNKNOWN` and `ERR__UNKNOWN_ELEMENT`, the frame is in `NMEA0183_DecodedData.Frame` to be decoded by the application.
+
+Sentences of NMEA 0183 v3.01 that are not decoded yet: ABK/ACA/ACS/AIR/LR1/LR2/LR3/LRF/LRI (AIS channel management and long range), CUR (water current layer), DCN (Decca), DSC/DSE/DSI/DSR (digital selective calling), GLC/LCD/RMA (Loran-C), GMP (map projection), HMR/HMS (heading monitor), HTC/HTD (heading/track control), MLA (GLONASS almanac), MSK/MSS (beacon receiver), OSD/RSD/TLL/TTM (radar and targets), RTE (routes), SFI (scanning frequencies), SSD/VSD (AIS static and voyage data), STN (multiple data ID), TLB (target labels), TUT (multi-language text), WCV/WNC (waypoint closure and distance), ZDL (time and distance to a variable point), and the sentences not recommended for new designs (APA, VWT...: `Docs/100108_nmea_0183_sentences_not_recommended_for_new_designs.pdf`).
+The AIS messages are not decoded: the payload of the VDM and VDO sentences is given (the messages in several sentences are not assembled).
+
+AIS example:
+```c
+NMEA0183_DecodedData FrameData;
+NMEA0183_ProcessLine("!AIVDM,1,1,,A,13u?etPv2;0n:dDPwUM1U1Cb069D,0*24", &FrameData);
+uint32_t Type = NMEA0183_VDMgetBits(&FrameData.VDM, 0, 6);  // 1 = position report
+uint32_t MMSI = NMEA0183_VDMgetBits(&FrameData.VDM, 8, 30); // 265547250
+```
 
 # Configuration
 
@@ -126,7 +155,9 @@ To set up one or more decoders in the project, you must:
 * Add each character received by using GPSdecoder.ProcessCharacter()
 * Check the if a new data have been decoded and get the new data (example if GPSdecoder.IsNewTimeAvailable() then get the data with GPSdecoder.GetTime())
 * The "new data" flags are valid only after the character that ends the frame (they are cleared at each character): check them after each ProcessCharacter()
-* The time and the date come from the GGA, GLL, RMC and ZDA sentences, the position from GGA, GLL and RMC. A value that is not in the frame is NaN (GetLatitudeInDegree()...)
+* The time and the date come from the GGA, GLL, GNS, RMC and ZDA sentences, the position from GGA, GLL, GNS and RMC. A value that is not in the frame is NaN (GetLatitudeInDegree()...)
+* The year of the date has 4 digits (the 2 digits year of the RMC sentence is converted with `NMEA0183_YearToFullYear()`: 80 to 99 are 1980 to 1999, 00 to 79 are 2000 to 2079)
+* A latitude or a longitude in degrees minutes (seconds) of the south or of the west has a negative degree and a positive minute (-61 deg 7.788'). Between -1 and 0 degree the degree is 0, so the sign is on the minute (or on the seconds if the minute is 0)
 
 C++ example:
 ```cpp
