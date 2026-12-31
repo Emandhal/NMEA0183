@@ -3986,9 +3986,22 @@ static eERRORRESULT NMEA0183_ProcessGSV(const char* pSentence, NMEA0183_GSVdata*
 
   size_t zSat = 0;
   pData->SignalID = 0xFF;                                                             // No signal ID for now
-  while ((zSat < NMEA0183_SAT_VIEW_COUNT_PER_MESSAGES) && (*pStr == NMEA0183_FIELD_DELIMITER))
+  while (*pStr == NMEA0183_FIELD_DELIMITER)
   {
     ++pStr;                                                                           // Parsing: Skip ','
+    // A single trailing field is the signal ID (NMEA 4.10), even with no satellites.
+    // When satellites are reported, require the first complete satellite group.
+    if ((zSat != 0) || (pData->TotalSatellite == 0))
+    {
+      const char* pNext = pStr;
+      while ((*pNext != NMEA0183_FIELD_DELIMITER) && (*pNext != NMEA0183_CHECKSUM_DELIMITER) && (*pNext != '\0')) ++pNext;
+      if (*pNext != NMEA0183_FIELD_DELIMITER)
+      {
+        pData->SignalID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1);              //*** Get and save the signal ID <h>
+        break;
+      }
+    }
+    if (zSat >= NMEA0183_SAT_VIEW_COUNT_PER_MESSAGES) return ERR__PARSE_ERROR;
     //--- Get Satellite informations ---
     pData->SatView[zSat].SatelliteID =  (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** Get and save satellite ID <nn>
     NMEA0183_CHECK_FIELD_DELIMITER;
@@ -3998,17 +4011,6 @@ static eERRORRESULT NMEA0183_ProcessGSV(const char* pSentence, NMEA0183_GSVdata*
     NMEA0183_CHECK_FIELD_DELIMITER;
     pData->SatView[zSat].SNR         =  (uint8_t)__NMEA0183_StringToInt(&pStr, 0, 0); //*** Get and save SNR <rr>
     ++zSat;
-    if (*pStr == NMEA0183_FIELD_DELIMITER)                                            // Another field: a satellite or the signal ID (NMEA 4.10 and later) that is the last field
-    {
-      const char* pNext = pStr + 1;
-      while ((*pNext != NMEA0183_FIELD_DELIMITER) && (*pNext != NMEA0183_CHECKSUM_DELIMITER) && (*pNext != '\0')) ++pNext;
-      if (*pNext != NMEA0183_FIELD_DELIMITER)                                         // The next field is the last: it is the signal ID
-      {
-        ++pStr;                                                                       // Parsing: Skip ','
-        pData->SignalID = (uint8_t)__NMEA0183_HexStringToUint(&pStr, 1);              //*** Get and save the signal ID <h>
-        break;
-      }
-    }
   }
   for (size_t z = zSat; z < NMEA0183_SAT_VIEW_COUNT_PER_MESSAGES; ++z)
     memset(&pData->SatView[z], 0xFF, sizeof(NMEA0183_SatelliteView));                 // Clear data of satellite in view not setted

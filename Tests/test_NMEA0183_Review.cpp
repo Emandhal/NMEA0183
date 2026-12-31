@@ -98,6 +98,20 @@ static void Nmea410Fields(void)
   CHECK(E == ERR_OK, "GSV 2 satellites without signal ID is decoded (error 0x%X)", (unsigned)E);
   CHECK(D.GSV.SignalID == 0xFF, "GSV without signal ID: no signal ID");
 
+  E = NMEA0183_ProcessLine(MakeFrame("GPGSV,1,1,00,1"), &D);
+  CHECK(E == ERR_OK && D.GSV.TotalSatellite == 0 && D.GSV.SignalID == 1, "GSV with no satellite and signal ID 1 (error 0x%X)", (unsigned)E);
+  for (size_t z = 0; z < NMEA0183_SAT_VIEW_COUNT_PER_MESSAGES; ++z)
+    CHECK(D.GSV.SatView[z].SatelliteID == 0xFF, "GSV with no satellite: slot %u is cleared", (unsigned)z);
+
+  E = NMEA0183_ProcessLine(MakeFrame("GPGSV,1,1,00,0"), &D);
+  CHECK(E == ERR_OK && D.GSV.SignalID == 0, "GSV with no satellite: signal ID 0 is not a missing ID");
+
+  E = NMEA0183_ProcessLine(MakeFrame("GPGSV,1,1,01,1"), &D);
+  CHECK(E == ERR__PARSE_ERROR, "GSV with a truncated first satellite: its ID is not a signal ID");
+
+  E = NMEA0183_ProcessLine(MakeFrame("GPGSV,1,1,05,01,,,,02,,,,03,,,,04,,,,05,,,"), &D);
+  CHECK(E == ERR__PARSE_ERROR, "GSV with a fifth satellite in one sentence is refused");
+
   E = NMEA0183_ProcessLine(MakeFrame("GNGSA,A,3,04,05,,09,12,,,24,,,,,2.5,1.3,2.1,1"), &D);
   CHECK(E == ERR_OK, "GSA with system ID is decoded (error 0x%X)", (unsigned)E);
   CHECK(D.GSA.SystemID == 1 && D.GSA.VDOP == 210, "GSA with system ID: system 1, VDOP 2.10");
